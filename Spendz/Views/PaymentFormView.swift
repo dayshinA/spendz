@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Adds a new payment, or edits an existing one. Edits stay in the form until Save.
 struct PaymentFormView: View {
+    @Environment(\.currency) private var currency
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
 
@@ -148,8 +149,8 @@ struct PaymentFormView: View {
             }
             if isFlagged, let amount {
                 let saving = PaymentTotals(amount: amount, frequency: frequency)
-                LabeledContent("Monthly saving", value: saving.monthlyCost, format: .userCurrency)
-                LabeledContent("Yearly saving", value: saving.yearlyCost, format: .userCurrency)
+                LabeledContent("Monthly saving", value: saving.monthlyCost, format: .money(in: currency))
+                LabeledContent("Yearly saving", value: saving.yearlyCost, format: .money(in: currency))
             }
         } header: {
             Text("Flags")

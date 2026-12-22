@@ -2,6 +2,7 @@ import SwiftUI
 
 /// What cutting every flagged payment would save. Opens the list of them.
 struct FlaggedCard: View {
+    @Environment(\.currency) private var currency
     let flagged: FlaggedPayments
 
     var body: some View {
@@ -13,7 +14,7 @@ struct FlaggedCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Flagged payments")
                         .font(.headline)
-                    Text("Cancel \(flagged.payments.count) to save \(flagged.saving.monthlyCost, format: .userCurrency) a month")
+                    Text("Cancel \(flagged.payments.count) to save \(flagged.saving.monthlyCost, format: .money(in: currency)) a month")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

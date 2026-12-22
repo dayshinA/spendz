@@ -3,6 +3,7 @@ import SwiftUI
 
 /// A category's monthly cost as a bar. Every bar shares one scale, so rows can be compared.
 struct CategoryRow: View {
+    @Environment(\.currency) private var currency
     let item: CategoryBreakdown.Item
     let highestCost: Decimal
 
@@ -13,7 +14,7 @@ struct CategoryRow: View {
                 HStack {
                     Text(item.category.title)
                     Spacer()
-                    Text(item.monthlyCost, format: .userCurrency)
+                    Text(item.monthlyCost, format: .money(in: currency))
                         .monospacedDigit()
                 }
                 .font(.headline)

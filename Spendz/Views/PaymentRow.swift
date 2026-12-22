@@ -2,6 +2,7 @@ import SwiftUI
 
 /// A payment with its category's icon, a line of detail, any flags and its price.
 struct PaymentRow: View {
+    @Environment(\.currency) private var currency
     let payment: Payment
     let subtitle: Text
 
@@ -18,7 +19,7 @@ struct PaymentRow: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(payment.amount, format: .userCurrency)
+                Text(payment.amount, format: .money(in: currency))
                     .font(.headline)
                     .monospacedDigit()
                 Text(payment.frequency.title)

@@ -3,6 +3,8 @@ import SwiftUI
 
 /// The user's accounts, with ways to add, rename and delete them. Changes are saved at once.
 struct AccountsSection: View {
+    let country: Country
+
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Account.name) private var accounts: [Account]
     @State private var isNaming = false
@@ -10,7 +12,7 @@ struct AccountsSection: View {
     @State private var changeFailed = false
 
     var body: some View {
-        let suggestions = AccountName.suggestions(existing: accounts.map(\.name))
+        let suggestions = AccountName.suggestions(for: country, existing: accounts.map(\.name))
 
         Section {
             ForEach(accounts) { account in

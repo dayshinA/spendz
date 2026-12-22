@@ -4,6 +4,8 @@ import SwiftUI
 /// The last screen of the setup. Finishing it saves the name, which opens the app.
 struct AccountSetupView: View {
     let name: String
+    let country: Country
+    let currency: Currency
 
     @Environment(\.modelContext) private var modelContext
     @State private var saveFailed = false
@@ -15,7 +17,7 @@ struct AccountSetupView: View {
                     .foregroundStyle(.secondary)
             }
             .listRowBackground(Color.clear)
-            AccountsSection()
+            AccountsSection(country: country)
         }
         .navigationTitle("Your accounts")
         .safeAreaInset(edge: .bottom) {
@@ -28,7 +30,7 @@ struct AccountSetupView: View {
     }
 
     private func finish() {
-        modelContext.insert(Profile(name: name))
+        modelContext.insert(Profile(name: name, country: country, currency: currency))
         do {
             try modelContext.save()
         } catch {

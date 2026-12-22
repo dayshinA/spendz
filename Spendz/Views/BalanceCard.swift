@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The headline figure: what's left of the income each month and until payday, or a button to add an income.
 struct BalanceCard: View {
+    @Environment(\.currency) private var currency
     let income: Income?
     let totals: PaymentTotals
     let payments: [Payment]
@@ -41,7 +42,7 @@ struct BalanceCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Left each month")
                     .font(.subheadline)
-                Text(left.monthly, format: .userCurrency)
+                Text(left.monthly, format: .money(in: currency))
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -59,7 +60,7 @@ struct BalanceCard: View {
             ProgressView(value: left.committedShare)
                 .tint(.white)
                 .accessibilityHidden(true)
-            Text("\(totals.monthlyCost, format: .userCurrency) of \(income.monthlyAmount, format: .userCurrency) goes on payments")
+            Text("\(totals.monthlyCost, format: .money(in: currency)) of \(income.monthlyAmount, format: .money(in: currency)) goes on payments")
                 .font(.footnote)
         }
         if left.monthly < 0 {
@@ -78,7 +79,7 @@ struct BalanceCard: View {
                         .font(.footnote)
                 }
                 Spacer()
-                Text(untilPayday.amount, format: .userCurrency)
+                Text(untilPayday.amount, format: .money(in: currency))
                     .font(.title3.bold())
             }
             .accessibilityElement(children: .combine)

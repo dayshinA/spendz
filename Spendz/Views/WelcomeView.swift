@@ -4,7 +4,7 @@ import SwiftUI
 /// The first screen of the setup, which asks for the user's name.
 struct WelcomeView: View {
     @State private var name = ""
-    @State private var isChoosingAccounts = false
+    @State private var isChoosingRegion = false
     @FocusState private var isNameFocused: Bool
 
     private var trimmedName: String {
@@ -41,8 +41,8 @@ struct WelcomeView: View {
                 SetupButton(title: "Continue", action: goOn)
                     .disabled(trimmedName.isEmpty)
             }
-            .navigationDestination(isPresented: $isChoosingAccounts) {
-                AccountSetupView(name: trimmedName)
+            .navigationDestination(isPresented: $isChoosingRegion) {
+                RegionSetupView(name: trimmedName)
             }
         }
     }
@@ -50,7 +50,7 @@ struct WelcomeView: View {
     private func goOn() {
         guard !trimmedName.isEmpty else { return }
         isNameFocused = false
-        isChoosingAccounts = true
+        isChoosingRegion = true
     }
 }
 

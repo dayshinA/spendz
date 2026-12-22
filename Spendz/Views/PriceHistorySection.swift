@@ -2,13 +2,14 @@ import SwiftUI
 
 /// Lists a payment's old prices, each with the day it changed.
 struct PriceHistorySection: View {
+    @Environment(\.currency) private var currency
     let history: [PriceChange]
 
     var body: some View {
         Section("Price history") {
             ForEach(history) { change in
                 LabeledContent {
-                    Text(change.oldAmount, format: .userCurrency)
+                    Text(change.oldAmount, format: .money(in: currency))
                         .monospacedDigit()
                 } label: {
                     Text("Until \(change.changedAt, format: .dateTime.day().month().year())")

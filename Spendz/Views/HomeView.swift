@@ -10,7 +10,7 @@ struct HomeView: View {
     @Query(sort: \Income.updatedAt, order: .reverse) private var incomes: [Income]
     @Query private var profiles: [Profile]
     @State private var isEditingIncome = false
-    @State private var editedProfile: Profile?
+    @State private var isShowingSettings = false
 
     var body: some View {
         let totals = PaymentTotals(payments: payments)
@@ -47,13 +47,13 @@ struct HomeView: View {
             .navigationTitle(profiles.first.map { "Welcome, \($0.name)" } ?? "Home")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Profile", systemImage: "person.fill") { editedProfile = profiles.first }
+                    Button("Settings", systemImage: "gearshape.fill") { isShowingSettings = true }
                 }
                 ToolbarItem(placement: .primaryAction) { AddPaymentButton() }
             }
             .paymentDestinations(today: today)
-            .sheet(item: $editedProfile) { profile in
-                ProfileView(profile: profile)
+            .sheet(isPresented: $isShowingSettings) {
+                SettingsView(name: profiles.first?.name ?? "")
                     .fontDesign(.rounded)
             }
             .sheet(isPresented: $isEditingIncome) {

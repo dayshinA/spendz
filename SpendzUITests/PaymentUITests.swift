@@ -17,7 +17,7 @@ final class PaymentUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Continue"].isEnabled)
-        enterName()
+        enterDetails()
         app.buttons["Revolut"].tap()
         app.buttons["Add account"].tap()
         nameAccount("Joint card")
@@ -39,7 +39,7 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
-    func testProfileChangesTheNameAndDeletingAnAccountKeepsThePayment() throws {
+    func testSettingsChangeTheNameAndDeletingAnAccountKeepsThePayment() throws {
         launchPastSetup()
         app.buttons["Add payment"].tap()
         XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
@@ -49,15 +49,60 @@ final class PaymentUITests: XCTestCase {
         nameAccount("Joint card")
         app.buttons["Save"].tap()
 
-        app.buttons["Profile"].tap()
-        XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 5))
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
         type("my", into: "Your name")
+        app.swipeUp()
         app.buttons["Joint card"].swipeLeft()
         app.buttons["Delete"].tap()
         XCTAssertTrue(app.buttons["Joint card"].waitForNonExistence(timeout: 5))
         app.buttons["Done"].tap()
         XCTAssertTrue(app.navigationBars["Welcome, Sammy"].waitForExistence(timeout: 5))
         try showRow()
+        app.terminate()
+    }
+
+    func testCurrencyIsSeparateFromTheCountry() throws {
+        app.launch()
+        enterDetails(country: "🇬🇭 Ghana")
+        XCTAssertTrue(app.buttons["GCB Bank"].exists)
+        app.buttons["Finish"].tap()
+        try addPayment()
+        XCTAssertTrue(row.label.contains("£12.50"))
+
+        open(tab: "Home")
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        pick("Ghanaian cedi (GH₵)", from: "Currency")
+        XCTAssertTrue(picker("Country").label.contains("Ghana"))
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForNonExistence(timeout: 5))
+        try relaunch()
+        XCTAssertTrue(row.label.contains("GH₵12.50"))
+        app.terminate()
+    }
+
+    func testDeletingTheAccountWarnsThenReturnsToTheSetup() throws {
+        launchPastSetup()
+        try addPayment()
+        open(tab: "Home")
+        app.buttons["Settings"].tap()
+        let delete = app.buttons["Delete my Spendz account"]
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        for _ in 0..<5 where !delete.isHittable { app.swipeUp() }
+
+        delete.tap()
+        XCTAssertTrue(app.alerts["Delete your Spendz account?"].waitForExistence(timeout: 5))
+        app.alerts.buttons["Cancel"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].exists)
+
+        delete.tap()
+        app.alerts.buttons["Delete everything"].tap()
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        app.terminate()
+
+        launchPastSetup()
+        XCTAssertTrue(app.staticTexts["No payments yet"].waitForExistence(timeout: 5))
         app.terminate()
     }
 
@@ -285,16 +330,20 @@ final class PaymentUITests: XCTestCase {
 
     private func launchPastSetup() {
         app.launch()
-        enterName()
+        enterDetails()
         app.buttons["Finish"].tap()
         XCTAssertTrue(app.navigationBars[homeTitle].waitForExistence(timeout: 5))
     }
 
-    /// Fills in the first setup screen and opens the accounts one.
-    private func enterName() {
+    /// Fills in the first two setup screens and opens the accounts one. Amounts are always in pounds.
+    private func enterDetails(country: String = "🇬🇧 United Kingdom") {
         XCTAssertTrue(app.textFields["Your name"].waitForExistence(timeout: 5))
         type("Sam", into: "Your name")
         app.buttons["Continue"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 5))
+        pick(country, from: "Country")
+        pick("British pound (£)", from: "Currency")
+        app.buttons["Next"].tap()
         XCTAssertTrue(app.buttons["Finish"].waitForExistence(timeout: 5))
     }
 

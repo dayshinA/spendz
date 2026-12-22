@@ -62,7 +62,8 @@ Storing friends' financial data means GDPR, a privacy policy, encrypted backups 
 
 ## Decisions to keep
 
-- Money is `Decimal`, formatted with the user's locale currency.
+- Money is `Decimal`, formatted with the currency chosen in the profile (`.money(in:)`, with the currency from the environment). The currency is separate from the country, and changing it doesn't convert amounts.
+- The country only decides which banks are suggested. The app offers the UK, Ghana and the US.
 - Every SwiftData property has a default value, and every model has `id: UUID` and `updatedAt`, so sync can be added later.
 - Enums are stored as raw `String` properties with typed computed accessors.
 - Calculations live in plain types under `Logic/`, separate from views, and are covered by Swift Testing tests.
@@ -89,7 +90,7 @@ docs/          architecture notes and decisions
 
 Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, totals, flags, what's next, top categories), **Payments** (every payment by type), **Upcoming** (this week or month, by day) and **Insights** (cost by category). Rows open a detail screen with a back button; adding and editing happen in sheets. The accent colour and the balance card's colours are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`.
 
-On first start, before there is a `Profile`, `WelcomeView` asks for a name and the accounts payments leave from. Both can be changed later from the profile button on Home. A payment's account is optional, and deleting an account keeps its payments.
+On first start, before there is a `Profile`, the setup asks for a name, a country and currency, and the accounts payments leave from. All of them can be changed later in Settings, opened from Home, along with light or dark mode. Settings can also delete the user's Spendz account, which erases all their data and returns to the setup. A payment's account is optional, and deleting an account keeps its payments.
 
 UI tests launch the app with `-testStore <name>`, which gives each test its own empty store (debug builds only).
 

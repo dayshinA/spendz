@@ -2,6 +2,7 @@ import SwiftUI
 
 /// How many payments there are and what they cost, as tiles. Stacks them at the largest text sizes.
 struct TotalsRow: View {
+    @Environment(\.currency) private var currency
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let totals: PaymentTotals
 
@@ -12,8 +13,8 @@ struct TotalsRow: View {
 
         layout {
             tile("Payments", Text(totals.count, format: .number))
-            tile("Monthly cost", Text(totals.monthlyCost, format: .userCurrency))
-            tile("Yearly cost", Text(totals.yearlyCost, format: .userCurrency))
+            tile("Monthly cost", Text(totals.monthlyCost, format: .money(in: currency)))
+            tile("Yearly cost", Text(totals.yearlyCost, format: .money(in: currency)))
         }
         // Keeps the tiles the same height.
         .fixedSize(horizontal: false, vertical: true)

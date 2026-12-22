@@ -17,6 +17,17 @@ enum SpendzStore {
         return try ModelContainer(for: schema)
     }
 
+    /// Deletes all the user's data, which returns the app to the first-start setup.
+    static func deleteEverything(in context: ModelContext) throws {
+        // Old prices are deleted with their payments.
+        var saved: [any PersistentModel] = []
+        saved += try context.fetch(FetchDescriptor<Payment>())
+        saved += try context.fetch(FetchDescriptor<Income>())
+        saved += try context.fetch(FetchDescriptor<Account>())
+        saved += try context.fetch(FetchDescriptor<Profile>())
+        try context.deleteAndSave(saved)
+    }
+
     /// Turns account names typed before accounts existed into accounts, and links their payments.
     static func adoptTypedAccounts(in context: ModelContext) throws {
         let typed = try context.fetch(FetchDescriptor<Payment>(predicate: #Predicate { $0.typedAccount != "" }))

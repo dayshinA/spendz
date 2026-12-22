@@ -8,7 +8,7 @@ enum ReminderScheduler {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
-    static func sync(_ reminders: PaymentReminders) async {
+    static func sync(_ reminders: PaymentReminders, currency: Currency) async {
         let center = UNUserNotificationCenter.current()
         let wanted = Set(reminders.items.map(\.id))
         let pending = await center.pendingNotificationRequests().map(\.identifier)
@@ -20,14 +20,18 @@ enum ReminderScheduler {
         for item in reminders.items {
             guard !Task.isCancelled else { return }
             // Fails when notifications are off. The form tells the user, and the next sync tries again.
-            try? await center.add(request(for: item))
+            try? await center.add(request(for: item, currency: currency))
         }
     }
 
-    private static func request(for item: PaymentReminders.Item) -> UNNotificationRequest {
+    static func removeAll() {
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+    }
+
+    private static func request(for item: PaymentReminders.Item, currency: Currency) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         content.title = item.name
-        content.body = body(for: item)
+        content.body = body(for: item, currency: currency)
         content.sound = .default
         // Date parts rather than an instant, so it stays at 9:00 if the phone changes time zone.
         let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: item.remindAt)
@@ -38,8 +42,8 @@ enum ReminderScheduler {
         )
     }
 
-    private static func body(for item: PaymentReminders.Item) -> String {
-        let amount = item.amount.formatted(.userCurrency)
+    private static func body(for item: PaymentReminders.Item, currency: Currency) -> String {
+        let amount = item.amount.formatted(.money(in: currency))
         let day = item.dueDate.formatted(.dateTime.weekday(.wide).day().month(.wide))
         return switch item.kind {
         case .payment: String(localized: "\(amount) leaves your account on \(day).")

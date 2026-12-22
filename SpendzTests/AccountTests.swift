@@ -30,6 +30,30 @@ struct AccountTests {
         #expect(saved.paidFrom == nil)
     }
 
+    @Test func deletingEverythingLeavesNothingBehind() throws {
+        let account = Account(name: "GCB Bank")
+        let payment = payment("Gym")
+        context.insert(account)
+        context.insert(payment)
+        payment.paidFrom = account
+        payment.changePrice(to: 12, frequency: .monthly)
+        context.insert(Income(monthlyAmount: 2000))
+        // The currency doesn't have to match the country.
+        context.insert(Profile(name: "Sam", country: .ghana, currency: .pound))
+        try context.save()
+        let profile = try #require(try ModelContext(container).fetch(FetchDescriptor<Profile>()).first)
+        #expect(profile.country == .ghana)
+        #expect(profile.currency == .pound)
+
+        try SpendzStore.deleteEverything(in: context)
+        let fresh = ModelContext(container)
+        #expect(try fresh.fetchCount(FetchDescriptor<Payment>()) == 0)
+        #expect(try fresh.fetchCount(FetchDescriptor<PriceChange>()) == 0)
+        #expect(try fresh.fetchCount(FetchDescriptor<Income>()) == 0)
+        #expect(try fresh.fetchCount(FetchDescriptor<Account>()) == 0)
+        #expect(try fresh.fetchCount(FetchDescriptor<Profile>()) == 0)
+    }
+
     @Test func typedNamesBecomeSharedAccounts() throws {
         context.insert(Account(name: "Barclays"))
         for (name, typed) in [("Gym", "barclays"), ("Rent", "Joint card"), ("Phone", "joint card"), ("Films", "")] {

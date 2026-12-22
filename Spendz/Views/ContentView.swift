@@ -4,15 +4,26 @@ import SwiftUI
 /// The first-start setup until there is a profile, then the app.
 struct ContentView: View {
     @Query private var profiles: [Profile]
+    @AppStorage(Appearance.storageKey) private var appearance = Appearance.system
 
     var body: some View {
         Group {
-            if profiles.isEmpty {
-                WelcomeView()
-            } else {
+            if let profile = profiles.first {
                 RootView()
+                    .environment(\.currency, profile.currency)
+            } else {
+                WelcomeView()
             }
         }
         .fontDesign(.rounded)
+        .onChange(of: appearance, initial: true) { applyAppearance() }
+    }
+
+    /// Set on the window, as `preferredColorScheme(nil)` leaves an open sheet in its old mode.
+    private func applyAppearance() {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        for window in scenes.flatMap(\.windows) {
+            window.overrideUserInterfaceStyle = appearance.interfaceStyle
+        }
     }
 }

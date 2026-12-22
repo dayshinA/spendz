@@ -3,6 +3,7 @@ import SwiftUI
 
 /// The monthly cost of each category as bars. Each one opens its payments.
 struct InsightsView: View {
+    @Environment(\.currency) private var currency
     let today: Date
 
     @Query private var payments: [Payment]
@@ -18,9 +19,9 @@ struct InsightsView: View {
                         Text("Monthly cost")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        Text(totals.monthlyCost, format: .userCurrency)
+                        Text(totals.monthlyCost, format: .money(in: currency))
                             .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        Text("\(totals.yearlyCost, format: .userCurrency) a year")
+                        Text("\(totals.yearlyCost, format: .money(in: currency)) a year")
                             .foregroundStyle(.secondary)
                     }
                     .accessibilityElement(children: .combine)

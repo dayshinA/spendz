@@ -11,10 +11,16 @@ struct AccountNameTests {
         #expect(AccountName.clean(text, existing: ["Barclays"]) == nil)
     }
 
-    @Test func suggestsOnlyBanksNotAddedYet() {
-        let all = AccountName.suggestions(existing: [])
-        let rest = AccountName.suggestions(existing: ["revolut", "Joint card"])
-        #expect(all.contains("Revolut"))
-        #expect(rest == all.filter { $0 != "Revolut" })
+    @Test(arguments: Country.allCases)
+    func suggestsOnlyBanksNotAddedYet(country: Country) throws {
+        let all = AccountName.suggestions(for: country, existing: [])
+        let added = try #require(all.first)
+        let rest = AccountName.suggestions(for: country, existing: [added.lowercased(), "Joint card"])
+        #expect(rest == Array(all.dropFirst()))
+    }
+
+    @Test func suggestsBanksFromTheChosenCountry() {
+        #expect(AccountName.suggestions(for: .ghana, existing: []).contains("GCB Bank"))
+        #expect(!AccountName.suggestions(for: .ghana, existing: []).contains("Barclays"))
     }
 }

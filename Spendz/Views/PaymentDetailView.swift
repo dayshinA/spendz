@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Everything about one payment, with buttons to edit or delete it.
 struct PaymentDetailView: View {
+    @Environment(\.currency) private var currency
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     /// Looked up by id, so the screen closes safely if the payment is deleted from another tab.
@@ -70,7 +71,7 @@ struct PaymentDetailView: View {
                 Text(payment.name)
                     .font(.title2.bold())
                     .multilineTextAlignment(.center)
-                Text(payment.amount, format: .userCurrency)
+                Text(payment.amount, format: .money(in: currency))
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
                 Text(payment.frequency.title)
                     .foregroundStyle(.secondary)
@@ -90,7 +91,7 @@ struct PaymentDetailView: View {
             }
             if payment.frequency != .monthly {
                 LabeledContent(
-                    "Monthly cost", value: PaymentTotals(payments: [payment]).monthlyCost, format: .userCurrency
+                    "Monthly cost", value: PaymentTotals(payments: [payment]).monthlyCost, format: .money(in: currency)
                 )
             }
             LabeledContent("Type") { Text(payment.type.title) }
