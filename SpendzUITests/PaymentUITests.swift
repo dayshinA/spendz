@@ -51,7 +51,8 @@ final class PaymentUITests: XCTestCase {
 
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
-        type("my", into: "Your name")
+        // Return closes the keyboard, which would cover the accounts.
+        type("my\n", into: "Your name")
         app.swipeUp()
         app.buttons["Joint card"].swipeLeft()
         app.buttons["Delete"].tap()
@@ -367,6 +368,46 @@ final class PaymentUITests: XCTestCase {
         delete.tap()
         app.buttons["Delete"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["No savings goals yet"].waitForExistence(timeout: 5))
+        app.terminate()
+    }
+
+    func testAbleToSaveWarnsUntilTheGoalIsLinkedToItsPayment() throws {
+        launchPastSetup()
+        app.buttons["Add monthly income"].tap()
+        XCTAssertTrue(app.textFields["Monthly income"].waitForExistence(timeout: 5))
+        type("1000", into: "Monthly income")
+        type("900", into: "Everyday spending")
+        app.buttons["Save"].tap()
+        XCTAssertEqual(try figure("Able to save each month"), 100)
+
+        try addPayment()
+        XCTAssertEqual(try figure("Able to save each month"), 87.5)
+        picker("Savings goals").tap()
+        app.buttons["Add goal"].tap()
+        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
+        type("Holiday", into: "Name")
+        type("600", into: "Target")
+        app.buttons["Monthly amount"].tap()
+        type("100", into: "Save each month")
+        app.buttons["Save"].tap()
+        let goal = picker("Holiday")
+        XCTAssertTrue(goal.waitForExistence(timeout: 5))
+        goBack()
+        let warning = app.staticTexts["Your goals need £100.00 a month, £12.50 more than you can save."]
+        XCTAssertTrue(warning.waitForExistence(timeout: 5))
+
+        picker("Savings goals").tap()
+        goal.tap()
+        app.buttons["Edit"].tap()
+        XCTAssertTrue(app.navigationBars["Edit goal"].waitForExistence(timeout: 5))
+        picker("Paid in by").tap()
+        app.buttons["\(paymentName), £12.50"].firstMatch.tap()
+        app.buttons["Save"].tap()
+        XCTAssertTrue(savingRow("Paid in by", paymentName).waitForExistence(timeout: 5))
+        goBack()
+        goBack()
+        XCTAssertTrue(app.staticTexts["Covers the £87.50 a month your goals need"].waitForExistence(timeout: 5))
+        XCTAssertFalse(warning.exists)
         app.terminate()
     }
 

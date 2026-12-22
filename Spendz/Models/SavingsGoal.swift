@@ -11,6 +11,8 @@ final class SavingsGoal {
     /// Set through `plan`, which keeps only one of the two.
     private(set) var targetDate: Date? = nil
     private(set) var monthlyAmount: Decimal? = nil
+    /// The payment that already puts money aside for this goal, such as a standing order into savings.
+    var fundedBy: Payment? = nil
     @Relationship(deleteRule: .cascade, inverse: \SavingsEntry.goal)
     private(set) var entries: [SavingsEntry] = []
 

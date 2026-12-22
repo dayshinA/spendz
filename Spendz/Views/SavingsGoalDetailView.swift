@@ -27,6 +27,9 @@ struct SavingsGoalDetailView: View {
                 header(goal, progress)
                 Section {
                     SavingsPlanRows(progress: progress)
+                    if let payment = goal.fundedBy {
+                        LabeledContent("Paid in by", value: payment.name)
+                    }
                 }
                 Section {
                     Button("Add money", systemImage: "plus.circle.fill") { logging = .add }

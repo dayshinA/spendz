@@ -24,13 +24,13 @@ struct SavingsProgress {
         case .by(let date):
             let day = calendar.startOfDay(for: date)
             let months = Self.months(from: today, to: day, calendar: calendar)
-            monthlyNeeded = (remaining / Decimal(months)).roundedUp(scale: 2)
+            monthlyNeeded = (remaining / Decimal(months)).rounded(scale: 2, .up)
             finishDate = remaining > 0 ? day : nil
             isPastDate = remaining > 0 && day < today
         case .monthly(let amount):
             monthlyNeeded = min(amount, remaining)
             isPastDate = false
-            let months = amount > 0 ? (remaining / amount).roundedUp(scale: 0) : .greatestFiniteMagnitude
+            let months = amount > 0 ? (remaining / amount).rounded(scale: 0, .up) : .greatestFiniteMagnitude
             finishDate = remaining > 0 && months <= 1200
                 ? calendar.date(byAdding: .month, value: NSDecimalNumber(decimal: months).intValue, to: today)
                 : nil
@@ -48,14 +48,5 @@ struct SavingsProgress {
 extension SavingsProgress {
     init(goal: SavingsGoal, from now: Date, calendar: Calendar = .current) {
         self.init(target: goal.target, saved: goal.saved, plan: goal.plan, from: now, calendar: calendar)
-    }
-}
-
-private extension Decimal {
-    func roundedUp(scale: Int) -> Decimal {
-        var value = self
-        var result = Decimal()
-        NSDecimalRound(&result, &value, scale, .up)
-        return result
     }
 }

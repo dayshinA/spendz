@@ -7,8 +7,11 @@ struct SavingsGoalFormView: View {
         case date, monthly
     }
 
+    @Environment(\.currency) private var currency
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+
+    @Query(sort: \Payment.name) private var payments: [Payment]
 
     private let goal: SavingsGoal?
     private let today: Date
@@ -19,6 +22,7 @@ struct SavingsGoalFormView: View {
     @State private var planKind: PlanKind
     @State private var date: Date
     @State private var monthlyText: String
+    @State private var fundedBy: Payment?
     @State private var saveFailed = false
 
     init(goal: SavingsGoal? = nil, today: Date) {
@@ -34,6 +38,7 @@ struct SavingsGoalFormView: View {
         _planKind = State(initialValue: goal?.monthlyAmount == nil ? .date : .monthly)
         _date = State(initialValue: date)
         _monthlyText = State(initialValue: goal?.monthlyAmount.map { AmountParser.text(for: $0) } ?? "")
+        _fundedBy = State(initialValue: goal?.fundedBy)
     }
 
     private var trimmedName: String {
@@ -73,6 +78,19 @@ struct SavingsGoalFormView: View {
                     }
                 } footer: {
                     Text("Choose one and Spendz works out the other.")
+                }
+                if !payments.isEmpty {
+                    Section {
+                        Picker("Paid in by", selection: $fundedBy) {
+                            Text("Not set").tag(nil as Payment?)
+                            ForEach(payments) { payment in
+                                Text("\(payment.name), \(payment.amount, format: .money(in: currency))")
+                                    .tag(payment as Payment?)
+                            }
+                        }
+                    } footer: {
+                        Text("If one of your payments already goes towards this goal, such as a standing order into savings, choose it so the money isn't counted twice.")
+                    }
                 }
                 if let target, let plan {
                     Section("Your plan") {
@@ -115,9 +133,12 @@ struct SavingsGoalFormView: View {
             goal.name = trimmedName
             goal.target = target
             goal.plan = plan
+            goal.fundedBy = fundedBy
             goal.updatedAt = .now
         } else {
-            modelContext.insert(SavingsGoal(name: trimmedName, target: target, plan: plan))
+            let goal = SavingsGoal(name: trimmedName, target: target, plan: plan)
+            modelContext.insert(goal)
+            goal.fundedBy = fundedBy
         }
         do {
             try modelContext.save()

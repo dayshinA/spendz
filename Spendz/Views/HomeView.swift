@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// The dashboard: what's left, what's saved, what it all costs, what's due next and where the money goes.
+/// The dashboard: what's left, what can be saved, what it all costs, what's due next and where the money goes.
 struct HomeView: View {
     let today: Date
     @Binding var selectedTab: AppTab
@@ -27,6 +27,15 @@ struct HomeView: View {
                         today: today,
                         onEdit: { isEditingIncome = true }
                     )
+                    if let ableToSave = AbleToSave(
+                        income: incomes.first, payments: payments, goals: goals, from: today
+                    ) {
+                        AbleToSaveCard(
+                            ableToSave: ableToSave,
+                            everydaySpending: incomes.first?.everydaySpending,
+                            onEdit: { isEditingIncome = true }
+                        )
+                    }
                     SavingsCard(goals: goals, today: today)
                     if payments.isEmpty {
                         ContentUnavailableView {

@@ -25,6 +25,9 @@ final class Payment {
     var hasReminder: Bool = false
     @Relationship(deleteRule: .cascade, inverse: \PriceChange.payment)
     private(set) var priceChanges: [PriceChange] = []
+    /// Deleting a payment keeps the goals it funds.
+    @Relationship(deleteRule: .nullify, inverse: \SavingsGoal.fundedBy)
+    private(set) var fundedGoals: [SavingsGoal] = []
 
     private(set) var frequencyRaw: String = PaymentFrequency.monthly.rawValue
     private(set) var typeRaw: String = PaymentType.subscription.rawValue

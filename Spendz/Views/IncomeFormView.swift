@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Sets the monthly income and payday, or changes the existing one. Edits stay in the form until Save.
+/// Sets the monthly income, everyday spending and payday, or changes the existing one. Edits stay in the form until Save.
 struct IncomeFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -9,6 +9,7 @@ struct IncomeFormView: View {
     private let income: Income?
 
     @State private var amountText: String
+    @State private var spendingText: String
     @State private var paydayOfMonth: Int?
     @State private var saveFailed = false
     @State private var deleteFailed = false
@@ -16,6 +17,7 @@ struct IncomeFormView: View {
     init(income: Income?) {
         self.income = income
         _amountText = State(initialValue: income.map { AmountParser.text(for: $0.monthlyAmount) } ?? "")
+        _spendingText = State(initialValue: income?.everydaySpending.map { AmountParser.text(for: $0) } ?? "")
         _paydayOfMonth = State(initialValue: income?.paydayOfMonth)
     }
 
@@ -23,14 +25,24 @@ struct IncomeFormView: View {
         AmountParser.parse(amountText)
     }
 
+    private var everydaySpending: Decimal? {
+        AmountParser.parse(spendingText)
+    }
+
+    private var isSpendingInvalid: Bool { !spendingText.isEmpty && everydaySpending == nil }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Monthly income", text: $amountText)
-                        .keyboardType(.decimalPad)
+                    amountField("Monthly income", text: $amountText)
                 } footer: {
                     Text("What you take home in a month, after tax.")
+                }
+                Section {
+                    amountField("Everyday spending", text: $spendingText)
+                } footer: {
+                    Text("Optional. Roughly what you spend in a month on food, travel and going out. Leave out anything already in your payments.")
                 }
                 Section {
                     Picker("Payday", selection: $paydayOfMonth) {
@@ -56,7 +68,7 @@ struct IncomeFormView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
-                        .disabled(amount == nil)
+                        .disabled(amount == nil || isSpendingInvalid)
                 }
             }
             .alert("Couldn't save the income", isPresented: $saveFailed) {
@@ -67,6 +79,15 @@ struct IncomeFormView: View {
             } message: {
                 Text("Please try again.")
             }
+        }
+    }
+
+    /// Keeps the field's name on screen once it is filled in.
+    private func amountField(_ title: LocalizedStringKey, text: Binding<String>) -> some View {
+        LabeledContent(title) {
+            TextField(title, text: text)
+                .multilineTextAlignment(.trailing)
+                .keyboardType(.decimalPad)
         }
     }
 
@@ -84,9 +105,12 @@ struct IncomeFormView: View {
         if let income {
             income.monthlyAmount = amount
             income.paydayOfMonth = paydayOfMonth
+            income.everydaySpending = everydaySpending
             income.updatedAt = .now
         } else {
-            modelContext.insert(Income(monthlyAmount: amount, paydayOfMonth: paydayOfMonth))
+            modelContext.insert(Income(
+                monthlyAmount: amount, paydayOfMonth: paydayOfMonth, everydaySpending: everydaySpending
+            ))
         }
         do {
             try modelContext.save()

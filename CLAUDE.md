@@ -50,7 +50,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **12. Savings goals**: name, target, and a date or monthly amount (the app works out the other), with money logged in and out and progress shown on a Home card. Spendz only records the money; it never moves any.
   - Needs: 1. Unlocks: 13, 14.
   - Done when: logging money updates the goal's progress and what it still needs each month, and deleting the Spendz account deletes goals too.
-- [ ] **13. Able to save**: everyday spending added to income, compared with what all goals need. A goal can link to a payment that already funds it.
+- [x] **13. Able to save**: everyday spending added to income, compared with what all goals need. A goal can link to a payment that already funds it.
   - Needs: 4, 12. Unlocks: 14.
   - Done when: tests cover no income, goals needing more than is available, and a linked payment not being counted twice.
 - [ ] **14. Savings insights**: on track or behind, expected finish date, saved per month, and how much sooner cancelling flagged payments gets there.
@@ -97,7 +97,7 @@ docs/          architecture notes and decisions
 
 ## App layout
 
-Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, savings goals, totals, flags, what's next, top categories), **Payments** (every payment by type), **Upcoming** (this week or month, by day) and **Insights** (cost by category). Rows open a detail screen with a back button; adding and editing happen in sheets. The accent colour and the balance card's colours are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`.
+Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, able to save, savings goals, totals, flags, what's next, top categories), **Payments** (every payment by type), **Upcoming** (this week or month, by day) and **Insights** (cost by category). Rows open a detail screen with a back button; adding and editing happen in sheets. The accent colour and the balance card's colours are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`.
 
 On first start, before there is a `Profile`, the setup asks for a name, a country and currency, and the accounts payments leave from. All of them can be changed later in Settings, opened from Home, along with light or dark mode. Settings can also delete the user's Spendz account, which erases all their data and returns to the setup. A payment's account is optional, and deleting an account keeps its payments.
 
