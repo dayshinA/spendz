@@ -38,6 +38,17 @@ struct UpcomingPaymentsTests {
         #expect(try upcoming(payments, .month, on: "2026-12-30").items.isEmpty)
     }
 
+    @Test func groupsPaymentsDueOnTheSameDay() throws {
+        let payments = try [
+            payment("Rent", 100, .monthly, "2026-01-15"),
+            payment("Gym", 5, .weekly, "2026-01-08"),
+            payment("Phone", 20, .monthly, "2026-01-16"),
+        ]
+        let days = try upcoming(payments, .week, on: "2026-01-14").days
+        #expect(days.map { calendar.text($0.date) } == ["2026-01-15", "2026-01-16"])
+        #expect(days.map { $0.items.map(\.payment.name) } == [["Gym", "Rent"], ["Phone"]])
+    }
+
     @Test(arguments: UpcomingPeriod.allCases)
     func nothingIsDueWithoutPayments(period: UpcomingPeriod) throws {
         let none = try upcoming([], period, on: "2026-01-14")

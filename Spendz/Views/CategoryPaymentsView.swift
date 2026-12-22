@@ -1,0 +1,36 @@
+import SwiftData
+import SwiftUI
+
+/// The payments in one category.
+struct CategoryPaymentsView: View {
+    let category: PaymentCategory
+    let today: Date
+
+    @Query(sort: \Payment.name) private var payments: [Payment]
+
+    var body: some View {
+        let group = payments.filter { $0.category == category }
+
+        List {
+            if !group.isEmpty {
+                LabeledContent("Monthly cost", value: PaymentTotals(payments: group).monthlyCost, format: .userCurrency)
+                    .font(.headline)
+                    .monospacedDigit()
+                Section {
+                    ForEach(group) { payment in
+                        NavigationLink(value: payment.id) {
+                            PaymentRow(payment: payment, today: today)
+                        }
+                    }
+                }
+            }
+        }
+        .overlay {
+            if group.isEmpty {
+                ContentUnavailableView("No payments in this category", systemImage: category.systemImage)
+            }
+        }
+        .navigationTitle(Text(category.title))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

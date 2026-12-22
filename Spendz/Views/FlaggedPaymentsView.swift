@@ -1,46 +1,36 @@
+import SwiftData
 import SwiftUI
 
 /// Lists each flagged payment with its own saving and a link to its cancel page.
 struct FlaggedPaymentsView: View {
-    let flagged: FlaggedPayments
+    @Query(sort: \Payment.name) private var payments: [Payment]
 
     var body: some View {
+        let flagged = FlaggedPayments(payments: payments)
+
         List(flagged.payments) { payment in
-            let saving = PaymentTotals(payments: [payment])
             Section {
-                VStack(alignment: .leading) {
-                    Text(payment.name)
-                        .font(.headline)
-                    PaymentFlagsView(payment: payment)
-                }
-                .accessibilityElement(children: .combine)
-                LabeledContent("Monthly saving", value: saving.monthlyCost, format: .userCurrency)
-                LabeledContent("Yearly saving", value: saving.yearlyCost, format: .userCurrency)
-                if let cancelURL = payment.cancelURL {
-                    Link(destination: cancelURL) {
-                        Label("Open cancel page", systemImage: "arrow.up.right.square")
+                NavigationLink(value: payment.id) {
+                    HStack(spacing: 12) {
+                        IconTile(category: payment.category)
+                        VStack(alignment: .leading) {
+                            Text(payment.name)
+                                .font(.headline)
+                            PaymentFlagsView(payment: payment)
+                        }
                     }
+                    .accessibilityElement(children: .combine)
                 }
+                SavingRows(payment: payment)
             }
         }
         .monospacedDigit()
+        .overlay {
+            if flagged.payments.isEmpty {
+                ContentUnavailableView("No flagged payments", systemImage: "flag")
+            }
+        }
         .navigationTitle("Flagged payments")
         .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-#Preview {
-    let payments = [
-        Payment(
-            name: "Gym", amount: 30, frequency: .monthly, paymentDate: .now, type: .directDebit, category: .health,
-            isCancelSoon: true, cancelURL: URL(string: "https://example.com/cancel")
-        ),
-        Payment(
-            name: "Music", amount: 11, frequency: .monthly, paymentDate: .now, type: .subscription,
-            category: .entertainment, trialEndDate: .now
-        ),
-    ]
-    NavigationStack {
-        FlaggedPaymentsView(flagged: FlaggedPayments(payments: payments))
     }
 }

@@ -1,0 +1,93 @@
+import SwiftData
+import SwiftUI
+
+/// The dashboard: what's left, what it all costs, what's due next and where the money goes.
+struct HomeView: View {
+    let today: Date
+    @Binding var selectedTab: AppTab
+
+    @Query(sort: \Payment.name) private var payments: [Payment]
+    @Query(sort: \Income.updatedAt, order: .reverse) private var incomes: [Income]
+    @Query private var profiles: [Profile]
+    @State private var isEditingIncome = false
+    @State private var editedProfile: Profile?
+
+    var body: some View {
+        let totals = PaymentTotals(payments: payments)
+        let flagged = FlaggedPayments(payments: payments)
+
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 24) {
+                    BalanceCard(
+                        income: incomes.first,
+                        totals: totals,
+                        payments: payments,
+                        today: today,
+                        onEdit: { isEditingIncome = true }
+                    )
+                    if payments.isEmpty {
+                        ContentUnavailableView {
+                            Label("No payments yet", systemImage: "calendar.badge.plus")
+                        } description: {
+                            Text("Tap + to add your subscriptions, direct debits, standing orders and bills.")
+                        }
+                    } else {
+                        TotalsRow(totals: totals)
+                        if !flagged.payments.isEmpty {
+                            FlaggedCard(flagged: flagged)
+                        }
+                        nextUp
+                        topCategories
+                    }
+                }
+                .padding()
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle(profiles.first.map { "Welcome, \($0.name)" } ?? "Home")
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Profile", systemImage: "person.fill") { editedProfile = profiles.first }
+                }
+                ToolbarItem(placement: .primaryAction) { AddPaymentButton() }
+            }
+            .paymentDestinations(today: today)
+            .sheet(item: $editedProfile) { profile in
+                ProfileView(profile: profile)
+                    .fontDesign(.rounded)
+            }
+            .sheet(isPresented: $isEditingIncome) {
+                IncomeFormView(income: incomes.first)
+                    .fontDesign(.rounded)
+            }
+        }
+    }
+
+    private var nextUp: some View {
+        let items = UpcomingPayments(payments: payments, in: .month, from: today).items.prefix(3)
+        return DashboardSection("Next up this month", seeAll: { selectedTab = .upcoming }) {
+            if items.isEmpty {
+                Label("Nothing left to pay", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(items) { item in
+                NavigationLink(value: item.payment.id) {
+                    PaymentRow(payment: item.payment, subtitle: Text(DueDay.title(for: item.date, today: today)))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var topCategories: some View {
+        let items = CategoryBreakdown(payments: payments).items
+        return DashboardSection("Where it goes", seeAll: { selectedTab = .insights }) {
+            ForEach(items.prefix(3)) { item in
+                NavigationLink(value: item.category) {
+                    CategoryRow(item: item, highestCost: items.first?.monthlyCost ?? 0)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}

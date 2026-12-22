@@ -85,6 +85,14 @@ SpendzUITests/
 docs/          architecture notes and decisions
 ```
 
+## App layout
+
+Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, totals, flags, what's next, top categories), **Payments** (every payment by type), **Upcoming** (this week or month, by day) and **Insights** (cost by category). Rows open a detail screen with a back button; adding and editing happen in sheets. The accent colour and the balance card's colours are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`.
+
+On first start, before there is a `Profile`, `WelcomeView` asks for a name and the accounts payments leave from. Both can be changed later from the profile button on Home. A payment's account is optional, and deleting an account keeps its payments.
+
+UI tests launch the app with `-testStore <name>`, which gives each test its own empty store (debug builds only).
+
 ## How to write code here
 
 - Before writing or changing code that uses an Apple framework (SwiftUI, SwiftData, Swift Charts, WidgetKit, UserNotifications, Swift Testing), look up the current API with Context7, and check Apple's developer documentation for anything Context7 doesn't cover. Use the newest API available for the iOS 18 minimum, with `#available` checks for anything newer.

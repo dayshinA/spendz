@@ -6,6 +6,8 @@ struct PaymentFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
 
+    @Query(sort: \Account.name) private var accounts: [Account]
+
     private let payment: Payment?
 
     @State private var name: String
@@ -15,7 +17,8 @@ struct PaymentFormView: View {
     @State private var paymentDate: Date
     @State private var type: PaymentType
     @State private var category: PaymentCategory
-    @State private var account: String
+    @State private var account: Account?
+    @State private var isAddingAccount = false
     @State private var notes: String
     @State private var isCancelSoon: Bool
     @State private var trialEndDate: Date?
@@ -31,7 +34,7 @@ struct PaymentFormView: View {
         _paymentDate = State(initialValue: payment?.paymentDate ?? .now)
         _type = State(initialValue: payment?.type ?? .subscription)
         _category = State(initialValue: payment?.category ?? .other)
-        _account = State(initialValue: payment?.account ?? "")
+        _account = State(initialValue: payment?.paidFrom)
         _notes = State(initialValue: payment?.notes ?? "")
         _isCancelSoon = State(initialValue: payment?.isCancelSoon ?? false)
         _trialEndDate = State(initialValue: payment?.trialEndDate)
@@ -70,8 +73,8 @@ struct PaymentFormView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Name", text: $name)
-                    TextField("Amount", text: $amountText)
+                    labeledField("Name", text: $name)
+                    labeledField("Amount", text: $amountText)
                         .keyboardType(.decimalPad)
                     Picker("Frequency", selection: $frequency) {
                         ForEach(PaymentFrequency.allCases) { Text($0.title) }
@@ -85,16 +88,20 @@ struct PaymentFormView: View {
                     Picker("Category", selection: $category) {
                         ForEach(PaymentCategory.allCases) { Text($0.title) }
                     }
-                    TextField("Account or card", text: $account)
+                }
+                Section {
+                    Picker("Account", selection: $account) {
+                        Text("Not set").tag(nil as Account?)
+                        ForEach(accounts) { Text($0.name).tag($0 as Account?) }
+                    }
+                    Button("Add account", systemImage: "plus") { isAddingAccount = true }
+                        .accountNameAlert(isPresented: $isAddingAccount) { account = $0 }
                 }
                 Section {
                     TextField("Notes", text: $notes, axis: .vertical)
                 }
                 flagsSection
                 ReminderSection(isOn: $hasReminder)
-                if let payment, !payment.priceChanges.isEmpty {
-                    PriceHistorySection(history: payment.priceHistory)
-                }
             }
             .navigationTitle(payment == nil ? "New payment" : "Edit payment")
             .navigationBarTitleDisplayMode(.inline)
@@ -111,6 +118,14 @@ struct PaymentFormView: View {
             } message: {
                 Text("Please try again.")
             }
+        }
+    }
+
+    /// Keeps the field's name on screen once it is filled in.
+    private func labeledField(_ title: LocalizedStringKey, text: Binding<String>) -> some View {
+        LabeledContent(title) {
+            TextField(title, text: text)
+                .multilineTextAlignment(.trailing)
         }
     }
 
@@ -151,7 +166,6 @@ struct PaymentFormView: View {
 
     private func save() {
         guard let amount else { return }
-        let trimmedAccount = account.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
 
         if let payment {
@@ -160,7 +174,7 @@ struct PaymentFormView: View {
             payment.paymentDate = paymentDate
             payment.type = type
             payment.category = category
-            payment.account = trimmedAccount
+            payment.paidFrom = account
             payment.notes = trimmedNotes
             payment.isCancelSoon = isCancelSoon
             payment.trialEndDate = trialEndDate
@@ -168,20 +182,21 @@ struct PaymentFormView: View {
             payment.hasReminder = hasReminder
             payment.updatedAt = .now
         } else {
-            modelContext.insert(Payment(
+            let payment = Payment(
                 name: trimmedName,
                 amount: amount,
                 frequency: frequency,
                 paymentDate: paymentDate,
                 type: type,
                 category: category,
-                account: trimmedAccount,
                 notes: trimmedNotes,
                 isCancelSoon: isCancelSoon,
                 trialEndDate: trialEndDate,
                 cancelURL: cancelURL,
                 hasReminder: hasReminder
-            ))
+            )
+            modelContext.insert(payment)
+            payment.paidFrom = account
         }
         do {
             try modelContext.save()
@@ -195,5 +210,5 @@ struct PaymentFormView: View {
 
 #Preview {
     PaymentFormView()
-        .modelContainer(for: Payment.self, inMemory: true)
+        .modelContainer(for: SpendzStore.models, inMemory: true)
 }

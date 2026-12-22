@@ -1,0 +1,125 @@
+import SwiftData
+import SwiftUI
+
+/// Everything about one payment, with buttons to edit or delete it.
+struct PaymentDetailView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    /// Looked up by id, so the screen closes safely if the payment is deleted from another tab.
+    @Query private var matches: [Payment]
+    @State private var isEditing = false
+    @State private var isConfirmingDelete = false
+    @State private var deleteFailed = false
+
+    private let today: Date
+
+    init(paymentID: UUID, today: Date) {
+        self.today = today
+        _matches = Query(filter: #Predicate { $0.id == paymentID })
+    }
+
+    var body: some View {
+        List {
+            if let payment = matches.first {
+                header(payment)
+                details(payment)
+                if payment.isFlagged {
+                    savings(payment)
+                }
+                if !payment.priceChanges.isEmpty {
+                    PriceHistorySection(history: payment.priceHistory)
+                }
+                Section {
+                    Button("Delete payment", role: .destructive) { isConfirmingDelete = true }
+                        .confirmationDialog(
+                            "Delete \(payment.name)?", isPresented: $isConfirmingDelete, titleVisibility: .visible
+                        ) {
+                            Button("Delete", role: .destructive) { delete(payment) }
+                        } message: {
+                            Text("This removes it from Spendz only. It doesn't cancel the payment.")
+                        }
+                }
+            }
+        }
+        .monospacedDigit()
+        .navigationTitle("Payment")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Edit") { isEditing = true }
+                    .disabled(matches.isEmpty)
+            }
+        }
+        .sheet(isPresented: $isEditing) {
+            PaymentFormView(payment: matches.first)
+                .fontDesign(.rounded)
+        }
+        .alert("Couldn't delete it", isPresented: $deleteFailed) {
+        } message: {
+            Text("Please try again.")
+        }
+        .onChange(of: matches.isEmpty) { _, isGone in
+            if isGone { dismiss() }
+        }
+    }
+
+    private func header(_ payment: Payment) -> some View {
+        Section {
+            VStack(spacing: 8) {
+                IconTile(category: payment.category)
+                Text(payment.name)
+                    .font(.title2.bold())
+                    .multilineTextAlignment(.center)
+                Text(payment.amount, format: .userCurrency)
+                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                Text(payment.frequency.title)
+                    .foregroundStyle(.secondary)
+                PaymentFlagsView(payment: payment)
+            }
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
+        }
+        .listRowBackground(Color.clear)
+    }
+
+    private func details(_ payment: Payment) -> some View {
+        Section {
+            let schedule = PaymentSchedule(firstDate: payment.paymentDate, frequency: payment.frequency)
+            if let next = schedule.nextDate(from: today) {
+                LabeledContent("Next payment", value: DueDay.title(for: next, today: today))
+            }
+            if payment.frequency != .monthly {
+                LabeledContent(
+                    "Monthly cost", value: PaymentTotals(payments: [payment]).monthlyCost, format: .userCurrency
+                )
+            }
+            LabeledContent("Type") { Text(payment.type.title) }
+            LabeledContent("Category") { Text(payment.category.title) }
+            if let account = payment.paidFrom {
+                LabeledContent("Account", value: account.name)
+            }
+            LabeledContent("Reminder") { Text(payment.hasReminder ? "On" : "Off") }
+            if !payment.notes.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Notes")
+                    Text(payment.notes)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func savings(_ payment: Payment) -> some View {
+        Section("If you cancel it") {
+            SavingRows(payment: payment)
+        }
+    }
+
+    private func delete(_ payment: Payment) {
+        do {
+            try modelContext.deleteAndSave([payment])
+        } catch {
+            deleteFailed = true
+        }
+    }
+}

@@ -21,6 +21,15 @@ struct PaymentSchedule {
         }
         return dates
     }
+
+    /// The first payment day on or after `now`'s day.
+    func nextDate(from now: Date) -> Date? {
+        let today = calendar.startOfDay(for: now)
+        let firstDay = calendar.startOfDay(for: firstDate)
+        // Long enough to always reach a yearly payment's next date.
+        guard firstDay < today, let end = calendar.date(byAdding: .month, value: 13, to: today) else { return firstDay }
+        return dates(from: today, to: end).first
+    }
 }
 
 private extension PaymentFrequency {

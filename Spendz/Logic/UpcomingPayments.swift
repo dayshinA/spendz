@@ -15,7 +15,22 @@ struct UpcomingPayments {
         var id: ID { ID(paymentID: payment.id, date: date) }
     }
 
+    /// Everything due on one date.
+    struct Day: Identifiable {
+        let date: Date
+        let items: [Item]
+
+        var id: Date { date }
+    }
+
     let items: [Item]
+
+    /// The items grouped by date, soonest first.
+    var days: [Day] {
+        Dictionary(grouping: items, by: \.date)
+            .map { Day(date: $0.key, items: $0.value) }
+            .sorted { $0.date < $1.date }
+    }
 
     var total: Decimal { items.reduce(0) { $0 + $1.payment.amount } }
 

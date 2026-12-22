@@ -19,7 +19,6 @@ struct PaymentTests {
             paymentDate: date,
             type: .directDebit,
             category: .health,
-            account: "Joint card",
             notes: "Off-peak",
             isCancelSoon: true,
             trialEndDate: date,
@@ -35,7 +34,6 @@ struct PaymentTests {
         #expect(saved.paymentDate == date)
         #expect(saved.type == .directDebit)
         #expect(saved.category == .health)
-        #expect(saved.account == "Joint card")
         #expect(saved.notes == "Off-peak")
         #expect(saved.isCancelSoon)
         #expect(saved.trialEndDate == date)

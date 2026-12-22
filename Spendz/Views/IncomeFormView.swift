@@ -11,6 +11,7 @@ struct IncomeFormView: View {
     @State private var amountText: String
     @State private var paydayOfMonth: Int?
     @State private var saveFailed = false
+    @State private var deleteFailed = false
 
     init(income: Income?) {
         self.income = income
@@ -41,6 +42,11 @@ struct IncomeFormView: View {
                 } footer: {
                     Text("The day of the month you're paid. If a month is too short, its last day is used.")
                 }
+                if let income {
+                    Section {
+                        Button("Delete income", role: .destructive) { delete(income) }
+                    }
+                }
             }
             .navigationTitle("Income")
             .navigationBarTitleDisplayMode(.inline)
@@ -57,6 +63,19 @@ struct IncomeFormView: View {
             } message: {
                 Text("Please try again.")
             }
+            .alert("Couldn't delete the income", isPresented: $deleteFailed) {
+            } message: {
+                Text("Please try again.")
+            }
+        }
+    }
+
+    private func delete(_ income: Income) {
+        do {
+            try modelContext.deleteAndSave([income])
+            dismiss()
+        } catch {
+            deleteFailed = true
         }
     }
 
@@ -81,5 +100,5 @@ struct IncomeFormView: View {
 
 #Preview {
     IncomeFormView(income: nil)
-        .modelContainer(for: Income.self, inMemory: true)
+        .modelContainer(for: SpendzStore.models, inMemory: true)
 }

@@ -4,6 +4,22 @@ import Testing
 
 @MainActor
 struct PaymentScheduleTests {
+    @Test(arguments: [
+        ("2026-01-10", PaymentFrequency.monthly, "2026-01-10"),
+        ("2026-01-09", .monthly, "2026-02-09"),
+        ("2026-01-09", .yearly, "2027-01-09"),
+        ("2028-05-01", .weekly, "2028-05-01"),
+    ])
+    func nextDateIsTodayOrTheFirstOneAfter(firstDate: String, frequency: PaymentFrequency, expected: String) throws {
+        let calendar = Calendar.london
+        let schedule = PaymentSchedule(
+            firstDate: try calendar.day(firstDate), frequency: frequency, calendar: calendar
+        )
+        // Checks at midday, so a payment due today must still count.
+        let next = try #require(schedule.nextDate(from: calendar.day("2026-01-10").addingTimeInterval(12 * 3600)))
+        #expect(calendar.text(next) == expected)
+    }
+
     @Test(arguments: zip(
         [PaymentFrequency.weekly, .fortnightly, .monthly, .quarterly, .yearly],
         [

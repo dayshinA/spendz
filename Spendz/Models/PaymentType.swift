@@ -13,4 +13,13 @@ enum PaymentType: String, CaseIterable, Identifiable {
         case .bill: "Bill"
         }
     }
+
+    var pluralTitle: LocalizedStringResource {
+        switch self {
+        case .subscription: "Subscriptions"
+        case .directDebit: "Direct debits"
+        case .standingOrder: "Standing orders"
+        case .bill: "Bills"
+        }
+    }
 }

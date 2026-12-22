@@ -1,0 +1,55 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import Spendz
+
+@MainActor
+struct AccountTests {
+    private let container: ModelContainer
+    private var context: ModelContext { container.mainContext }
+
+    init() throws {
+        container = try ModelContainer(
+            for: Schema(SpendzStore.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+    }
+
+    @Test func deletingAnAccountKeepsItsPayments() throws {
+        let account = Account(name: "Barclays")
+        let payment = payment("Gym")
+        context.insert(account)
+        context.insert(payment)
+        payment.paidFrom = account
+        try context.save()
+        #expect(account.payments.count == 1)
+
+        try context.deleteAndSave([account])
+        let saved = try #require(try ModelContext(container).fetch(FetchDescriptor<Payment>()).first)
+        #expect(saved.name == "Gym")
+        #expect(saved.paidFrom == nil)
+    }
+
+    @Test func typedNamesBecomeSharedAccounts() throws {
+        context.insert(Account(name: "Barclays"))
+        for (name, typed) in [("Gym", "barclays"), ("Rent", "Joint card"), ("Phone", "joint card"), ("Films", "")] {
+            let payment = payment(name)
+            payment.typedAccount = typed
+            context.insert(payment)
+        }
+        try SpendzStore.adoptTypedAccounts(in: context)
+
+        let payments = try context.fetch(FetchDescriptor<Payment>())
+        let accountOf = Dictionary(uniqueKeysWithValues: payments.map { ($0.name, $0.paidFrom) })
+        #expect(accountOf["Gym"]??.name == "Barclays")
+        #expect(accountOf["Rent"]??.id != nil)
+        #expect(accountOf["Rent"]??.id == accountOf["Phone"]??.id)
+        #expect(accountOf["Films"]??.id == nil)
+        #expect(payments.allSatisfy { $0.typedAccount.isEmpty })
+        #expect(try context.fetchCount(FetchDescriptor<Account>()) == 2)
+    }
+
+    private func payment(_ name: String) -> Payment {
+        Payment(name: name, amount: 10, frequency: .monthly, paymentDate: .now, type: .bill, category: .other)
+    }
+}

@@ -1,0 +1,38 @@
+import Foundation
+import SwiftData
+
+/// Where the app keeps its data.
+enum SpendzStore {
+    static let models: [any PersistentModel.Type] = [Payment.self, Income.self, Account.self, Profile.self]
+
+    static func makeContainer() throws -> ModelContainer {
+        let schema = Schema(models)
+        #if DEBUG
+        // UI tests name their own store, so they start empty and never touch the real data.
+        if let name = UserDefaults.standard.string(forKey: "testStore") {
+            let url = URL.temporaryDirectory.appending(path: "\(name).store")
+            return try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, url: url))
+        }
+        #endif
+        return try ModelContainer(for: schema)
+    }
+
+    /// Turns account names typed before accounts existed into accounts, and links their payments.
+    static func adoptTypedAccounts(in context: ModelContext) throws {
+        let typed = try context.fetch(FetchDescriptor<Payment>(predicate: #Predicate { $0.typedAccount != "" }))
+        guard !typed.isEmpty else { return }
+        var accounts = try context.fetch(FetchDescriptor<Account>())
+        for payment in typed {
+            let name = payment.typedAccount
+            let match = accounts.first { AccountName.isSame($0.name, name) }
+            let account = match ?? Account(name: name)
+            if match == nil {
+                context.insert(account)
+                accounts.append(account)
+            }
+            payment.paidFrom = account
+            payment.typedAccount = ""
+        }
+        try context.save()
+    }
+}

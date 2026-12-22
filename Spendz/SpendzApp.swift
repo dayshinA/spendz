@@ -10,10 +10,21 @@ import SwiftData
 
 @main
 struct SpendzApp: App {
+    private let container: ModelContainer
+
+    init() {
+        do {
+            container = try SpendzStore.makeContainer()
+            try SpendzStore.adoptTypedAccounts(in: container.mainContext)
+        } catch {
+            fatalError("Couldn't open the data store: \(error)")
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
-            PaymentListView()
+            ContentView()
         }
-        .modelContainer(for: [Payment.self, Income.self])
+        .modelContainer(container)
     }
 }

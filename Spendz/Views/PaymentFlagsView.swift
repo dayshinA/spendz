@@ -10,7 +10,7 @@ struct PaymentFlagsView: View {
         }
         if let trialEndDate = payment.trialEndDate {
             flag(
-                Text("Free trial ends on \(trialEndDate, format: .dateTime.day().month().year())"),
+                Text("Trial ends \(trialEndDate, format: .dateTime.day().month())"),
                 systemImage: "hourglass"
             )
         }

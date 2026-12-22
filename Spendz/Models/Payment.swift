@@ -10,7 +10,10 @@ final class Payment {
     /// Set through `changePrice`, so an old price is never lost.
     private(set) var amount: Decimal = Decimal.zero
     var paymentDate: Date = Date.now
-    var account: String = ""
+    /// The account it leaves from. Nil until the user picks one.
+    var paidFrom: Account? = nil
+    /// The account's name as typed before accounts existed. `SpendzStore` empties it.
+    @Attribute(originalName: "account") var typedAccount: String = ""
     var notes: String = ""
     /// A flag for a payment the user means to cancel.
     var isCancelSoon: Bool = false
@@ -56,7 +59,6 @@ final class Payment {
         paymentDate: Date,
         type: PaymentType,
         category: PaymentCategory,
-        account: String = "",
         notes: String = "",
         isCancelSoon: Bool = false,
         trialEndDate: Date? = nil,
@@ -66,7 +68,6 @@ final class Payment {
         self.name = name
         self.amount = amount
         self.paymentDate = paymentDate
-        self.account = account
         self.notes = notes
         self.isCancelSoon = isCancelSoon
         self.trialEndDate = trialEndDate
