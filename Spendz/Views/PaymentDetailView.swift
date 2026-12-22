@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Everything about one payment, with buttons to edit or delete it.
+/// Everything about one payment, with buttons to edit it, mark it as cancelled or delete it.
 struct PaymentDetailView: View {
     @Environment(\.currency) private var currency
     @Environment(\.dismiss) private var dismiss
@@ -11,6 +11,8 @@ struct PaymentDetailView: View {
     @State private var isEditing = false
     @State private var isConfirmingDelete = false
     @State private var deleteFailed = false
+    @State private var isCancelling = false
+    @State private var restoreFailed = false
 
     private let today: Date
 
@@ -24,8 +26,15 @@ struct PaymentDetailView: View {
             if let payment = matches.first {
                 header(payment)
                 details(payment)
-                if payment.isFlagged {
-                    savings(payment)
+                if payment.cancelledAt != nil {
+                    cancelled(payment)
+                } else if payment.isActive(on: today) {
+                    if payment.isFlagged {
+                        savings(payment)
+                    }
+                    Section {
+                        Button("Mark as cancelled") { isCancelling = true }
+                    }
                 }
                 if !payment.priceChanges.isEmpty {
                     PriceHistorySection(history: payment.priceHistory)
@@ -55,6 +64,16 @@ struct PaymentDetailView: View {
             PaymentFormView(payment: matches.first)
                 .fontDesign(.rounded)
         }
+        .sheet(isPresented: $isCancelling) {
+            if let payment = matches.first {
+                CancelPaymentView(payment: payment)
+                    .fontDesign(.rounded)
+            }
+        }
+        .alert("Couldn't save the change", isPresented: $restoreFailed) {
+        } message: {
+            Text("Please try again.")
+        }
         .alert("Couldn't delete it", isPresented: $deleteFailed) {
         } message: {
             Text("Please try again.")
@@ -75,7 +94,7 @@ struct PaymentDetailView: View {
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
                 Text(payment.frequency.title)
                     .foregroundStyle(.secondary)
-                PaymentFlagsView(payment: payment)
+                PaymentFlagsView(payment: payment, today: today)
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
@@ -85,13 +104,14 @@ struct PaymentDetailView: View {
 
     private func details(_ payment: Payment) -> some View {
         Section {
-            let schedule = PaymentSchedule(firstDate: payment.paymentDate, frequency: payment.frequency)
-            if let next = schedule.nextDate(from: today) {
+            if payment.isActive(on: today), let next = payment.schedule().nextDate(from: today) {
                 LabeledContent("Next payment", value: DueDay.title(for: next, today: today))
             }
             if payment.frequency != .monthly {
                 LabeledContent(
-                    "Monthly cost", value: PaymentTotals(payments: [payment]).monthlyCost, format: .money(in: currency)
+                    "Monthly cost",
+                    value: PaymentTotals(amount: payment.amount, frequency: payment.frequency).monthlyCost,
+                    format: .money(in: currency)
                 )
             }
             LabeledContent("Type") { Text(payment.type.title) }
@@ -99,7 +119,9 @@ struct PaymentDetailView: View {
             if let account = payment.paidFrom {
                 LabeledContent("Account", value: account.name)
             }
-            LabeledContent("Reminder") { Text(payment.hasReminder ? "On" : "Off") }
+            if payment.isActive(on: today) {
+                LabeledContent("Reminder") { Text(payment.hasReminder ? "On" : "Off") }
+            }
             if !payment.notes.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Notes")
@@ -113,6 +135,28 @@ struct PaymentDetailView: View {
     private func savings(_ payment: Payment) -> some View {
         Section("If you cancel it") {
             SavingRows(payment: payment)
+        }
+    }
+
+    private func cancelled(_ payment: Payment) -> some View {
+        Section {
+            LabeledContent(
+                "Saved since cancelling",
+                value: CancelledSavings(payments: [payment], on: today).amount,
+                format: .money(in: currency)
+            )
+            Button("Undo cancellation") { restore(payment) }
+        }
+    }
+
+    private func restore(_ payment: Payment) {
+        payment.cancelledAt = nil
+        payment.updatedAt = .now
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            restoreFailed = true
         }
     }
 

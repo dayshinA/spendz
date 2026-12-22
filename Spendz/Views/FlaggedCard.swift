@@ -4,10 +4,11 @@ import SwiftUI
 struct FlaggedCard: View {
     @Environment(\.currency) private var currency
     let flagged: FlaggedPayments
+    let today: Date
 
     var body: some View {
         NavigationLink {
-            FlaggedPaymentsView()
+            FlaggedPaymentsView(today: today)
         } label: {
             HStack(spacing: 12) {
                 IconTile(systemImage: "flag.fill", color: .orange)

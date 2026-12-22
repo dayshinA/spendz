@@ -3,10 +3,12 @@ import SwiftUI
 
 /// Lists each flagged payment with its own saving and a link to its cancel page.
 struct FlaggedPaymentsView: View {
+    let today: Date
+
     @Query(sort: \Payment.name) private var payments: [Payment]
 
     var body: some View {
-        let flagged = FlaggedPayments(payments: payments)
+        let flagged = FlaggedPayments(payments: payments, on: today)
 
         List(flagged.payments) { payment in
             Section {
@@ -16,7 +18,7 @@ struct FlaggedPaymentsView: View {
                         VStack(alignment: .leading) {
                             Text(payment.name)
                                 .font(.headline)
-                            PaymentFlagsView(payment: payment)
+                            PaymentFlagsView(payment: payment, today: today)
                         }
                     }
                     .accessibilityElement(children: .combine)

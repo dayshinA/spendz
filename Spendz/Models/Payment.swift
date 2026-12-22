@@ -19,9 +19,13 @@ final class Payment {
     var isCancelSoon: Bool = false
     /// The day a free trial ends. Nil when the payment isn't a trial.
     var trialEndDate: Date? = nil
+    /// The day the user cancelled it. Nil while they still have it.
+    var cancelledAt: Date? = nil
+    /// The last day of a contract or finance plan. Nil when it carries on until cancelled.
+    var endDate: Date? = nil
     /// The company's page for cancelling, typed in by the user.
     var cancelURL: URL? = nil
-    /// Whether to notify the user before each payment and before a trial ends.
+    /// Whether to notify the user before each payment, and before a trial or the payment itself ends.
     var hasReminder: Bool = false
     @Relationship(deleteRule: .cascade, inverse: \PriceChange.payment)
     private(set) var priceChanges: [PriceChange] = []
@@ -65,6 +69,7 @@ final class Payment {
         notes: String = "",
         isCancelSoon: Bool = false,
         trialEndDate: Date? = nil,
+        endDate: Date? = nil,
         cancelURL: URL? = nil,
         hasReminder: Bool = false
     ) {
@@ -74,6 +79,7 @@ final class Payment {
         self.notes = notes
         self.isCancelSoon = isCancelSoon
         self.trialEndDate = trialEndDate
+        self.endDate = endDate
         self.cancelURL = cancelURL
         self.hasReminder = hasReminder
         self.frequencyRaw = frequency.rawValue

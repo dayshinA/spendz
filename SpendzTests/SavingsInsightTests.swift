@@ -107,7 +107,7 @@ struct SavingsInsightTests {
         }
         let goal = SavingsGoal(name: "Holiday", target: 600, plan: .monthly(30))
         goal.fundedBy = payments[1]
-        let flagged = FlaggedPayments(payments: payments)
+        let flagged = FlaggedPayments(payments: payments, on: .now)
         #expect(flagged.saving.monthlyCost == 60)
         #expect(flagged.monthlyForGoals == 30)
     }

@@ -41,8 +41,9 @@ struct UpcomingPayments {
             return
         }
         items = payments
+            .active(on: now, calendar: calendar)
             .flatMap { payment in
-                PaymentSchedule(firstDate: payment.paymentDate, frequency: payment.frequency, calendar: calendar)
+                payment.schedule(calendar: calendar)
                     .dates(from: today, to: end)
                     .map { Item(payment: payment, date: $0) }
             }

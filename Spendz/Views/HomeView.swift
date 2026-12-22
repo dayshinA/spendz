@@ -14,8 +14,8 @@ struct HomeView: View {
     @State private var isShowingSettings = false
 
     var body: some View {
-        let totals = PaymentTotals(payments: payments)
-        let flagged = FlaggedPayments(payments: payments)
+        let totals = PaymentTotals(payments: payments, on: today)
+        let flagged = FlaggedPayments(payments: payments, on: today)
 
         NavigationStack {
             ScrollView {
@@ -46,10 +46,12 @@ struct HomeView: View {
                     } else {
                         TotalsRow(totals: totals)
                         if !flagged.payments.isEmpty {
-                            FlaggedCard(flagged: flagged)
+                            FlaggedCard(flagged: flagged, today: today)
                         }
                         nextUp
-                        topCategories
+                        if totals.count > 0 {
+                            topCategories
+                        }
                     }
                 }
                 .padding()
@@ -83,7 +85,11 @@ struct HomeView: View {
             }
             ForEach(items) { item in
                 NavigationLink(value: item.payment.id) {
-                    PaymentRow(payment: item.payment, subtitle: Text(DueDay.title(for: item.date, today: today)))
+                    PaymentRow(
+                        payment: item.payment,
+                        today: today,
+                        subtitle: Text(DueDay.title(for: item.date, today: today))
+                    )
                 }
                 .buttonStyle(.plain)
             }
@@ -91,7 +97,7 @@ struct HomeView: View {
     }
 
     private var topCategories: some View {
-        let items = CategoryBreakdown(payments: payments).items
+        let items = CategoryBreakdown(payments: payments, on: today).items
         return DashboardSection("Where it goes", seeAll: { selectedTab = .insights }) {
             ForEach(items.prefix(3)) { item in
                 NavigationLink(value: item.category) {

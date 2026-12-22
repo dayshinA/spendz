@@ -56,7 +56,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **14. Savings insights**: on track or behind, expected finish date, saved per month, and how much sooner cancelling flagged payments gets there.
   - Needs: 8, 12, 13. Unlocks: nothing further.
   - Done when: tests cover a goal that is on track, behind, finished and past its date.
-- [ ] **15. Cancelled and ending payments**: mark a payment as cancelled to keep its history and show what has been saved since, and add an optional end date for contracts and finance plans, with a reminder before it.
+- [x] **15. Cancelled and ending payments**: mark a payment as cancelled to keep its history and show what has been saved since, and add an optional end date for contracts and finance plans, with a reminder before it.
   - Needs: 3, 5, 8, 10. Unlocks: nothing further.
   - Done when: tests cover a cancelled payment and one past its end date leaving the totals, upcoming payments and reminders, and the amount saved since cancelling.
 - [ ] **16. Quick add**: pick a common payment from a list built into the app, which fills in the name, type, category and cancel link. The user types the price and date.
@@ -93,6 +93,7 @@ Storing friends' financial data means GDPR, a privacy policy, encrypted backups 
 - The country only decides which banks are suggested. The app offers the UK, Ghana and the US.
 - Every SwiftData property has a default value, and every model has `id: UUID` and `updatedAt`, so sync can be added later.
 - Enums are stored as raw `String` properties with typed computed accessors.
+- A cancelled payment, or one past its end date, is kept as history. Calculations take the day they are for and leave these out with `isActive(on:)`; only what already left the account before then still counts until payday.
 - Calculations live in plain types under `Logic/`, separate from views, and are covered by Swift Testing tests.
 - Minimum iOS is 18.0, so friends on older iOS can install it.
 - Signing uses a free Personal Team: capabilities that need the paid Apple Developer Program (iCloud, push notifications, App Groups) fail to sign. A widget sharing data with the app needs App Groups, so it waits for the paid account.
@@ -115,7 +116,7 @@ docs/          architecture notes and decisions
 
 ## App layout
 
-Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, able to save, savings goals, totals, flags, what's next, top categories), **Payments** (every payment by type), **Upcoming** (this week or month, by day) and **Insights** (cost by category, savings by month, and whether each goal is on track). Rows open a detail screen with a back button; adding and editing happen in sheets. The accent colour and the balance card's colours are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`.
+Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, able to save, savings goals, totals, flags, what's next, top categories), **Payments** (every active payment by type, then the cancelled and ended ones), **Upcoming** (this week or month, by day) and **Insights** (cost by category, savings by month, and whether each goal is on track). Rows open a detail screen with a back button; adding and editing happen in sheets. The accent colour and the balance card's colours are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`.
 
 On first start, before there is a `Profile`, the setup asks for a name, a country and currency, and the accounts payments leave from. All of them can be changed later in Settings, opened from Home, along with light or dark mode. Settings can also delete the user's Spendz account, which erases all their data and returns to the setup. A payment's account is optional, and deleting an account keeps its payments.
 

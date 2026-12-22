@@ -448,6 +448,62 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testCancellingAPaymentKeepsItOutOfTheTotalsUntilUndone() throws {
+        launchPastSetup()
+        try addPayment()
+
+        try openDetails()
+        tapWhenVisible("Mark as cancelled")
+        XCTAssertTrue(app.navigationBars["Mark as cancelled"].waitForExistence(timeout: 5))
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.navigationBars["Mark as cancelled"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(savingRow("Saved since cancelling", "0.00").waitForExistence(timeout: 5))
+        goBack()
+
+        try relaunch()
+        XCTAssertTrue(row.label.contains("Cancelled "))
+        XCTAssertTrue(app.staticTexts["Cancelled and ended"].exists)
+        open(tab: "Home")
+        XCTAssertTrue(savingRow("Payments", "0").waitForExistence(timeout: 5))
+        XCTAssertTrue(savingRow("Monthly cost", "0.00").exists)
+        open(tab: "Upcoming")
+        XCTAssertFalse(row.exists)
+
+        try openDetails()
+        tapWhenVisible("Undo cancellation")
+        XCTAssertTrue(app.buttons["Mark as cancelled"].waitForExistence(timeout: 5))
+        goBack()
+        XCTAssertFalse(row.label.contains("Cancelled "))
+        open(tab: "Home")
+        XCTAssertTrue(savingRow("Monthly cost", "12.50").waitForExistence(timeout: 5))
+        app.terminate()
+    }
+
+    func testAnEndDateIsKeptAndTurnsOnTheReminder() throws {
+        launchPastSetup()
+        try addPayment()
+
+        try openPayment()
+        app.swipeUp()
+        turnOn("Has an end date")
+        allowNotifications()
+        app.swipeUp()
+        XCTAssertEqual(app.switches["Remind me"].firstMatch.value as? String, "1")
+        try closeForm(with: "Save")
+
+        try relaunch()
+        XCTAssertTrue(row.label.contains("Ends on"))
+        open(tab: "Home")
+        XCTAssertTrue(savingRow("Monthly cost", "12.50").waitForExistence(timeout: 5))
+        app.terminate()
+    }
+
+    private func tapWhenVisible(_ name: String) {
+        let button = app.buttons[name]
+        for _ in 0..<5 where !button.isHittable { app.swipeUp() }
+        button.tap()
+    }
+
     private func logMoney(_ amount: String, with button: String) {
         app.buttons[button].tap()
         XCTAssertTrue(app.navigationBars[button].waitForExistence(timeout: 5))
@@ -598,6 +654,8 @@ final class PaymentUITests: XCTestCase {
         // A field behind the keyboard still counts as hittable, but the tap would land on a key.
         if !element.isHittable || (keyboard.exists && element.frame.maxY > keyboard.frame.minY) {
             app.swipeUp()
+            // A swipe can carry the field past the top of a long form.
+            if !element.wait(for: \.isHittable, toEqual: true, timeout: 2) { app.swipeDown(velocity: .slow) }
         }
         XCTAssertTrue(element.wait(for: \.isHittable, toEqual: true, timeout: 5))
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()

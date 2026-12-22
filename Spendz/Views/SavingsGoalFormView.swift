@@ -45,6 +45,11 @@ struct SavingsGoalFormView: View {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Keeps the chosen payment in the list after it has been cancelled or has ended.
+    private var choices: [Payment] {
+        payments.filter { $0.isActive(on: today) || $0 == goal?.fundedBy }
+    }
+
     private var target: Decimal? { AmountParser.parse(targetText) }
 
     private var plan: SavingsPlan? {
@@ -79,11 +84,11 @@ struct SavingsGoalFormView: View {
                 } footer: {
                     Text("Choose one and Spendz works out the other.")
                 }
-                if !payments.isEmpty {
+                if !choices.isEmpty {
                     Section {
                         Picker("Paid in by", selection: $fundedBy) {
                             Text("Not set").tag(nil as Payment?)
-                            ForEach(payments) { payment in
+                            ForEach(choices) { payment in
                                 Text("\(payment.name), \(payment.amount, format: .money(in: currency))")
                                     .tag(payment as Payment?)
                             }

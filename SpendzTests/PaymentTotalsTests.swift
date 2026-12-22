@@ -9,7 +9,7 @@ struct PaymentTotalsTests {
         [(monthly: Decimal(52), yearly: Decimal(624)), (26, 312), (12, 144), (4, 48), (1, 12)]
     ))
     func convertsEachFrequency(frequency: PaymentFrequency, expected: (monthly: Decimal, yearly: Decimal)) {
-        let totals = PaymentTotals(payments: [payment(12, frequency)])
+        let totals = PaymentTotals(payments: [payment(12, frequency)], on: .now)
         #expect(totals.count == 1)
         #expect(totals.monthlyCost == expected.monthly)
         #expect(totals.yearlyCost == expected.yearly)
@@ -21,7 +21,7 @@ struct PaymentTotalsTests {
             payment(subscription, .monthly),
             payment(3, .weekly),
             payment(60, .yearly),
-        ])
+        ], on: .now)
         #expect(totals.count == 3)
         #expect(totals.monthlyCost == Decimal(string: "27.99"))
         #expect(totals.yearlyCost == Decimal(string: "335.88"))
@@ -30,14 +30,14 @@ struct PaymentTotalsTests {
     @Test(arguments: PaymentFrequency.allCases)
     func aSingleAmountCostsTheSameAsItsPayment(frequency: PaymentFrequency) {
         let single = PaymentTotals(amount: 12, frequency: frequency)
-        let totals = PaymentTotals(payments: [payment(12, frequency)])
+        let totals = PaymentTotals(payments: [payment(12, frequency)], on: .now)
         #expect(single.count == 1)
         #expect(single.monthlyCost == totals.monthlyCost)
         #expect(single.yearlyCost == totals.yearlyCost)
     }
 
     @Test func emptyListCostsNothing() {
-        let totals = PaymentTotals(payments: [])
+        let totals = PaymentTotals(payments: [], on: .now)
         #expect(totals.count == 0)
         #expect(totals.monthlyCost == 0)
         #expect(totals.yearlyCost == 0)

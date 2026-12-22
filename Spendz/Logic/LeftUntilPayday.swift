@@ -29,11 +29,8 @@ struct LeftUntilPayday {
 
         nextPayday = next
         amount = payments.reduce(monthlyIncome) { left, payment in
-            let dates = PaymentSchedule(
-                firstDate: payment.paymentDate,
-                frequency: payment.frequency,
-                calendar: calendar
-            ).dates(from: last, to: next)
+            // Keeps what a cancelled or ended payment already took since the last payday.
+            let dates = payment.schedule(calendar: calendar).dates(from: last, to: next)
             return left - payment.amount * Decimal(dates.count)
         }
     }

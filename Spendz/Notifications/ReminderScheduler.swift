@@ -48,6 +48,7 @@ enum ReminderScheduler {
         return switch item.kind {
         case .payment: String(localized: "\(amount) leaves your account on \(day).")
         case .trialEnd: String(localized: "Your free trial ends on \(day). Cancel before then to avoid paying \(amount).")
+        case .end: String(localized: "This payment ends on \(day).")
         }
     }
 }

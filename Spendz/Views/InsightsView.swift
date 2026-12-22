@@ -10,8 +10,8 @@ struct InsightsView: View {
     @Query(sort: \SavingsGoal.name) private var goals: [SavingsGoal]
 
     var body: some View {
-        let totals = PaymentTotals(payments: payments)
-        let items = CategoryBreakdown(payments: payments).items
+        let totals = PaymentTotals(payments: payments, on: today)
+        let items = CategoryBreakdown(payments: payments, on: today).items
 
         NavigationStack {
             List {

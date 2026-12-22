@@ -6,13 +6,11 @@ struct SavingRows: View {
     let payment: Payment
 
     var body: some View {
-        let saving = PaymentTotals(payments: [payment])
+        let saving = PaymentTotals(amount: payment.amount, frequency: payment.frequency)
         LabeledContent("Monthly saving", value: saving.monthlyCost, format: .money(in: currency))
         LabeledContent("Yearly saving", value: saving.yearlyCost, format: .money(in: currency))
         if let cancelURL = payment.cancelURL {
-            Link(destination: cancelURL) {
-                Label("Open cancel page", systemImage: "arrow.up.right.square")
-            }
+            CancelPageLink(url: cancelURL)
         }
     }
 }

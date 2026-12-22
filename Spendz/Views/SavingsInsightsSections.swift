@@ -9,7 +9,7 @@ struct SavingsInsightsSections: View {
 
     var body: some View {
         let entries = goals.flatMap(\.entries)
-        let extraMonthly = FlaggedPayments(payments: payments).monthlyForGoals
+        let extraMonthly = FlaggedPayments(payments: payments, on: today).monthlyForGoals
 
         if !entries.isEmpty {
             Section("Saved each month") {

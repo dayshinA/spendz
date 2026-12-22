@@ -4,7 +4,9 @@ import SwiftUI
 struct PaymentRow: View {
     @Environment(\.currency) private var currency
     let payment: Payment
-    let subtitle: Text
+    let today: Date
+    /// Nil when there is nothing to add.
+    let subtitle: Text?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -15,7 +17,7 @@ struct PaymentRow: View {
                 subtitle
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                PaymentFlagsView(payment: payment)
+                PaymentFlagsView(payment: payment, today: today)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
@@ -34,9 +36,9 @@ struct PaymentRow: View {
 }
 
 extension PaymentRow {
-    /// Shows when the payment next leaves the account.
+    /// Shows when the payment next leaves the account, if it still does.
     init(payment: Payment, today: Date) {
-        let next = PaymentSchedule(firstDate: payment.paymentDate, frequency: payment.frequency).nextDate(from: today)
-        self.init(payment: payment, subtitle: Text(next.map { DueDay.title(for: $0, today: today) } ?? ""))
+        let next = payment.isActive(on: today) ? payment.schedule().nextDate(from: today) : nil
+        self.init(payment: payment, today: today, subtitle: next.map { Text(DueDay.title(for: $0, today: today)) })
     }
 }

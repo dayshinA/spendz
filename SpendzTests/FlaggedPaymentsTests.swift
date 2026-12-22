@@ -9,7 +9,7 @@ struct FlaggedPaymentsTests {
             payment("Rent", 800, .monthly),
             payment("Gym", 30, .monthly, isCancelSoon: true),
             payment("Magazine", 60, .yearly, trialEndDate: .now),
-        ])
+        ], on: .now)
         #expect(flagged.payments.map(\.name) == ["Gym", "Magazine"])
         #expect(flagged.saving.monthlyCost == 35)
         #expect(flagged.saving.yearlyCost == 420)
@@ -18,13 +18,13 @@ struct FlaggedPaymentsTests {
     @Test func countsAPaymentWithBothFlagsOnce() {
         let flagged = FlaggedPayments(payments: [
             payment("Music", 11, .monthly, isCancelSoon: true, trialEndDate: .now)
-        ])
+        ], on: .now)
         #expect(flagged.payments.count == 1)
         #expect(flagged.saving.yearlyCost == 132)
     }
 
     @Test func savesNothingWithoutFlags() {
-        let flagged = FlaggedPayments(payments: [payment("Rent", 800, .monthly)])
+        let flagged = FlaggedPayments(payments: [payment("Rent", 800, .monthly)], on: .now)
         #expect(flagged.payments.isEmpty)
         #expect(flagged.saving.yearlyCost == 0)
     }

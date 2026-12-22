@@ -23,6 +23,7 @@ struct PaymentFormView: View {
     @State private var notes: String
     @State private var isCancelSoon: Bool
     @State private var trialEndDate: Date?
+    @State private var endDate: Date?
     @State private var cancelLinkText: String
     @State private var hasReminder: Bool
     @State private var saveFailed = false
@@ -39,6 +40,7 @@ struct PaymentFormView: View {
         _notes = State(initialValue: payment?.notes ?? "")
         _isCancelSoon = State(initialValue: payment?.isCancelSoon ?? false)
         _trialEndDate = State(initialValue: payment?.trialEndDate)
+        _endDate = State(initialValue: payment?.endDate)
         _cancelLinkText = State(initialValue: payment?.cancelURL?.absoluteString ?? "")
         _hasReminder = State(initialValue: payment?.hasReminder ?? false)
     }
@@ -68,6 +70,20 @@ struct PaymentFormView: View {
             // A forgotten trial is the one that costs money, so its reminder starts on.
             if $0 { hasReminder = true }
         }
+    }
+
+    private var hasEndDate: Binding<Bool> {
+        Binding { endDate != nil } set: {
+            // A year is a common contract length. Counts from today, so an old payment doesn't end at once.
+            let start = max(paymentDate, .now)
+            endDate = $0 ? Calendar.current.date(byAdding: .year, value: 1, to: start) ?? start : nil
+            if $0 { hasReminder = true }
+        }
+    }
+
+    private var isEndDateInvalid: Bool {
+        guard let endDate else { return false }
+        return Calendar.current.startOfDay(for: endDate) < Calendar.current.startOfDay(for: paymentDate)
     }
 
     var body: some View {
@@ -101,6 +117,7 @@ struct PaymentFormView: View {
                 Section {
                     TextField("Notes", text: $notes, axis: .vertical)
                 }
+                endDateSection
                 flagsSection
                 ReminderSection(isOn: $hasReminder)
             }
@@ -112,7 +129,7 @@ struct PaymentFormView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
-                        .disabled(trimmedName.isEmpty || amount == nil || isCancelLinkInvalid)
+                        .disabled(trimmedName.isEmpty || amount == nil || isCancelLinkInvalid || isEndDateInvalid)
                 }
             }
             .alert("Couldn't save the payment", isPresented: $saveFailed) {
@@ -127,6 +144,26 @@ struct PaymentFormView: View {
         LabeledContent(title) {
             TextField(title, text: text)
                 .multilineTextAlignment(.trailing)
+        }
+    }
+
+    private var endDateSection: some View {
+        Section {
+            Toggle("Has an end date", isOn: hasEndDate)
+            if let endDate {
+                DatePicker(
+                    "Ends on",
+                    selection: Binding { endDate } set: { self.endDate = $0 },
+                    displayedComponents: .date
+                )
+            }
+        } footer: {
+            if isEndDateInvalid {
+                Text("Choose an end date on or after the payment date.")
+                    .foregroundStyle(.red)
+            } else {
+                Text("For a contract or finance plan. Spendz stops counting the payment after this day.")
+            }
         }
     }
 
@@ -179,6 +216,7 @@ struct PaymentFormView: View {
             payment.notes = trimmedNotes
             payment.isCancelSoon = isCancelSoon
             payment.trialEndDate = trialEndDate
+            payment.endDate = endDate
             payment.cancelURL = cancelURL
             payment.hasReminder = hasReminder
             payment.updatedAt = .now
@@ -193,6 +231,7 @@ struct PaymentFormView: View {
                 notes: trimmedNotes,
                 isCancelSoon: isCancelSoon,
                 trialEndDate: trialEndDate,
+                endDate: endDate,
                 cancelURL: cancelURL,
                 hasReminder: hasReminder
             )

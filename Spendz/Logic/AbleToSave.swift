@@ -22,7 +22,8 @@ struct AbleToSave {
         calendar: Calendar = .current
     ) {
         guard let income else { return nil }
-        let left = WhatsLeft(monthlyIncome: income.monthlyAmount, totals: PaymentTotals(payments: payments))
+        let totals = PaymentTotals(payments: payments, on: now, calendar: calendar)
+        let left = WhatsLeft(monthlyIncome: income.monthlyAmount, totals: totals)
         monthly = left.monthly - (income.everydaySpending ?? 0)
 
         let planned = goals.map { (goal: $0, progress: SavingsProgress(goal: $0, from: now, calendar: calendar)) }
@@ -35,7 +36,7 @@ struct AbleToSave {
         for (_, group) in Dictionary(grouping: counted, by: { $0.goal.fundedBy?.id }) {
             let groupNeed = group.reduce(0) { $0 + $1.progress.monthlyNeeded }
             let payment = group.first?.goal.fundedBy
-            let paidIn = payment.map { PaymentTotals(payments: [$0]).monthlyCost } ?? 0
+            let paidIn = payment.map { PaymentTotals(payments: [$0], on: now, calendar: calendar).monthlyCost } ?? 0
             need += max(groupNeed - paidIn, 0)
             funded += paidIn
         }

@@ -1,29 +1,40 @@
 import SwiftData
 import SwiftUI
 
-/// Every payment, grouped by type.
+/// Every active payment by type, then the cancelled and ended ones.
 struct PaymentListView: View {
     let today: Date
 
+    @Environment(\.currency) private var currency
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Payment.name) private var payments: [Payment]
     @State private var deleteFailed = false
 
     var body: some View {
+        let active = payments.active(on: today)
+        let stopped = payments.filter { !$0.isActive(on: today) }
+
         NavigationStack {
             List {
                 ForEach(PaymentType.allCases) { type in
-                    let group = payments.filter { $0.type == type }
+                    let group = active.filter { $0.type == type }
                     if !group.isEmpty {
                         Section {
-                            ForEach(group) { payment in
-                                NavigationLink(value: payment.id) {
-                                    PaymentRow(payment: payment, today: today)
-                                }
-                            }
-                            .onDelete { offsets in delete(offsets.map { group[$0] }) }
+                            rows(group)
                         } header: {
                             Text(type.pluralTitle)
+                        }
+                    }
+                }
+                if !stopped.isEmpty {
+                    let saved = CancelledSavings(payments: stopped, on: today).amount
+                    Section {
+                        rows(stopped)
+                    } header: {
+                        Text("Cancelled and ended")
+                    } footer: {
+                        if saved > 0 {
+                            Text("Cancelling has saved you \(saved, format: .money(in: currency)) so far.")
                         }
                     }
                 }
@@ -47,6 +58,15 @@ struct PaymentListView: View {
                 Text("Please try again.")
             }
         }
+    }
+
+    private func rows(_ group: [Payment]) -> some View {
+        ForEach(group) { payment in
+            NavigationLink(value: payment.id) {
+                PaymentRow(payment: payment, today: today)
+            }
+        }
+        .onDelete { offsets in delete(offsets.map { group[$0] }) }
     }
 
     private func delete(_ payments: [Payment]) {

@@ -40,7 +40,7 @@ struct UpcomingView: View {
                     Section(DueDay.title(for: day.date, today: today)) {
                         ForEach(day.items) { item in
                             NavigationLink(value: item.payment.id) {
-                                PaymentRow(payment: item.payment, subtitle: Text(item.payment.type.title))
+                                PaymentRow(payment: item.payment, today: today, subtitle: Text(item.payment.type.title))
                             }
                         }
                     }

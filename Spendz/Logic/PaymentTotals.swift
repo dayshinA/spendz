@@ -1,13 +1,14 @@
 import Foundation
 
-/// The number of payments and what they cost together, whatever their frequencies.
+/// The number of active payments and what they cost together, whatever their frequencies.
 struct PaymentTotals {
     let count: Int
     let yearlyCost: Decimal
 
     var monthlyCost: Decimal { yearlyCost / 12 }
 
-    init(payments: [Payment]) {
+    init(payments: [Payment], on now: Date, calendar: Calendar = .current) {
+        let payments = payments.active(on: now, calendar: calendar)
         count = payments.count
         yearlyCost = payments.reduce(0) { $0 + $1.amount * $1.frequency.paymentsPerYear }
     }
