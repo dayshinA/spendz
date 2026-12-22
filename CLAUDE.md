@@ -26,7 +26,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **4. What's left**: enter income, see income minus recurring costs, live.
   - Needs: 3. Unlocks: 6, 11.
   - Done when: adding, editing or deleting a payment updates the figure straight away.
-- [ ] **5. Upcoming payments**: work out each payment's next dates from its payment date and frequency, then show what leaves the account this week and this month.
+- [x] **5. Upcoming payments**: work out each payment's next dates from its payment date and frequency, then show what leaves the account this week and this month.
   - Needs: 1. Unlocks: 6, 10.
   - Done when: tests cover month ends (a payment on the 31st), leap years and year boundaries.
 - [ ] **6. Left until payday**: add a payday to income, and count only payments due before the next one.

@@ -1,0 +1,36 @@
+import Foundation
+
+/// The dates a payment falls on, repeating from its first date at its frequency.
+struct PaymentSchedule {
+    let firstDate: Date
+    let frequency: PaymentFrequency
+    var calendar = Calendar.current
+
+    /// Every payment day from `start` up to, but not including, `end`. Nothing falls before the first date.
+    func dates(from start: Date, to end: Date) -> [Date] {
+        let firstDay = calendar.startOfDay(for: firstDate)
+        let step = frequency.step
+        let elapsed = calendar.dateComponents([step.unit], from: firstDay, to: start).value(for: step.unit) ?? 0
+        var index = max(0, elapsed / step.count)
+        var dates: [Date] = []
+
+        // Counts from the first day each time, so the 31st returns to the 31st after a shorter month.
+        while let date = calendar.date(byAdding: step.unit, value: index * step.count, to: firstDay), date < end {
+            if date >= start { dates.append(date) }
+            index += 1
+        }
+        return dates
+    }
+}
+
+private extension PaymentFrequency {
+    var step: (unit: Calendar.Component, count: Int) {
+        switch self {
+        case .weekly: (.day, 7)
+        case .fortnightly: (.day, 14)
+        case .monthly: (.month, 1)
+        case .quarterly: (.month, 3)
+        case .yearly: (.year, 1)
+        }
+    }
+}

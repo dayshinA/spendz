@@ -3,8 +3,10 @@ import SwiftUI
 
 struct PaymentListView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Payment.name) private var payments: [Payment]
     @Query(sort: \Income.updatedAt, order: .reverse) private var incomes: [Income]
+    @State private var today = Date.now
     @State private var isAddingPayment = false
     @State private var editedPayment: Payment?
     @State private var isEditingIncome = false
@@ -28,6 +30,7 @@ struct PaymentListView: View {
                         Text("Add your subscriptions, direct debits, standing orders and bills.")
                     }
                 } else {
+                    UpcomingSection(payments: payments, today: today)
                     TotalsSection(totals: totals)
                     Section {
                         ForEach(payments) { payment in
@@ -63,6 +66,11 @@ struct PaymentListView: View {
             } message: {
                 Text("Please try again.")
             }
+        }
+        // Keeps the upcoming payments right when the day changes, with the app open or in the background.
+        .onChange(of: scenePhase) { today = .now }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            today = .now
         }
     }
 

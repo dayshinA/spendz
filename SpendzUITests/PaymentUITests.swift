@@ -1,19 +1,20 @@
-import Foundation
-import Testing
-import XCUIAutomation
+import XCTest
 
-/// Serialized because every test drives the same app. Each test closes it, as launching over a running copy can fail.
+/// Uses XCTest: under Swift Testing, every wait in a test gave up at once after about 30 seconds (Xcode 27.3).
 @MainActor
-@Suite(.serialized)
-struct PaymentUITests {
+final class PaymentUITests: XCTestCase {
     let app = XCUIApplication()
-    let name = "Test \(UUID().uuidString.prefix(8))"
+    let paymentName = "Test \(UUID().uuidString.prefix(8))"
 
-    @Test func addedPaymentSurvivesRelaunchAndCanBeDeleted() throws {
+    override func setUp() async throws {
+        continueAfterFailure = false
+    }
+
+    func testAddedPaymentSurvivesRelaunchAndCanBeDeleted() throws {
         app.launch()
         app.buttons["Add payment"].tap()
-        try #require(app.buttons["Save"].waitForExistence(timeout: 5))
-        #expect(!app.buttons["Save"].isEnabled)
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
         app.buttons["Cancel"].tap()
 
         try addPayment()
@@ -22,25 +23,25 @@ struct PaymentUITests {
         app.terminate()
     }
 
-    @Test func cancellingAnEditLeavesThePaymentUntouched() throws {
+    func testCancellingAnEditLeavesThePaymentUntouched() throws {
         app.launch()
         try addPayment()
 
         try openPayment()
-        #expect(app.textFields["Amount"].value as? String == "12.50")
+        XCTAssertEqual(app.textFields["Amount"].value as? String, "12.50")
         type(" changed", into: "Name")
         type("9", into: "Amount")
         pick("Yearly", from: "Frequency")
         try closeForm(with: "Cancel")
 
-        #expect(!row.label.contains("changed"))
-        #expect(row.label.contains("12.50"))
-        #expect(row.label.contains("Monthly"))
+        XCTAssertFalse(row.label.contains("changed"))
+        XCTAssertTrue(row.label.contains("12.50"))
+        XCTAssertTrue(row.label.contains("Monthly"))
         try deletePayment()
         app.terminate()
     }
 
-    @Test func savedEditsSurviveRelaunch() throws {
+    func testSavedEditsSurviveRelaunch() throws {
         app.launch()
         try addPayment()
 
@@ -55,100 +56,140 @@ struct PaymentUITests {
         try closeForm(with: "Save")
 
         try relaunch()
-        #expect(row.label.contains("\(name) edited"))
+        XCTAssertTrue(row.label.contains("\(paymentName) edited"))
         try openPayment()
-        #expect(app.textFields["Amount"].value as? String == "12.509")
-        #expect(picker("Frequency").label.contains("Quarterly"))
-        #expect(picker("Type").label.contains("Bill"))
-        #expect(picker("Category").label.contains("Utilities"))
-        #expect(app.textFields["Account or card"].value as? String == "Joint card")
+        XCTAssertEqual(app.textFields["Amount"].value as? String, "12.509")
+        XCTAssertTrue(picker("Frequency").label.contains("Quarterly"))
+        XCTAssertTrue(picker("Type").label.contains("Bill"))
+        XCTAssertTrue(picker("Category").label.contains("Utilities"))
+        XCTAssertEqual(app.textFields["Account or card"].value as? String, "Joint card")
         app.swipeUp()
         // A filled multi-line field no longer exposes its placeholder, so find it by value.
-        #expect(app.textFields.matching(NSPredicate(format: "value == %@", "Off-peak")).firstMatch.exists)
+        XCTAssertTrue(app.textFields.matching(NSPredicate(format: "value == %@", "Off-peak")).firstMatch.exists)
         try closeForm(with: "Cancel")
         try deletePayment()
         app.terminate()
     }
 
-    @Test func whatsLeftFollowsEveryPaymentChange() throws {
+    func testWhatsLeftFollowsEveryPaymentChange() throws {
         app.launch()
         let addIncome = app.buttons["Add monthly income"]
         let addedIncome = addIncome.waitForExistence(timeout: 5)
         if addedIncome {
             addIncome.tap()
-            try #require(app.textFields["Monthly income"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.textFields["Monthly income"].waitForExistence(timeout: 5))
             type("2000", into: "Monthly income")
             app.buttons["Save"].tap()
         }
         let start = try whatsLeft()
 
         try addPayment()
-        #expect(try whatsLeft() == start - 12.5)
+        XCTAssertEqual(try whatsLeft(), start - 12.5)
 
         try openPayment()
         pick("Weekly", from: "Frequency")
         try closeForm(with: "Save")
         // 12.50 a week is 54.17 a month.
-        #expect(abs(try whatsLeft() - (start - 54.17)) < 0.02)
+        XCTAssertTrue(abs(try whatsLeft() - (start - 54.17)) < 0.02)
 
         try deletePayment()
-        #expect(try whatsLeft() == start)
+        XCTAssertEqual(try whatsLeft(), start)
 
         if addedIncome {
             picker("Monthly income").swipeLeft()
             app.buttons["Delete"].tap()
-            #expect(addIncome.waitForExistence(timeout: 5))
+            XCTAssertTrue(addIncome.waitForExistence(timeout: 5))
         }
+        app.terminate()
+    }
+
+    func testUpcomingPaymentsListAPaymentDueToday() throws {
+        app.launch()
+        try addPayment()
+
+        for period in ["This week", "This month"] {
+            scrollUp(to: picker(period))
+            picker(period).tap()
+            XCTAssertTrue(app.navigationBars[period].waitForExistence(timeout: 5))
+            let due = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", paymentName)).firstMatch
+            XCTAssertTrue(due.waitForExistence(timeout: 5))
+            XCTAssertTrue(due.label.contains("12.50"))
+            app.navigationBars.buttons["BackButton"].tap()
+            XCTAssertTrue(app.navigationBars["Payments"].waitForExistence(timeout: 5))
+        }
+        try deletePayment()
         app.terminate()
     }
 
     /// Reads the "Left each month" figure from the list.
     private func whatsLeft() throws -> Decimal {
         let figure = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Left each month'")).firstMatch
-        try #require(figure.waitForExistence(timeout: 5))
+        scrollUp(to: figure)
+        XCTAssertTrue(figure.waitForExistence(timeout: 5))
         let digits = figure.label.filter { $0.isNumber || $0 == "." || $0 == "-" }
-        return try #require(Decimal(string: digits))
+        return try XCTUnwrap(Decimal(string: digits))
     }
 
     private var row: XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", paymentName)).firstMatch
     }
 
     private func relaunch() throws {
         app.terminate()
         app.launch()
-        try #require(row.waitForExistence(timeout: 5))
+        try showRow()
     }
 
     private func addPayment() throws {
         app.buttons["Add payment"].tap()
-        try #require(app.textFields["Name"].waitForExistence(timeout: 5))
-        type(name, into: "Name")
+        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
+        type(paymentName, into: "Name")
         type("12.5", into: "Amount")
         app.buttons["Save"].tap()
-        try #require(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["New payment"].waitForNonExistence(timeout: 5))
+        try showRow()
     }
 
     private func openPayment() throws {
+        try showRow()
         row.tap()
-        try #require(app.navigationBars["Edit payment"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Edit payment"].waitForExistence(timeout: 5))
     }
 
     private func closeForm(with button: String) throws {
         app.buttons[button].tap()
-        try #require(app.navigationBars["Edit payment"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Edit payment"].waitForNonExistence(timeout: 5))
     }
 
     private func deletePayment() throws {
+        try showRow()
         row.swipeLeft()
         app.buttons["Delete"].tap()
-        try #require(row.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+    }
+
+    /// Scrolls down to the test's payment. The list only loads rows near the screen.
+    private func showRow() throws {
+        XCTAssertTrue(app.buttons["Add payment"].waitForExistence(timeout: 5))
+        for _ in 0..<5 where !row.isHittable { app.swipeUp() }
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+    }
+
+    private func scrollUp(to element: XCUIElement) {
+        for _ in 0..<5 where !element.isHittable { app.swipeDown() }
     }
 
     /// Adds to the end of the field's current text, scrolling first if the keyboard covers it.
     private func type(_ text: String, into field: String) {
         let element = app.textFields[field]
-        if !element.isHittable { app.swipeUp() }
+        // Wait for a closing menu, as tapping a field that is off screen crashes the test runner.
+        _ = element.wait(for: \.isHittable, toEqual: true, timeout: 2)
+        let keyboard = app.keyboards.firstMatch
+        // A field behind the keyboard still counts as hittable, but the tap would land on a key.
+        if !element.isHittable || (keyboard.exists && element.frame.maxY > keyboard.frame.minY) {
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.wait(for: \.isHittable, toEqual: true, timeout: 5))
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         element.typeText(text)
     }
