@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// The dashboard: what's left, what it all costs, what's due next and where the money goes.
+/// The dashboard: what's left, what's saved, what it all costs, what's due next and where the money goes.
 struct HomeView: View {
     let today: Date
     @Binding var selectedTab: AppTab
@@ -9,6 +9,7 @@ struct HomeView: View {
     @Query(sort: \Payment.name) private var payments: [Payment]
     @Query(sort: \Income.updatedAt, order: .reverse) private var incomes: [Income]
     @Query private var profiles: [Profile]
+    @Query private var goals: [SavingsGoal]
     @State private var isEditingIncome = false
     @State private var isShowingSettings = false
 
@@ -26,6 +27,7 @@ struct HomeView: View {
                         today: today,
                         onEdit: { isEditingIncome = true }
                     )
+                    SavingsCard(goals: goals, today: today)
                     if payments.isEmpty {
                         ContentUnavailableView {
                             Label("No payments yet", systemImage: "calendar.badge.plus")

@@ -328,6 +328,56 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testLoggingMoneyUpdatesASavingsGoal() throws {
+        launchPastSetup()
+        picker("Savings goals").tap()
+        app.buttons["Add goal"].tap()
+        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
+        type("Holiday", into: "Name")
+        type("600", into: "Target")
+        app.buttons["Monthly amount"].tap()
+        type("100", into: "Save each month")
+        XCTAssertTrue(savingRow("Still to save", "600.00").waitForExistence(timeout: 5))
+        app.buttons["Save"].tap()
+
+        let goal = picker("Holiday")
+        XCTAssertTrue(goal.waitForExistence(timeout: 5))
+        goal.tap()
+        XCTAssertTrue(app.navigationBars["Goal"].waitForExistence(timeout: 5))
+        XCTAssertTrue(savingRow("Each month", "100.00").exists)
+        XCTAssertFalse(app.buttons["Take money out"].isEnabled)
+
+        logMoney("550", with: "Add money")
+        XCTAssertTrue(savingRow("Still to save", "50.00").waitForExistence(timeout: 5))
+        XCTAssertTrue(savingRow("Each month", "50.00").exists)
+        logMoney("20", with: "Take money out")
+        XCTAssertTrue(savingRow("Still to save", "70.00").waitForExistence(timeout: 5))
+
+        app.terminate()
+        app.launch()
+        let card = picker("Savings goals")
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        XCTAssertTrue(card.label.contains("530.00"))
+        card.tap()
+        goal.tap()
+        let delete = app.buttons["Delete goal"]
+        XCTAssertTrue(app.navigationBars["Goal"].waitForExistence(timeout: 5))
+        // The list only loads rows near the screen.
+        for _ in 0..<5 where !delete.isHittable { app.swipeUp() }
+        delete.tap()
+        app.buttons["Delete"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["No savings goals yet"].waitForExistence(timeout: 5))
+        app.terminate()
+    }
+
+    private func logMoney(_ amount: String, with button: String) {
+        app.buttons[button].tap()
+        XCTAssertTrue(app.navigationBars[button].waitForExistence(timeout: 5))
+        type(amount, into: "Amount")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.navigationBars[button].waitForNonExistence(timeout: 5))
+    }
+
     private func launchPastSetup() {
         app.launch()
         enterDetails()

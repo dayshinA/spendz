@@ -3,7 +3,9 @@ import SwiftData
 
 /// Where the app keeps its data.
 enum SpendzStore {
-    static let models: [any PersistentModel.Type] = [Payment.self, Income.self, Account.self, Profile.self]
+    static let models: [any PersistentModel.Type] = [
+        Payment.self, Income.self, Account.self, Profile.self, SavingsGoal.self,
+    ]
 
     static func makeContainer() throws -> ModelContainer {
         let schema = Schema(models)
@@ -19,12 +21,13 @@ enum SpendzStore {
 
     /// Deletes all the user's data, which returns the app to the first-start setup.
     static func deleteEverything(in context: ModelContext) throws {
-        // Old prices are deleted with their payments.
+        // Old prices are deleted with their payments, and logged savings with their goals.
         var saved: [any PersistentModel] = []
         saved += try context.fetch(FetchDescriptor<Payment>())
         saved += try context.fetch(FetchDescriptor<Income>())
         saved += try context.fetch(FetchDescriptor<Account>())
         saved += try context.fetch(FetchDescriptor<Profile>())
+        saved += try context.fetch(FetchDescriptor<SavingsGoal>())
         try context.deleteAndSave(saved)
     }
 

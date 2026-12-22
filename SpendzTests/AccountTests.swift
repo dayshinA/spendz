@@ -38,6 +38,9 @@ struct AccountTests {
         payment.paidFrom = account
         payment.changePrice(to: 12, frequency: .monthly)
         context.insert(Income(monthlyAmount: 2000))
+        let goal = SavingsGoal(name: "Holiday", target: 500, plan: .monthly(50))
+        context.insert(goal)
+        goal.log(20)
         // The currency doesn't have to match the country.
         context.insert(Profile(name: "Sam", country: .ghana, currency: .pound))
         try context.save()
@@ -52,6 +55,8 @@ struct AccountTests {
         #expect(try fresh.fetchCount(FetchDescriptor<Income>()) == 0)
         #expect(try fresh.fetchCount(FetchDescriptor<Account>()) == 0)
         #expect(try fresh.fetchCount(FetchDescriptor<Profile>()) == 0)
+        #expect(try fresh.fetchCount(FetchDescriptor<SavingsGoal>()) == 0)
+        #expect(try fresh.fetchCount(FetchDescriptor<SavingsEntry>()) == 0)
     }
 
     @Test func typedNamesBecomeSharedAccounts() throws {

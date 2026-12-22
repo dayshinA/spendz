@@ -15,7 +15,7 @@ The app records direct debits; it cannot create or cancel them. Only the company
 Build one feature at a time, in this order. Each one ends with a working app, passing tests and its box ticked here. Tick the box as part of the feature's own work, as soon as its "Done when" line is met. Don't build ahead: a field, model or screen arrives with the feature that first needs it.
 
 - [x] **1. Add and list payments**: replace the template `Item` with a `Payment` model: name, amount, frequency (weekly, fortnightly, monthly, quarterly, yearly), payment date, type (subscription, direct debit, standing order, bill), category, paying account or card, notes. One list of every payment, an add form, and swipe to delete.
-  - Needs: nothing. Unlocks: 2, 3, 5.
+  - Needs: nothing. Unlocks: 2, 3, 5, 12.
   - Done when: a payment added in the form is still listed after relaunching the app.
 - [x] **2. Edit a payment**: tap a payment to open it in the same form.
   - Needs: 1. Unlocks: 8, 9.
@@ -24,7 +24,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
   - Needs: 1. Unlocks: 4, 7, 8.
   - Done when: tests cover all five frequencies and an empty list.
 - [x] **4. What's left**: enter income, see income minus recurring costs, live.
-  - Needs: 3. Unlocks: 6, 11.
+  - Needs: 3. Unlocks: 6, 11, 13.
   - Done when: adding, editing or deleting a payment updates the figure straight away.
 - [x] **5. Upcoming payments**: work out each payment's next dates from its payment date and frequency, then show what leaves the account this week and this month.
   - Needs: 1. Unlocks: 6, 10.
@@ -36,7 +36,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
   - Needs: 3. Unlocks: nothing further.
   - Done when: the bars add up to the monthly total.
 - [x] **8. Flags**: "cancel soon" and "free trial ends on…", with the saving from cutting them and a link to the cancel page.
-  - Needs: 2, 3. Unlocks: 10.
+  - Needs: 2, 3. Unlocks: 10, 14.
   - Done when: flagging a payment shows its monthly and yearly saving.
 - [x] **9. Price history**: editing an amount keeps the old price and the date it changed.
   - Needs: 2. Unlocks: nothing further.
@@ -47,6 +47,15 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [ ] **11. Home screen widget**: shows what's left this month.
   - Needs: 4 and the paid Apple Developer account (App Groups). Unlocks: nothing further.
   - Done when: the widget matches the app after a change.
+- [x] **12. Savings goals**: name, target, and a date or monthly amount (the app works out the other), with money logged in and out and progress shown on a Home card. Spendz only records the money; it never moves any.
+  - Needs: 1. Unlocks: 13, 14.
+  - Done when: logging money updates the goal's progress and what it still needs each month, and deleting the Spendz account deletes goals too.
+- [ ] **13. Able to save**: everyday spending added to income, compared with what all goals need. A goal can link to a payment that already funds it.
+  - Needs: 4, 12. Unlocks: 14.
+  - Done when: tests cover no income, goals needing more than is available, and a linked payment not being counted twice.
+- [ ] **14. Savings insights**: on track or behind, expected finish date, saved per month, and how much sooner cancelling flagged payments gets there.
+  - Needs: 8, 12, 13. Unlocks: nothing further.
+  - Done when: tests cover a goal that is on track, behind, finished and past its date.
 
 **Milestones**: after 4 the app answers its three main questions (how many, what they cost, what's left), so it goes on the owner's girlfriend's phone for feedback. After 10 it is ready for friends; TestFlight also needs the paid account.
 
@@ -88,7 +97,7 @@ docs/          architecture notes and decisions
 
 ## App layout
 
-Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, totals, flags, what's next, top categories), **Payments** (every payment by type), **Upcoming** (this week or month, by day) and **Insights** (cost by category). Rows open a detail screen with a back button; adding and editing happen in sheets. The accent colour and the balance card's colours are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`.
+Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, savings goals, totals, flags, what's next, top categories), **Payments** (every payment by type), **Upcoming** (this week or month, by day) and **Insights** (cost by category). Rows open a detail screen with a back button; adding and editing happen in sheets. The accent colour and the balance card's colours are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`.
 
 On first start, before there is a `Profile`, the setup asks for a name, a country and currency, and the accounts payments leave from. All of them can be changed later in Settings, opened from Home, along with light or dark mode. Settings can also delete the user's Spendz account, which erases all their data and returns to the setup. A payment's account is optional, and deleting an account keeps its payments.
 
