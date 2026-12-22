@@ -1,12 +1,13 @@
 import SwiftData
 import SwiftUI
 
-/// The monthly cost of each category as bars. Each one opens its payments.
+/// The monthly cost of each category as bars, then how saving towards the goals is going.
 struct InsightsView: View {
     @Environment(\.currency) private var currency
     let today: Date
 
     @Query private var payments: [Payment]
+    @Query(sort: \SavingsGoal.name) private var goals: [SavingsGoal]
 
     var body: some View {
         let totals = PaymentTotals(payments: payments)
@@ -35,10 +36,13 @@ struct InsightsView: View {
                         }
                     }
                 }
+                if !goals.isEmpty {
+                    SavingsInsightsSections(goals: goals, payments: payments, today: today)
+                }
             }
             .monospacedDigit()
             .overlay {
-                if items.isEmpty {
+                if items.isEmpty && goals.isEmpty {
                     ContentUnavailableView(
                         "Nothing to show yet",
                         systemImage: "chart.bar",

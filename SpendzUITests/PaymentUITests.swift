@@ -411,6 +411,43 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testInsightsShowHowMuchSoonerCancellingReachesAGoal() throws {
+        launchPastSetup()
+        try addPayment()
+        try openPayment()
+        app.swipeUp()
+        turnOn("Cancel soon")
+        try closeForm(with: "Save")
+
+        open(tab: "Home")
+        let card = picker("Savings goals")
+        for _ in 0..<5 where !card.isHittable { app.swipeUp() }
+        card.tap()
+        app.buttons["Add goal"].tap()
+        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
+        type("Holiday", into: "Name")
+        type("150", into: "Target")
+        app.buttons["Monthly amount"].tap()
+        type("12.5", into: "Save each month")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(picker("Holiday").waitForExistence(timeout: 5))
+
+        open(tab: "Insights")
+        let goal = picker("Holiday")
+        for _ in 0..<5 where !goal.isHittable { app.swipeUp() }
+        XCTAssertTrue(goal.label.contains("Too soon to tell"))
+        // The payment also costs 12.50 a month, so it halves the 12 months.
+        XCTAssertTrue(goal.label.contains("6 months sooner"), goal.label)
+        goal.tap()
+        XCTAssertTrue(app.navigationBars["Goal"].waitForExistence(timeout: 5))
+        logMoney("150", with: "Add money")
+        goBack()
+        XCTAssertTrue(app.navigationBars["Insights"].waitForExistence(timeout: 5))
+        for _ in 0..<5 where !goal.isHittable { app.swipeUp() }
+        XCTAssertTrue(goal.label.contains("Goal reached"))
+        app.terminate()
+    }
+
     private func logMoney(_ amount: String, with button: String) {
         app.buttons[button].tap()
         XCTAssertTrue(app.navigationBars[button].waitForExistence(timeout: 5))

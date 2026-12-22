@@ -30,11 +30,16 @@ struct SavingsProgress {
         case .monthly(let amount):
             monthlyNeeded = min(amount, remaining)
             isPastDate = false
-            let months = amount > 0 ? (remaining / amount).rounded(scale: 0, .up) : .greatestFiniteMagnitude
-            finishDate = remaining > 0 && months <= 1200
-                ? calendar.date(byAdding: .month, value: NSDecimalNumber(decimal: months).intValue, to: today)
-                : nil
+            finishDate = Self.months(toSave: remaining, at: amount)
+                .flatMap { calendar.date(byAdding: .month, value: $0, to: today) }
         }
+    }
+
+    /// How many months saving this much takes. Nil when nothing is left to save, or it takes over 100 years.
+    static func months(toSave remaining: Decimal, at monthlyAmount: Decimal) -> Int? {
+        guard remaining > 0, monthlyAmount > 0 else { return nil }
+        let months = (remaining / monthlyAmount).rounded(scale: 0, .up)
+        return months <= 1200 ? NSDecimalNumber(decimal: months).intValue : nil
     }
 
     /// The months left to save in, counting a part month as one. Never less than one.
