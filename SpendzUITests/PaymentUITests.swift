@@ -156,6 +156,52 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testFlaggingAPaymentShowsItsSaving() throws {
+        app.launch()
+        try addPayment()
+
+        try openPayment()
+        app.swipeUp()
+        turnOn("Cancel soon")
+        turnOn("Free trial")
+        type("example.com/cancel", into: "Cancel page link")
+        app.swipeUp()
+        // 12.50 a month is 150 a year.
+        XCTAssertTrue(savingRow("Monthly saving", "12.50").waitForExistence(timeout: 5))
+        XCTAssertTrue(savingRow("Yearly saving", "150.00").exists)
+        try closeForm(with: "Save")
+
+        try relaunch()
+        XCTAssertTrue(row.label.contains("Cancel soon"))
+        XCTAssertTrue(row.label.contains("Free trial ends on"))
+        scrollUp(to: picker("Flagged payments"))
+        picker("Flagged payments").tap()
+        XCTAssertTrue(app.navigationBars["Flagged payments"].waitForExistence(timeout: 5))
+        let name = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", paymentName)).firstMatch
+        for _ in 0..<5 where !name.isHittable { app.swipeUp() }
+        XCTAssertTrue(name.exists)
+        XCTAssertTrue(savingRow("Yearly saving", "150.00").exists)
+        XCTAssertTrue(app.descendants(matching: .any)["Open cancel page"].exists)
+        app.navigationBars.buttons["BackButton"].tap()
+        XCTAssertTrue(app.navigationBars["Payments"].waitForExistence(timeout: 5))
+        try deletePayment()
+        app.terminate()
+    }
+
+    private func turnOn(_ name: String) {
+        let toggle = app.switches[name].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        // The switch itself is at the end of the row. A tap on the label does nothing.
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertEqual(toggle.value as? String, "1")
+    }
+
+    private func savingRow(_ title: String, _ amount: String) -> XCUIElement {
+        app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", title, amount)
+        ).firstMatch
+    }
+
     private func whatsLeft() throws -> Decimal {
         try figure("Left each month")
     }

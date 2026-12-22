@@ -11,6 +11,12 @@ final class Payment {
     var paymentDate: Date = Date.now
     var account: String = ""
     var notes: String = ""
+    /// A flag for a payment the user means to cancel.
+    var isCancelSoon: Bool = false
+    /// The day a free trial ends. Nil when the payment isn't a trial.
+    var trialEndDate: Date? = nil
+    /// The company's page for cancelling, typed in by the user.
+    var cancelURL: URL? = nil
 
     private(set) var frequencyRaw: String = PaymentFrequency.monthly.rawValue
     private(set) var typeRaw: String = PaymentType.subscription.rawValue
@@ -31,6 +37,8 @@ final class Payment {
         set { categoryRaw = newValue.rawValue }
     }
 
+    var isFlagged: Bool { isCancelSoon || trialEndDate != nil }
+
     init(
         name: String,
         amount: Decimal,
@@ -39,13 +47,19 @@ final class Payment {
         type: PaymentType,
         category: PaymentCategory,
         account: String = "",
-        notes: String = ""
+        notes: String = "",
+        isCancelSoon: Bool = false,
+        trialEndDate: Date? = nil,
+        cancelURL: URL? = nil
     ) {
         self.name = name
         self.amount = amount
         self.paymentDate = paymentDate
         self.account = account
         self.notes = notes
+        self.isCancelSoon = isCancelSoon
+        self.trialEndDate = trialEndDate
+        self.cancelURL = cancelURL
         self.frequencyRaw = frequency.rawValue
         self.typeRaw = type.rawValue
         self.categoryRaw = category.rawValue

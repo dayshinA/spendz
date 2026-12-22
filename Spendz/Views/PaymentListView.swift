@@ -14,6 +14,7 @@ struct PaymentListView: View {
 
     var body: some View {
         let totals = PaymentTotals(payments: payments)
+        let flagged = FlaggedPayments(payments: payments)
 
         NavigationStack {
             List {
@@ -34,6 +35,9 @@ struct PaymentListView: View {
                 } else {
                     UpcomingSection(payments: payments, today: today)
                     TotalsSection(totals: totals, payments: payments)
+                    if !flagged.payments.isEmpty {
+                        FlaggedSection(flagged: flagged)
+                    }
                     Section {
                         ForEach(payments) { payment in
                             Button {

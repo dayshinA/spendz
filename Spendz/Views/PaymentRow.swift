@@ -11,6 +11,7 @@ struct PaymentRow: View {
                 Text("\(Text(payment.type.title)) · \(payment.paymentDate, format: .dateTime.day().month().year())")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                PaymentFlagsView(payment: payment)
             }
             Spacer()
             VStack(alignment: .trailing) {

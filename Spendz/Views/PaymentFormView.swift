@@ -17,6 +17,9 @@ struct PaymentFormView: View {
     @State private var category: PaymentCategory
     @State private var account: String
     @State private var notes: String
+    @State private var isCancelSoon: Bool
+    @State private var trialEndDate: Date?
+    @State private var cancelLinkText: String
     @State private var saveFailed = false
 
     init(payment: Payment? = nil) {
@@ -29,6 +32,9 @@ struct PaymentFormView: View {
         _category = State(initialValue: payment?.category ?? .other)
         _account = State(initialValue: payment?.account ?? "")
         _notes = State(initialValue: payment?.notes ?? "")
+        _isCancelSoon = State(initialValue: payment?.isCancelSoon ?? false)
+        _trialEndDate = State(initialValue: payment?.trialEndDate)
+        _cancelLinkText = State(initialValue: payment?.cancelURL?.absoluteString ?? "")
     }
 
     private var trimmedName: String {
@@ -37,6 +43,21 @@ struct PaymentFormView: View {
 
     private var amount: Decimal? {
         AmountParser.parse(amountText)
+    }
+
+    private var isFlagged: Bool { isCancelSoon || trialEndDate != nil }
+
+    private var trimmedCancelLink: String {
+        cancelLinkText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var cancelURL: URL? { CancelLink.parse(trimmedCancelLink) }
+
+    private var isCancelLinkInvalid: Bool { !trimmedCancelLink.isEmpty && cancelURL == nil }
+
+    private var isFreeTrial: Binding<Bool> {
+        // The first payment usually leaves when the trial ends, so its date is the likeliest one.
+        Binding { trialEndDate != nil } set: { trialEndDate = $0 ? paymentDate : nil }
     }
 
     var body: some View {
@@ -63,6 +84,7 @@ struct PaymentFormView: View {
                 Section {
                     TextField("Notes", text: $notes, axis: .vertical)
                 }
+                flagsSection
             }
             .navigationTitle(payment == nil ? "New payment" : "Edit payment")
             .navigationBarTitleDisplayMode(.inline)
@@ -72,7 +94,7 @@ struct PaymentFormView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
-                        .disabled(trimmedName.isEmpty || amount == nil)
+                        .disabled(trimmedName.isEmpty || amount == nil || isCancelLinkInvalid)
                 }
             }
             .alert("Couldn't save the payment", isPresented: $saveFailed) {
@@ -80,6 +102,41 @@ struct PaymentFormView: View {
                 Text("Please try again.")
             }
         }
+    }
+
+    private var flagsSection: some View {
+        Section {
+            Toggle("Cancel soon", isOn: $isCancelSoon)
+            Toggle("Free trial", isOn: isFreeTrial)
+            if let trialEndDate {
+                DatePicker(
+                    "Trial ends on",
+                    selection: Binding { trialEndDate } set: { self.trialEndDate = $0 },
+                    displayedComponents: .date
+                )
+            }
+            if isFlagged || isCancelLinkInvalid {
+                TextField("Cancel page link", text: $cancelLinkText)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            }
+            if isFlagged, let amount {
+                let saving = PaymentTotals(amount: amount, frequency: frequency)
+                LabeledContent("Monthly saving", value: saving.monthlyCost, format: .userCurrency)
+                LabeledContent("Yearly saving", value: saving.yearlyCost, format: .userCurrency)
+            }
+        } header: {
+            Text("Flags")
+        } footer: {
+            if isCancelLinkInvalid {
+                Text("Enter a web address, such as example.com/cancel.")
+                    .foregroundStyle(.red)
+            } else if isFlagged {
+                Text("Spendz can't cancel a payment for you. Only the company or your bank can.")
+            }
+        }
+        .monospacedDigit()
     }
 
     private func save() {
@@ -96,6 +153,9 @@ struct PaymentFormView: View {
             payment.category = category
             payment.account = trimmedAccount
             payment.notes = trimmedNotes
+            payment.isCancelSoon = isCancelSoon
+            payment.trialEndDate = trialEndDate
+            payment.cancelURL = cancelURL
             payment.updatedAt = .now
         } else {
             modelContext.insert(Payment(
@@ -106,7 +166,10 @@ struct PaymentFormView: View {
                 type: type,
                 category: category,
                 account: trimmedAccount,
-                notes: trimmedNotes
+                notes: trimmedNotes,
+                isCancelSoon: isCancelSoon,
+                trialEndDate: trialEndDate,
+                cancelURL: cancelURL
             ))
         }
         do {

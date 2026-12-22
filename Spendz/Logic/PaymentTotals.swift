@@ -11,6 +11,12 @@ struct PaymentTotals {
         count = payments.count
         yearlyCost = payments.reduce(0) { $0 + $1.amount * $1.frequency.paymentsPerYear }
     }
+
+    /// The cost of a single payment that may not be saved yet.
+    init(amount: Decimal, frequency: PaymentFrequency) {
+        count = 1
+        yearlyCost = amount * frequency.paymentsPerYear
+    }
 }
 
 private extension PaymentFrequency {

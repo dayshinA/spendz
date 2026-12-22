@@ -35,7 +35,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **7. Category breakdown**: monthly cost per category as simple bars (Swift Charts).
   - Needs: 3. Unlocks: nothing further.
   - Done when: the bars add up to the monthly total.
-- [ ] **8. Flags**: "cancel soon" and "free trial ends on…", with the saving from cutting them and a link to the cancel page.
+- [x] **8. Flags**: "cancel soon" and "free trial ends on…", with the saving from cutting them and a link to the cancel page.
   - Needs: 2, 3. Unlocks: 10.
   - Done when: flagging a payment shows its monthly and yearly saving.
 - [ ] **9. Price history**: editing an amount keeps the old price and the date it changed.

@@ -27,6 +27,15 @@ struct PaymentTotalsTests {
         #expect(totals.yearlyCost == Decimal(string: "335.88"))
     }
 
+    @Test(arguments: PaymentFrequency.allCases)
+    func aSingleAmountCostsTheSameAsItsPayment(frequency: PaymentFrequency) {
+        let single = PaymentTotals(amount: 12, frequency: frequency)
+        let totals = PaymentTotals(payments: [payment(12, frequency)])
+        #expect(single.count == 1)
+        #expect(single.monthlyCost == totals.monthlyCost)
+        #expect(single.yearlyCost == totals.yearlyCost)
+    }
+
     @Test func emptyListCostsNothing() {
         let totals = PaymentTotals(payments: [])
         #expect(totals.count == 0)

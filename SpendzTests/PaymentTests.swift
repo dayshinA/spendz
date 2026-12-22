@@ -20,7 +20,10 @@ struct PaymentTests {
             type: .directDebit,
             category: .health,
             account: "Joint card",
-            notes: "Off-peak"
+            notes: "Off-peak",
+            isCancelSoon: true,
+            trialEndDate: date,
+            cancelURL: URL(string: "https://example.com/cancel")
         ))
         try container.mainContext.save()
 
@@ -34,5 +37,8 @@ struct PaymentTests {
         #expect(saved.category == .health)
         #expect(saved.account == "Joint card")
         #expect(saved.notes == "Off-peak")
+        #expect(saved.isCancelSoon)
+        #expect(saved.trialEndDate == date)
+        #expect(saved.cancelURL?.absoluteString == "https://example.com/cancel")
     }
 }
