@@ -12,6 +12,8 @@ struct SetupButton: View {
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
+        // The accent colour is too light behind white text in dark mode.
+        .tint(.balanceTop)
         .controlSize(.large)
         .padding(.horizontal, 24)
         .padding(.vertical, 12)
