@@ -1,20 +1,35 @@
 import SwiftData
 import SwiftUI
 
+/// Adds a new payment, or edits an existing one. Edits stay in the form until Save.
 struct PaymentFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
 
-    @State private var name = ""
+    private let payment: Payment?
+
+    @State private var name: String
     // Kept as text: a value-bound field only updates on commit, and the decimal pad has no Return key.
-    @State private var amountText = ""
-    @State private var frequency = PaymentFrequency.monthly
-    @State private var paymentDate = Date.now
-    @State private var type = PaymentType.subscription
-    @State private var category = PaymentCategory.other
-    @State private var account = ""
-    @State private var notes = ""
+    @State private var amountText: String
+    @State private var frequency: PaymentFrequency
+    @State private var paymentDate: Date
+    @State private var type: PaymentType
+    @State private var category: PaymentCategory
+    @State private var account: String
+    @State private var notes: String
     @State private var saveFailed = false
+
+    init(payment: Payment? = nil) {
+        self.payment = payment
+        _name = State(initialValue: payment?.name ?? "")
+        _amountText = State(initialValue: payment.map { AmountParser.text(for: $0.amount) } ?? "")
+        _frequency = State(initialValue: payment?.frequency ?? .monthly)
+        _paymentDate = State(initialValue: payment?.paymentDate ?? .now)
+        _type = State(initialValue: payment?.type ?? .subscription)
+        _category = State(initialValue: payment?.category ?? .other)
+        _account = State(initialValue: payment?.account ?? "")
+        _notes = State(initialValue: payment?.notes ?? "")
+    }
 
     private var trimmedName: String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -49,7 +64,7 @@ struct PaymentFormView: View {
                     TextField("Notes", text: $notes, axis: .vertical)
                 }
             }
-            .navigationTitle("New payment")
+            .navigationTitle(payment == nil ? "New payment" : "Edit payment")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -69,17 +84,31 @@ struct PaymentFormView: View {
 
     private func save() {
         guard let amount else { return }
-        let payment = Payment(
-            name: trimmedName,
-            amount: amount,
-            frequency: frequency,
-            paymentDate: paymentDate,
-            type: type,
-            category: category,
-            account: account.trimmingCharacters(in: .whitespacesAndNewlines),
-            notes: notes.trimmingCharacters(in: .whitespacesAndNewlines)
-        )
-        modelContext.insert(payment)
+        let trimmedAccount = account.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        if let payment {
+            payment.name = trimmedName
+            payment.amount = amount
+            payment.frequency = frequency
+            payment.paymentDate = paymentDate
+            payment.type = type
+            payment.category = category
+            payment.account = trimmedAccount
+            payment.notes = trimmedNotes
+            payment.updatedAt = .now
+        } else {
+            modelContext.insert(Payment(
+                name: trimmedName,
+                amount: amount,
+                frequency: frequency,
+                paymentDate: paymentDate,
+                type: type,
+                category: category,
+                account: trimmedAccount,
+                notes: trimmedNotes
+            ))
+        }
         do {
             try modelContext.save()
             dismiss()

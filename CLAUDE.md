@@ -12,12 +12,12 @@ The app records direct debits; it cannot create or cancel them. Only the company
 
 ### Feature roadmap
 
-Build one feature at a time, in this order. Each one ends with a working app, passing tests and its box ticked here. Don't build ahead: a field, model or screen arrives with the feature that first needs it.
+Build one feature at a time, in this order. Each one ends with a working app, passing tests and its box ticked here. Tick the box as part of the feature's own work, as soon as its "Done when" line is met. Don't build ahead: a field, model or screen arrives with the feature that first needs it.
 
 - [x] **1. Add and list payments**: replace the template `Item` with a `Payment` model: name, amount, frequency (weekly, fortnightly, monthly, quarterly, yearly), payment date, type (subscription, direct debit, standing order, bill), category, paying account or card, notes. One list of every payment, an add form, and swipe to delete.
   - Needs: nothing. Unlocks: 2, 3, 5.
   - Done when: a payment added in the form is still listed after relaunching the app.
-- [ ] **2. Edit a payment**: tap a payment to open it in the same form.
+- [x] **2. Edit a payment**: tap a payment to open it in the same form.
   - Needs: 1. Unlocks: 8, 9.
   - Done when: any field can be changed, and cancelling leaves the payment untouched.
 - [ ] **3. Totals**: count, monthly cost and yearly cost above the list. Non-monthly items are converted to a monthly equivalent. First code in `Logic/`.
@@ -91,6 +91,7 @@ docs/          architecture notes and decisions
 - Keep comments short: a one-line `///` on non-obvious types and functions, and a brief note where the reason isn't clear from the code.
 - Write the smallest change that does the job; add abstractions only when a second use appears.
 - Add or update tests for every change to `Logic/`, then build and run the tests before calling work done.
+- Use one simulator only. Reuse the one that is already booted, run tests on it one after another, and never boot a second or run tests on several at once.
 
 ## Git
 

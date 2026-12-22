@@ -5,13 +5,19 @@ struct PaymentListView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Payment.name) private var payments: [Payment]
     @State private var isAddingPayment = false
+    @State private var editedPayment: Payment?
     @State private var deleteFailed = false
 
     var body: some View {
         NavigationStack {
             List {
                 ForEach(payments) { payment in
-                    PaymentRow(payment: payment)
+                    Button {
+                        editedPayment = payment
+                    } label: {
+                        PaymentRow(payment: payment)
+                    }
+                    .foregroundStyle(.primary)
                 }
                 .onDelete(perform: deletePayments)
             }
@@ -34,6 +40,9 @@ struct PaymentListView: View {
             }
             .sheet(isPresented: $isAddingPayment) {
                 PaymentFormView()
+            }
+            .sheet(item: $editedPayment) { payment in
+                PaymentFormView(payment: payment)
             }
             .alert("Couldn't delete the payment", isPresented: $deleteFailed) {
             } message: {

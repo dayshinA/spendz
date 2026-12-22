@@ -20,4 +20,19 @@ struct AmountParserTests {
     func rejectsInvalidAmounts(text: String) {
         #expect(AmountParser.parse(text, locale: uk) == nil)
     }
+
+    @Test func writesEditableText() throws {
+        let amount = try #require(Decimal(string: "1250.5"))
+        #expect(AmountParser.text(for: amount, locale: uk) == "1250.50")
+        #expect(AmountParser.text(for: amount, locale: Locale(identifier: "de_DE")) == "1250,50")
+        #expect(AmountParser.text(for: 12, locale: uk) == "12")
+    }
+
+    @Test(arguments: ["en_GB", "de_DE", "fr_FR", "ar_EG"], ["0.01", "12", "12.99", "1250.5", "9.12345678"])
+    func writtenTextReadsBackUnchanged(localeID: String, value: String) throws {
+        let locale = Locale(identifier: localeID)
+        let amount = try #require(Decimal(string: value))
+        let text = AmountParser.text(for: amount, locale: locale)
+        #expect(AmountParser.parse(text, locale: locale) == amount)
+    }
 }
