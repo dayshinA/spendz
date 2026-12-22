@@ -140,6 +140,22 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testCategoryBreakdownShowsThePaymentsCategory() throws {
+        app.launch()
+        try addPayment()
+
+        scrollUp(to: picker("By category"))
+        picker("By category").tap()
+        XCTAssertTrue(app.navigationBars["By category"].waitForExistence(timeout: 5))
+        // New payments start in the Other category.
+        let other = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Other, ")).firstMatch
+        XCTAssertTrue(other.waitForExistence(timeout: 5))
+        app.navigationBars.buttons["BackButton"].tap()
+        XCTAssertTrue(app.navigationBars["Payments"].waitForExistence(timeout: 5))
+        try deletePayment()
+        app.terminate()
+    }
+
     private func whatsLeft() throws -> Decimal {
         try figure("Left each month")
     }

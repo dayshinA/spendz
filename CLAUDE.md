@@ -32,7 +32,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **6. Left until payday**: add a payday to income, and count only payments due before the next one.
   - Needs: 4, 5. Unlocks: nothing further.
   - Done when: tests cover a payment due before, on and after payday.
-- [ ] **7. Category breakdown**: monthly cost per category as simple bars (Swift Charts).
+- [x] **7. Category breakdown**: monthly cost per category as simple bars (Swift Charts).
   - Needs: 3. Unlocks: nothing further.
   - Done when: the bars add up to the monthly total.
 - [ ] **8. Flags**: "cancel soon" and "free trial ends on…", with the saving from cutting them and a link to the cancel page.

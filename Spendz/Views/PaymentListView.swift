@@ -33,7 +33,7 @@ struct PaymentListView: View {
                     }
                 } else {
                     UpcomingSection(payments: payments, today: today)
-                    TotalsSection(totals: totals)
+                    TotalsSection(totals: totals, payments: payments)
                     Section {
                         ForEach(payments) { payment in
                             Button {
