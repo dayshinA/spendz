@@ -6,22 +6,49 @@ Built for the owner's girlfriend first, then friends via TestFlight. It is also 
 
 ## Phase 1 (current): on-device only
 
-Everything lives on the phone with SwiftData. No backend, no network calls, no iCloud.
-
-Version 1 features (all from data the user types in):
-
-- One list of every recurring payment; add, edit and delete freely.
-- Each item: name, amount, frequency (weekly, fortnightly, monthly, quarterly, yearly), payment date, type (subscription, direct debit, standing order, bill), category, paying account or card, notes.
-- Totals: monthly and yearly cost and a count. Non-monthly items are converted to a monthly equivalent.
-- What's left: income minus recurring costs, live; also what's left until next payday, counting only payments due before it.
-- Upcoming payments: what leaves the account this week and this month.
-- Category breakdown as simple bars (Swift Charts).
-- Flags: "cancel soon" and "free trial ends on…", with the saving from cutting them.
-- Price-change history: editing an amount keeps the old price.
-- Local notifications for renewals and trial endings.
-- Home screen widget showing what's left this month.
+Everything lives on the phone with SwiftData. No backend, no network calls, no iCloud. All data is typed in by the user.
 
 The app records direct debits; it cannot create or cancel them. Only the company or the bank can. Offer a link to the bank or the company's cancel page instead.
+
+### Feature roadmap
+
+Build one feature at a time, in this order. Each one ends with a working app, passing tests and its box ticked here. Don't build ahead: a field, model or screen arrives with the feature that first needs it.
+
+- [x] **1. Add and list payments**: replace the template `Item` with a `Payment` model: name, amount, frequency (weekly, fortnightly, monthly, quarterly, yearly), payment date, type (subscription, direct debit, standing order, bill), category, paying account or card, notes. One list of every payment, an add form, and swipe to delete.
+  - Needs: nothing. Unlocks: 2, 3, 5.
+  - Done when: a payment added in the form is still listed after relaunching the app.
+- [ ] **2. Edit a payment**: tap a payment to open it in the same form.
+  - Needs: 1. Unlocks: 8, 9.
+  - Done when: any field can be changed, and cancelling leaves the payment untouched.
+- [ ] **3. Totals**: count, monthly cost and yearly cost above the list. Non-monthly items are converted to a monthly equivalent. First code in `Logic/`.
+  - Needs: 1. Unlocks: 4, 7, 8.
+  - Done when: tests cover all five frequencies and an empty list.
+- [ ] **4. What's left**: enter income, see income minus recurring costs, live.
+  - Needs: 3. Unlocks: 6, 11.
+  - Done when: adding, editing or deleting a payment updates the figure straight away.
+- [ ] **5. Upcoming payments**: work out each payment's next dates from its payment date and frequency, then show what leaves the account this week and this month.
+  - Needs: 1. Unlocks: 6, 10.
+  - Done when: tests cover month ends (a payment on the 31st), leap years and year boundaries.
+- [ ] **6. Left until payday**: add a payday to income, and count only payments due before the next one.
+  - Needs: 4, 5. Unlocks: nothing further.
+  - Done when: tests cover a payment due before, on and after payday.
+- [ ] **7. Category breakdown**: monthly cost per category as simple bars (Swift Charts).
+  - Needs: 3. Unlocks: nothing further.
+  - Done when: the bars add up to the monthly total.
+- [ ] **8. Flags**: "cancel soon" and "free trial ends on…", with the saving from cutting them and a link to the cancel page.
+  - Needs: 2, 3. Unlocks: 10.
+  - Done when: flagging a payment shows its monthly and yearly saving.
+- [ ] **9. Price history**: editing an amount keeps the old price and the date it changed.
+  - Needs: 2. Unlocks: nothing further.
+  - Done when: changing an amount adds an entry, and changing any other field doesn't.
+- [ ] **10. Reminders**: local notifications for renewals and trial endings.
+  - Needs: 5, 8. Unlocks: nothing further.
+  - Done when: editing or deleting a payment also updates or removes its reminder.
+- [ ] **11. Home screen widget**: shows what's left this month.
+  - Needs: 4 and the paid Apple Developer account (App Groups). Unlocks: nothing further.
+  - Done when: the widget matches the app after a change.
+
+**Milestones**: after 4 the app answers its three main questions (how many, what they cost, what's left), so it goes on the owner's girlfriend's phone for feedback. After 10 it is ready for friends; TestFlight also needs the paid account.
 
 ## Later phases
 

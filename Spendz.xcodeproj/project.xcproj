@@ -11,13 +11,7 @@
     ],
   },
   "files": [
-    {
-      "kind": "folder",
-      "path": "Spendz",
-      "target-membership": [
-        "Spendz",
-      ],
-    },
+    { "kind": "folder", "path": "Spendz", "target-membership": [ "Spendz" ] },
     { "kind": "folder", "path": "SpendzTests", "target-membership": [ "SpendzTests" ] },
     { "kind": "folder", "path": "SpendzUITests", "target-membership": [ "SpendzUITests" ] },
     {
