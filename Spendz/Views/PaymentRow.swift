@@ -3,10 +3,6 @@ import SwiftUI
 struct PaymentRow: View {
     let payment: Payment
 
-    private var currencyCode: String {
-        Locale.current.currency?.identifier ?? "GBP"
-    }
-
     var body: some View {
         HStack {
             VStack(alignment: .leading) {
@@ -18,7 +14,7 @@ struct PaymentRow: View {
             }
             Spacer()
             VStack(alignment: .trailing) {
-                Text(payment.amount, format: .currency(code: currencyCode))
+                Text(payment.amount, format: .userCurrency)
                     .font(.headline)
                     .monospacedDigit()
                 Text(payment.frequency.title)

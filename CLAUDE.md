@@ -20,7 +20,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **2. Edit a payment**: tap a payment to open it in the same form.
   - Needs: 1. Unlocks: 8, 9.
   - Done when: any field can be changed, and cancelling leaves the payment untouched.
-- [ ] **3. Totals**: count, monthly cost and yearly cost above the list. Non-monthly items are converted to a monthly equivalent. First code in `Logic/`.
+- [x] **3. Totals**: count, monthly cost and yearly cost above the list. Non-monthly items are converted to a monthly equivalent. First code in `Logic/`.
   - Needs: 1. Unlocks: 4, 7, 8.
   - Done when: tests cover all five frequencies and an empty list.
 - [ ] **4. What's left**: enter income, see income minus recurring costs, live.

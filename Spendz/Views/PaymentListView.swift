@@ -11,15 +11,20 @@ struct PaymentListView: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(payments) { payment in
-                    Button {
-                        editedPayment = payment
-                    } label: {
-                        PaymentRow(payment: payment)
-                    }
-                    .foregroundStyle(.primary)
+                if !payments.isEmpty {
+                    TotalsSection(totals: PaymentTotals(payments: payments))
                 }
-                .onDelete(perform: deletePayments)
+                Section {
+                    ForEach(payments) { payment in
+                        Button {
+                            editedPayment = payment
+                        } label: {
+                            PaymentRow(payment: payment)
+                        }
+                        .foregroundStyle(.primary)
+                    }
+                    .onDelete(perform: deletePayments)
+                }
             }
             .overlay {
                 if payments.isEmpty {
