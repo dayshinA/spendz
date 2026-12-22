@@ -14,6 +14,6 @@ struct SpendzApp: App {
         WindowGroup {
             PaymentListView()
         }
-        .modelContainer(for: Payment.self)
+        .modelContainer(for: [Payment.self, Income.self])
     }
 }

@@ -70,6 +70,46 @@ struct PaymentUITests {
         app.terminate()
     }
 
+    @Test func whatsLeftFollowsEveryPaymentChange() throws {
+        app.launch()
+        let addIncome = app.buttons["Add monthly income"]
+        let addedIncome = addIncome.waitForExistence(timeout: 5)
+        if addedIncome {
+            addIncome.tap()
+            try #require(app.textFields["Monthly income"].waitForExistence(timeout: 5))
+            type("2000", into: "Monthly income")
+            app.buttons["Save"].tap()
+        }
+        let start = try whatsLeft()
+
+        try addPayment()
+        #expect(try whatsLeft() == start - 12.5)
+
+        try openPayment()
+        pick("Weekly", from: "Frequency")
+        try closeForm(with: "Save")
+        // 12.50 a week is 54.17 a month.
+        #expect(abs(try whatsLeft() - (start - 54.17)) < 0.02)
+
+        try deletePayment()
+        #expect(try whatsLeft() == start)
+
+        if addedIncome {
+            picker("Monthly income").swipeLeft()
+            app.buttons["Delete"].tap()
+            #expect(addIncome.waitForExistence(timeout: 5))
+        }
+        app.terminate()
+    }
+
+    /// Reads the "Left each month" figure from the list.
+    private func whatsLeft() throws -> Decimal {
+        let figure = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Left each month'")).firstMatch
+        try #require(figure.waitForExistence(timeout: 5))
+        let digits = figure.label.filter { $0.isNumber || $0 == "." || $0 == "-" }
+        return try #require(Decimal(string: digits))
+    }
+
     private var row: XCUIElement {
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
     }
