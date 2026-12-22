@@ -188,6 +188,34 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testChangingTheAmountAddsToThePriceHistory() throws {
+        app.launch()
+        try addPayment()
+
+        try openPayment()
+        type(" edited", into: "Name")
+        try closeForm(with: "Save")
+        try openPayment()
+        app.swipeUp()
+        XCTAssertFalse(app.staticTexts["Price history"].exists)
+        app.swipeDown()
+        type("9", into: "Amount")
+        try closeForm(with: "Save")
+
+        try relaunch()
+        XCTAssertTrue(row.label.contains("12.51"))
+        try openPayment()
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["Price history"].waitForExistence(timeout: 5))
+        let oldPrice = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Until ", "12.50")
+        )
+        XCTAssertEqual(oldPrice.count, 1)
+        try closeForm(with: "Cancel")
+        try deletePayment()
+        app.terminate()
+    }
+
     private func turnOn(_ name: String) {
         let toggle = app.switches[name].firstMatch
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))

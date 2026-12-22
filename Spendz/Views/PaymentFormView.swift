@@ -85,6 +85,9 @@ struct PaymentFormView: View {
                     TextField("Notes", text: $notes, axis: .vertical)
                 }
                 flagsSection
+                if let payment, !payment.priceChanges.isEmpty {
+                    PriceHistorySection(history: payment.priceHistory)
+                }
             }
             .navigationTitle(payment == nil ? "New payment" : "Edit payment")
             .navigationBarTitleDisplayMode(.inline)
@@ -146,8 +149,7 @@ struct PaymentFormView: View {
 
         if let payment {
             payment.name = trimmedName
-            payment.amount = amount
-            payment.frequency = frequency
+            payment.changePrice(to: amount, frequency: frequency)
             payment.paymentDate = paymentDate
             payment.type = type
             payment.category = category

@@ -7,7 +7,8 @@ final class Payment {
     var id: UUID = UUID()
     var updatedAt: Date = Date.now
     var name: String = ""
-    var amount: Decimal = Decimal.zero
+    /// Set through `changePrice`, so an old price is never lost.
+    private(set) var amount: Decimal = Decimal.zero
     var paymentDate: Date = Date.now
     var account: String = ""
     var notes: String = ""
@@ -17,6 +18,8 @@ final class Payment {
     var trialEndDate: Date? = nil
     /// The company's page for cancelling, typed in by the user.
     var cancelURL: URL? = nil
+    @Relationship(deleteRule: .cascade, inverse: \PriceChange.payment)
+    private(set) var priceChanges: [PriceChange] = []
 
     private(set) var frequencyRaw: String = PaymentFrequency.monthly.rawValue
     private(set) var typeRaw: String = PaymentType.subscription.rawValue
@@ -38,6 +41,11 @@ final class Payment {
     }
 
     var isFlagged: Bool { isCancelSoon || trialEndDate != nil }
+
+    /// The old prices, newest first. SwiftData doesn't keep a relationship in order.
+    var priceHistory: [PriceChange] {
+        priceChanges.sorted { $0.changedAt > $1.changedAt }
+    }
 
     init(
         name: String,
@@ -63,5 +71,14 @@ final class Payment {
         self.frequencyRaw = frequency.rawValue
         self.typeRaw = type.rawValue
         self.categoryRaw = category.rawValue
+    }
+
+    /// Sets the amount and frequency, and keeps the old price if the amount is different.
+    func changePrice(to newAmount: Decimal, frequency newFrequency: PaymentFrequency, on date: Date = .now) {
+        if newAmount != amount {
+            priceChanges.append(PriceChange(oldAmount: amount, oldFrequency: frequency, changedAt: date))
+        }
+        amount = newAmount
+        frequency = newFrequency
     }
 }
