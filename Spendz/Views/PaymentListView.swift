@@ -20,6 +20,8 @@ struct PaymentListView: View {
                 WhatsLeftSection(
                     income: incomes.first,
                     totals: totals,
+                    payments: payments,
+                    today: today,
                     onEdit: { isEditingIncome = true },
                     onDelete: { delete([$0]) }
                 )
@@ -67,7 +69,7 @@ struct PaymentListView: View {
                 Text("Please try again.")
             }
         }
-        // Keeps the upcoming payments right when the day changes, with the app open or in the background.
+        // Keeps the dated figures right when the day changes, with the app open or in the background.
         .onChange(of: scenePhase) { today = .now }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             today = .now

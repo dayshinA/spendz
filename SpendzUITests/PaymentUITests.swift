@@ -82,9 +82,21 @@ final class PaymentUITests: XCTestCase {
             app.buttons["Save"].tap()
         }
         let start = try whatsLeft()
+        let addPayday = app.buttons["Add payday"]
+        let addedPayday = addPayday.exists
+        if addedPayday {
+            addPayday.tap()
+            XCTAssertTrue(app.navigationBars["Income"].waitForExistence(timeout: 5))
+            pick("Day 1", from: "Payday")
+            app.buttons["Save"].tap()
+            XCTAssertTrue(addPayday.waitForNonExistence(timeout: 5))
+        }
+        let startUntilPayday = try figure("Left until payday")
 
         try addPayment()
         XCTAssertEqual(try whatsLeft(), start - 12.5)
+        // The payment is due today, so it always falls before the next payday.
+        XCTAssertEqual(try figure("Left until payday"), startUntilPayday - 12.5)
 
         try openPayment()
         pick("Weekly", from: "Frequency")
@@ -94,7 +106,14 @@ final class PaymentUITests: XCTestCase {
 
         try deletePayment()
         XCTAssertEqual(try whatsLeft(), start)
+        XCTAssertEqual(try figure("Left until payday"), startUntilPayday)
 
+        if addedPayday && !addedIncome {
+            picker("Monthly income").tap()
+            pick("Not set", from: "Payday")
+            app.buttons["Save"].tap()
+            XCTAssertTrue(addPayday.waitForExistence(timeout: 5))
+        }
         if addedIncome {
             picker("Monthly income").swipeLeft()
             app.buttons["Delete"].tap()
@@ -121,12 +140,18 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
-    /// Reads the "Left each month" figure from the list.
     private func whatsLeft() throws -> Decimal {
-        let figure = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Left each month'")).firstMatch
+        try figure("Left each month")
+    }
+
+    /// Reads the amount at the end of a row in the "What's left" section.
+    private func figure(_ title: String) throws -> Decimal {
+        let figure = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
         scrollUp(to: figure)
         XCTAssertTrue(figure.waitForExistence(timeout: 5))
-        let digits = figure.label.filter { $0.isNumber || $0 == "." || $0 == "-" }
+        // The payday row has a date before its amount.
+        let amount = figure.label.split(separator: ", ").last ?? ""
+        let digits = amount.filter { $0.isNumber || $0 == "." || $0 == "-" }
         return try XCTUnwrap(Decimal(string: digits))
     }
 

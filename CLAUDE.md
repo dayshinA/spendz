@@ -29,7 +29,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **5. Upcoming payments**: work out each payment's next dates from its payment date and frequency, then show what leaves the account this week and this month.
   - Needs: 1. Unlocks: 6, 10.
   - Done when: tests cover month ends (a payment on the 31st), leap years and year boundaries.
-- [ ] **6. Left until payday**: add a payday to income, and count only payments due before the next one.
+- [x] **6. Left until payday**: add a payday to income, and count only payments due before the next one.
   - Needs: 4, 5. Unlocks: nothing further.
   - Done when: tests cover a payment due before, on and after payday.
 - [ ] **7. Category breakdown**: monthly cost per category as simple bars (Swift Charts).
