@@ -89,6 +89,17 @@ struct PaymentFormView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if payment == nil {
+                    Section {
+                        NavigationLink {
+                            CommonPaymentsView(onPick: fill)
+                        } label: {
+                            Label("Choose a common payment", systemImage: "text.badge.plus")
+                        }
+                    } footer: {
+                        Text("Or fill in the details yourself.")
+                    }
+                }
                 Section {
                     labeledField("Name", text: $name)
                     labeledField("Amount", text: $amountText)
@@ -178,12 +189,10 @@ struct PaymentFormView: View {
                     displayedComponents: .date
                 )
             }
-            if isFlagged || isCancelLinkInvalid {
-                TextField("Cancel page link", text: $cancelLinkText)
-                    .keyboardType(.URL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-            }
+            labeledField("Cancel page link", text: $cancelLinkText)
+                .keyboardType(.URL)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
             if isFlagged, let amount {
                 let saving = PaymentTotals(amount: amount, frequency: frequency)
                 LabeledContent("Monthly saving", value: saving.monthlyCost, format: .money(in: currency))
@@ -200,6 +209,14 @@ struct PaymentFormView: View {
             }
         }
         .monospacedDigit()
+    }
+
+    /// Replaces the link even when the new one is empty, so an earlier pick's link never stays behind.
+    private func fill(from common: CommonPayment) {
+        name = common.name
+        type = common.type
+        category = common.category
+        cancelLinkText = common.cancelURL?.absoluteString ?? ""
     }
 
     private func save() {

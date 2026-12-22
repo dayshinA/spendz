@@ -498,6 +498,47 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testPickingACommonPaymentFillsInTheFormAndCanBeChanged() throws {
+        launchPastSetup()
+        app.buttons["Add payment"].tap()
+        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
+        app.buttons["Choose a common payment"].tap()
+        XCTAssertTrue(app.navigationBars["Common payments"].waitForExistence(timeout: 5))
+        let search = app.searchFields.firstMatch
+        search.tap()
+        search.typeText("netf")
+        picker("Netflix").tap()
+
+        XCTAssertTrue(app.navigationBars["New payment"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textFields["Name"].value as? String, "Netflix")
+        XCTAssertTrue(picker("Type").label.contains("Subscription"))
+        XCTAssertTrue(picker("Category").label.contains("Entertainment"))
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        type(" \(paymentName)", into: "Name")
+        type("12.5", into: "Amount")
+        pick("Bill", from: "Type")
+        pick("Other", from: "Category")
+        let link = app.textFields["Cancel page link"]
+        for _ in 0..<5 where !link.isHittable { app.swipeUp() }
+        XCTAssertEqual(link.value as? String, "https://www.netflix.com/cancelplan")
+        // A long link sits under its label, so the middle of the row is above the text.
+        link.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.8)).tap()
+        link.typeText("?a=1")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.navigationBars["New payment"].waitForNonExistence(timeout: 5))
+
+        try relaunch()
+        XCTAssertTrue(row.label.contains("Netflix \(paymentName)"))
+        try openPayment()
+        XCTAssertFalse(app.buttons["Choose a common payment"].exists)
+        XCTAssertTrue(picker("Type").label.contains("Bill"))
+        XCTAssertTrue(picker("Category").label.contains("Other"))
+        for _ in 0..<5 where !link.isHittable { app.swipeUp() }
+        XCTAssertEqual(link.value as? String, "https://www.netflix.com/cancelplan?a=1")
+        try closeForm(with: "Cancel")
+        app.terminate()
+    }
+
     private func tapWhenVisible(_ name: String) {
         let button = app.buttons[name]
         for _ in 0..<5 where !button.isHittable { app.swipeUp() }

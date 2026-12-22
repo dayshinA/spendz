@@ -59,7 +59,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **15. Cancelled and ending payments**: mark a payment as cancelled to keep its history and show what has been saved since, and add an optional end date for contracts and finance plans, with a reminder before it.
   - Needs: 3, 5, 8, 10. Unlocks: nothing further.
   - Done when: tests cover a cancelled payment and one past its end date leaving the totals, upcoming payments and reminders, and the amount saved since cancelling.
-- [ ] **16. Quick add**: pick a common payment from a list built into the app, which fills in the name, type, category and cancel link. The user types the price and date.
+- [x] **16. Quick add**: pick a common payment from a list built into the app, which fills in the name, type, category and cancel link. The user types the price and date.
   - Needs: 1, 8. Unlocks: nothing further.
   - Done when: picking one fills in the add form, every field can still be changed, and a payment can still be added from scratch.
 - [ ] **17. Backup and restore**: save all data to a file the user keeps, and restore from it.
