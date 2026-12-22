@@ -15,47 +15,65 @@ The app records direct debits; it cannot create or cancel them. Only the company
 Build one feature at a time, in this order. Each one ends with a working app, passing tests and its box ticked here. Tick the box as part of the feature's own work, as soon as its "Done when" line is met. Don't build ahead: a field, model or screen arrives with the feature that first needs it.
 
 - [x] **1. Add and list payments**: replace the template `Item` with a `Payment` model: name, amount, frequency (weekly, fortnightly, monthly, quarterly, yearly), payment date, type (subscription, direct debit, standing order, bill), category, paying account or card, notes. One list of every payment, an add form, and swipe to delete.
-  - Needs: nothing. Unlocks: 2, 3, 5, 12.
+  - Needs: nothing. Unlocks: 2, 3, 5, 12, 16, 17.
   - Done when: a payment added in the form is still listed after relaunching the app.
 - [x] **2. Edit a payment**: tap a payment to open it in the same form.
   - Needs: 1. Unlocks: 8, 9.
   - Done when: any field can be changed, and cancelling leaves the payment untouched.
 - [x] **3. Totals**: count, monthly cost and yearly cost above the list. Non-monthly items are converted to a monthly equivalent. First code in `Logic/`.
-  - Needs: 1. Unlocks: 4, 7, 8.
+  - Needs: 1. Unlocks: 4, 7, 8, 15, 18.
   - Done when: tests cover all five frequencies and an empty list.
 - [x] **4. What's left**: enter income, see income minus recurring costs, live.
   - Needs: 3. Unlocks: 6, 11, 13.
   - Done when: adding, editing or deleting a payment updates the figure straight away.
 - [x] **5. Upcoming payments**: work out each payment's next dates from its payment date and frequency, then show what leaves the account this week and this month.
-  - Needs: 1. Unlocks: 6, 10.
+  - Needs: 1. Unlocks: 6, 10, 15, 20.
   - Done when: tests cover month ends (a payment on the 31st), leap years and year boundaries.
 - [x] **6. Left until payday**: add a payday to income, and count only payments due before the next one.
-  - Needs: 4, 5. Unlocks: nothing further.
+  - Needs: 4, 5. Unlocks: 19.
   - Done when: tests cover a payment due before, on and after payday.
 - [x] **7. Category breakdown**: monthly cost per category as simple bars (Swift Charts).
   - Needs: 3. Unlocks: nothing further.
   - Done when: the bars add up to the monthly total.
 - [x] **8. Flags**: "cancel soon" and "free trial ends on…", with the saving from cutting them and a link to the cancel page.
-  - Needs: 2, 3. Unlocks: 10, 14.
+  - Needs: 2, 3. Unlocks: 10, 14, 15, 16.
   - Done when: flagging a payment shows its monthly and yearly saving.
 - [x] **9. Price history**: editing an amount keeps the old price and the date it changed.
   - Needs: 2. Unlocks: nothing further.
   - Done when: changing an amount adds an entry, and changing any other field doesn't.
 - [x] **10. Reminders**: local notifications for renewals and trial endings.
-  - Needs: 5, 8. Unlocks: nothing further.
+  - Needs: 5, 8. Unlocks: 15.
   - Done when: editing or deleting a payment also updates or removes its reminder.
 - [ ] **11. Home screen widget**: shows what's left this month.
   - Needs: 4 and the paid Apple Developer account (App Groups). Unlocks: nothing further.
   - Done when: the widget matches the app after a change.
 - [x] **12. Savings goals**: name, target, and a date or monthly amount (the app works out the other), with money logged in and out and progress shown on a Home card. Spendz only records the money; it never moves any.
-  - Needs: 1. Unlocks: 13, 14.
+  - Needs: 1. Unlocks: 13, 14, 17.
   - Done when: logging money updates the goal's progress and what it still needs each month, and deleting the Spendz account deletes goals too.
 - [x] **13. Able to save**: everyday spending added to income, compared with what all goals need. A goal can link to a payment that already funds it.
-  - Needs: 4, 12. Unlocks: 14.
+  - Needs: 4, 12. Unlocks: 14, 19.
   - Done when: tests cover no income, goals needing more than is available, and a linked payment not being counted twice.
 - [x] **14. Savings insights**: on track or behind, expected finish date, saved per month, and how much sooner cancelling flagged payments gets there.
   - Needs: 8, 12, 13. Unlocks: nothing further.
   - Done when: tests cover a goal that is on track, behind, finished and past its date.
+- [ ] **15. Cancelled and ending payments**: mark a payment as cancelled to keep its history and show what has been saved since, and add an optional end date for contracts and finance plans, with a reminder before it.
+  - Needs: 3, 5, 8, 10. Unlocks: nothing further.
+  - Done when: tests cover a cancelled payment and one past its end date leaving the totals, upcoming payments and reminders, and the amount saved since cancelling.
+- [ ] **16. Quick add**: pick a common payment from a list built into the app, which fills in the name, type, category and cancel link. The user types the price and date.
+  - Needs: 1, 8. Unlocks: nothing further.
+  - Done when: picking one fills in the add form, every field can still be changed, and a payment can still be added from scratch.
+- [ ] **17. Backup and restore**: save all data to a file the user keeps, and restore from it.
+  - Needs: 1, 12. Unlocks: nothing further.
+  - Done when: tests cover a backup restoring every model and its links, and a damaged file leaving the current data untouched.
+- [ ] **18. Shared bills**: the user's own share of a payment, which is what every total counts. The full amount still shows on the payment.
+  - Needs: 3. Unlocks: nothing further.
+  - Done when: tests cover a shared payment in the totals, upcoming payments and category breakdown, and one that isn't shared staying the same.
+- [ ] **19. More pay schedules**: income paid weekly, fortnightly, every four weeks or monthly, converted to a monthly equivalent.
+  - Needs: 6, 13. Unlocks: nothing further.
+  - Done when: tests cover the next payday and the monthly income for each schedule.
+- [ ] **20. Year ahead**: what leaves in each of the next 12 months as bars, pointing out the expensive months, and how much to set aside each month for yearly bills.
+  - Needs: 5. Unlocks: nothing further.
+  - Done when: tests cover a yearly payment landing in the right month, and the bars adding up to the year's payments.
 
 **Milestones**: after 4 the app answers its three main questions (how many, what they cost, what's left), so it goes on the owner's girlfriend's phone for feedback. After 10 it is ready for friends; TestFlight also needs the paid account.
 
