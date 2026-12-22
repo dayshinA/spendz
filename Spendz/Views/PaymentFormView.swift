@@ -20,6 +20,7 @@ struct PaymentFormView: View {
     @State private var isCancelSoon: Bool
     @State private var trialEndDate: Date?
     @State private var cancelLinkText: String
+    @State private var hasReminder: Bool
     @State private var saveFailed = false
 
     init(payment: Payment? = nil) {
@@ -35,6 +36,7 @@ struct PaymentFormView: View {
         _isCancelSoon = State(initialValue: payment?.isCancelSoon ?? false)
         _trialEndDate = State(initialValue: payment?.trialEndDate)
         _cancelLinkText = State(initialValue: payment?.cancelURL?.absoluteString ?? "")
+        _hasReminder = State(initialValue: payment?.hasReminder ?? false)
     }
 
     private var trimmedName: String {
@@ -57,7 +59,11 @@ struct PaymentFormView: View {
 
     private var isFreeTrial: Binding<Bool> {
         // The first payment usually leaves when the trial ends, so its date is the likeliest one.
-        Binding { trialEndDate != nil } set: { trialEndDate = $0 ? paymentDate : nil }
+        Binding { trialEndDate != nil } set: {
+            trialEndDate = $0 ? paymentDate : nil
+            // A forgotten trial is the one that costs money, so its reminder starts on.
+            if $0 { hasReminder = true }
+        }
     }
 
     var body: some View {
@@ -85,6 +91,7 @@ struct PaymentFormView: View {
                     TextField("Notes", text: $notes, axis: .vertical)
                 }
                 flagsSection
+                ReminderSection(isOn: $hasReminder)
                 if let payment, !payment.priceChanges.isEmpty {
                     PriceHistorySection(history: payment.priceHistory)
                 }
@@ -158,6 +165,7 @@ struct PaymentFormView: View {
             payment.isCancelSoon = isCancelSoon
             payment.trialEndDate = trialEndDate
             payment.cancelURL = cancelURL
+            payment.hasReminder = hasReminder
             payment.updatedAt = .now
         } else {
             modelContext.insert(Payment(
@@ -171,7 +179,8 @@ struct PaymentFormView: View {
                 notes: trimmedNotes,
                 isCancelSoon: isCancelSoon,
                 trialEndDate: trialEndDate,
-                cancelURL: cancelURL
+                cancelURL: cancelURL,
+                hasReminder: hasReminder
             ))
         }
         do {

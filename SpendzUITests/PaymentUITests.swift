@@ -164,6 +164,7 @@ final class PaymentUITests: XCTestCase {
         app.swipeUp()
         turnOn("Cancel soon")
         turnOn("Free trial")
+        allowNotifications()
         type("example.com/cancel", into: "Cancel page link")
         app.swipeUp()
         // 12.50 a month is 150 a year.
@@ -184,6 +185,27 @@ final class PaymentUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["Open cancel page"].exists)
         app.navigationBars.buttons["BackButton"].tap()
         XCTAssertTrue(app.navigationBars["Payments"].waitForExistence(timeout: 5))
+        try deletePayment()
+        app.terminate()
+    }
+
+    func testReminderCanBeTurnedOnAndStaysOn() throws {
+        app.launch()
+        try addPayment()
+
+        try openPayment()
+        app.swipeUp()
+        XCTAssertEqual(app.switches["Remind me"].firstMatch.value as? String, "0")
+        turnOn("Remind me")
+        allowNotifications()
+        XCTAssertFalse(app.buttons["Turn on notifications in Settings"].exists)
+        try closeForm(with: "Save")
+
+        try relaunch()
+        try openPayment()
+        app.swipeUp()
+        XCTAssertEqual(app.switches["Remind me"].firstMatch.value as? String, "1")
+        try closeForm(with: "Cancel")
         try deletePayment()
         app.terminate()
     }
@@ -214,6 +236,12 @@ final class PaymentUITests: XCTestCase {
         try closeForm(with: "Cancel")
         try deletePayment()
         app.terminate()
+    }
+
+    /// Answers the permission alert, which only appears the first time.
+    private func allowNotifications() {
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+        if allow.waitForExistence(timeout: 3) { allow.tap() }
     }
 
     private func turnOn(_ name: String) {

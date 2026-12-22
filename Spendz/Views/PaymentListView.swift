@@ -15,6 +15,7 @@ struct PaymentListView: View {
     var body: some View {
         let totals = PaymentTotals(payments: payments)
         let flagged = FlaggedPayments(payments: payments)
+        let reminders = PaymentReminders(payments: payments, from: today)
 
         NavigationStack {
             List {
@@ -78,6 +79,16 @@ struct PaymentListView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             today = .now
         }
+        // Runs after any payment changes, and each time the app is opened, to schedule further ahead.
+        .task(id: ReminderSync(reminders: reminders, today: today)) {
+            await ReminderScheduler.sync(reminders)
+        }
+    }
+
+    /// Includes the time, so that reminders are scheduled again once notifications are allowed in Settings.
+    private struct ReminderSync: Equatable {
+        let reminders: PaymentReminders
+        let today: Date
     }
 
     private func delete(_ models: [any PersistentModel]) {

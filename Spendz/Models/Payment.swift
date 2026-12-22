@@ -18,6 +18,8 @@ final class Payment {
     var trialEndDate: Date? = nil
     /// The company's page for cancelling, typed in by the user.
     var cancelURL: URL? = nil
+    /// Whether to notify the user before each payment and before a trial ends.
+    var hasReminder: Bool = false
     @Relationship(deleteRule: .cascade, inverse: \PriceChange.payment)
     private(set) var priceChanges: [PriceChange] = []
 
@@ -58,7 +60,8 @@ final class Payment {
         notes: String = "",
         isCancelSoon: Bool = false,
         trialEndDate: Date? = nil,
-        cancelURL: URL? = nil
+        cancelURL: URL? = nil,
+        hasReminder: Bool = false
     ) {
         self.name = name
         self.amount = amount
@@ -68,6 +71,7 @@ final class Payment {
         self.isCancelSoon = isCancelSoon
         self.trialEndDate = trialEndDate
         self.cancelURL = cancelURL
+        self.hasReminder = hasReminder
         self.frequencyRaw = frequency.rawValue
         self.typeRaw = type.rawValue
         self.categoryRaw = category.rawValue

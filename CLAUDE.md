@@ -41,7 +41,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **9. Price history**: editing an amount keeps the old price and the date it changed.
   - Needs: 2. Unlocks: nothing further.
   - Done when: changing an amount adds an entry, and changing any other field doesn't.
-- [ ] **10. Reminders**: local notifications for renewals and trial endings.
+- [x] **10. Reminders**: local notifications for renewals and trial endings.
   - Needs: 5, 8. Unlocks: nothing further.
   - Done when: editing or deleting a payment also updates or removes its reminder.
 - [ ] **11. Home screen widget**: shows what's left this month.
@@ -78,6 +78,7 @@ Standard Xcode layout, one type per file, grouped by role:
 Spendz/
   Models/      SwiftData models and enums
   Logic/       pure calculation and date code
+  Notifications/  scheduling with UserNotifications
   Views/       SwiftUI screens and components
 SpendzTests/   Swift Testing unit tests
 SpendzUITests/
