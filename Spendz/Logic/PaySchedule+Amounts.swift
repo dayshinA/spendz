@@ -15,6 +15,11 @@ extension PaySchedule {
         amount * paydaysPerYear / 12
     }
 
+    /// The part of a monthly amount that falls between two paydays.
+    func perPay(ofMonthly amount: Decimal) -> Decimal {
+        amount * 12 / paydaysPerYear
+    }
+
     /// Counts a year as 52 weeks, as payments do.
     private var paydaysPerYear: Decimal {
         switch self {

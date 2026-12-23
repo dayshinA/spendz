@@ -7,8 +7,12 @@ struct WhatsLeft {
     let committedShare: Double
 
     init(monthlyIncome: Decimal, totals: PaymentTotals) {
-        monthly = monthlyIncome - totals.monthlyCost
-        let share = monthlyIncome > 0 ? totals.monthlyCost / monthlyIncome : 1
+        self.init(monthlyIncome: monthlyIncome, monthlyCost: totals.monthlyCost)
+    }
+
+    init(monthlyIncome: Decimal, monthlyCost: Decimal) {
+        monthly = monthlyIncome - monthlyCost
+        let share = monthlyIncome > 0 ? monthlyCost / monthlyIncome : 1
         committedShare = min(NSDecimalNumber(decimal: share).doubleValue, 1)
     }
 }

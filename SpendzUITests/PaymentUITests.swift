@@ -251,6 +251,42 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testTheCalculatorTriesNumbersAndCanStartAGoal() throws {
+        launchPastSetup()
+        app.buttons["Add income"].tap()
+        XCTAssertTrue(app.textFields["Amount"].appears())
+        type("2000", into: "Amount")
+        app.buttons["Save"].tap()
+        XCTAssertEqual(try whatsLeft(), 2000)
+
+        tapWhenVisible("Calculator, Can I afford this?")
+        XCTAssertTrue(app.navigationBars["Calculator"].appears())
+        type("45", into: "Price")
+        XCTAssertTrue(savingRow("Left each month", "1,955.00").appears())
+
+        app.buttons["New pay"].tap()
+        type("1500", into: "New amount")
+        XCTAssertTrue(savingRow("Left each month", "1,500.00").appears())
+
+        app.buttons["Save up"].tap()
+        type("600", into: "Target")
+        app.buttons["Monthly amount"].tap()
+        type("100", into: "Save each month")
+        tapWhenVisible("Make this a savings goal")
+        XCTAssertTrue(app.navigationBars["New goal"].appears())
+        type("Holiday", into: "Name")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.navigationBars["New goal"].disappears())
+        XCTAssertFalse(savingRow("Still to save", "600.00").exists)
+
+        goBack()
+        XCTAssertEqual(try whatsLeft(), 2000)
+        let card = picker("Savings goals")
+        XCTAssertTrue(card.appears())
+        XCTAssertTrue(card.label.contains("600.00"))
+        app.terminate()
+    }
+
     func testCancellingAPaymentKeepsItOutOfTheTotalsUntilUndone() throws {
         launchPastSetup()
         try addPayment()

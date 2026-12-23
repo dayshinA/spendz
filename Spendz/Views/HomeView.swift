@@ -65,6 +65,7 @@ struct HomeView: View {
                         }
                         SavingsCard(goals: goals, today: today)
                             .tourTarget(.savings)
+                        CalculatorCard(today: today)
                         if payments.isEmpty {
                             ContentUnavailableView {
                                 Label("No payments yet", systemImage: "calendar.badge.plus")

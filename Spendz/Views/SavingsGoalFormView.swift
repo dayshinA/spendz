@@ -25,19 +25,27 @@ struct SavingsGoalFormView: View {
     @State private var fundedBy: Payment?
     @State private var saveFailed = false
 
-    init(goal: SavingsGoal? = nil, today: Date) {
+    /// A new goal can start with the target and plan tried out in the calculator.
+    init(goal: SavingsGoal? = nil, target: Decimal? = nil, plan: SavingsPlan? = nil, today: Date) {
         self.goal = goal
         self.today = today
         let calendar = Calendar.current
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? today
-        let date = goal?.targetDate ?? calendar.date(byAdding: .year, value: 1, to: today) ?? today
+        var plannedDate = goal?.targetDate
+        var monthlyAmount = goal?.monthlyAmount
+        switch plan {
+        case .by(let date): plannedDate = date
+        case .monthly(let amount): monthlyAmount = amount
+        case nil: break
+        }
+        let date = plannedDate ?? calendar.date(byAdding: .year, value: 1, to: today) ?? today
         // A date that has passed stays valid, so the goal's other fields can still be edited.
         earliestDate = min(tomorrow, date)
         _name = State(initialValue: goal?.name ?? "")
-        _targetText = State(initialValue: goal.map { AmountParser.text(for: $0.target) } ?? "")
-        _planKind = State(initialValue: goal?.monthlyAmount == nil ? .date : .monthly)
+        _targetText = State(initialValue: (goal?.target ?? target).map { AmountParser.text(for: $0) } ?? "")
+        _planKind = State(initialValue: monthlyAmount == nil ? .date : .monthly)
         _date = State(initialValue: date)
-        _monthlyText = State(initialValue: goal?.monthlyAmount.map { AmountParser.text(for: $0) } ?? "")
+        _monthlyText = State(initialValue: monthlyAmount.map { AmountParser.text(for: $0) } ?? "")
         _fundedBy = State(initialValue: goal?.fundedBy)
     }
 
