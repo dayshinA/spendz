@@ -77,7 +77,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **21. Import a CSV statement**: open a bank statement saved as CSV, find the payments that repeat, and tick the ones to add. It works for any bank: the layout (separator, columns, date format, money in and out) is worked out from the file, with no code for specific banks, and the user is asked when it isn't clear. The file is read on the phone and not kept.
   - Needs: 1, 16. Unlocks: 22.
   - Done when: tests cover made-up UK, Ghana and US statements in different layouts, an unclear date order asking the user, and a file that isn't a statement; and nothing is saved until the user confirms.
-- [ ] **22. Import a PDF statement**: the same import from a PDF, for banks that don't offer CSV. Only the reading of the file is new; finding and confirming payments is shared with 21.
+- [x] **22. Import a PDF statement**: the same import from a PDF, for banks that don't offer CSV. Only the reading of the file is new; finding and confirming payments is shared with 21.
   - Needs: 21. Unlocks: nothing further.
   - Done when: tests cover made-up PDF statements in different layouts finding the same payments as their CSV versions, and a PDF with no readable text explaining why it can't be imported.
 
@@ -105,6 +105,7 @@ Storing friends' financial data means GDPR, a privacy policy, encrypted backups 
 - The year ahead counts real payment dates over 12 calendar months, starting with all of the current one, so its total can differ slightly from the yearly cost. A month is expensive when it costs at least a fifth more than the average.
 - Calculations live in plain types under `Logic/`, separate from views, and are covered by Swift Testing tests.
 - A statement import has no code for specific banks. `StatementFinder` works out the layout from the cells, then the headings, then whether the balance adds up, and records a `StatementDoubt` for anything the user has to settle. The file stays in memory only. The CSV reader is our own because Apple's TabularData rejects files whose rows differ in length.
+- A PDF statement goes through the same import: `StatementReader` reads each word and its position, and `PDFTable` turns them into rows like a CSV's. Word positions come from PDFKit's `selection(for:)`, because `characterBounds(at:)` drifts at line breaks. Several files can be imported together if they are from one account, and a locked PDF's password is never kept. Scans aren't supported.
 - Minimum iOS is 18.0, so friends on older iOS can install it.
 - Signing uses a free Personal Team: capabilities that need the paid Apple Developer Program (iCloud, push notifications, App Groups) fail to sign. A widget sharing data with the app needs App Groups, so it waits for the paid account.
 - Bundle ID prefix: `com.dayshinandan`.

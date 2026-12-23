@@ -10,23 +10,55 @@ struct StatementFinder {
     private let calendar: Calendar
     private let country: Country
 
-    /// Returns nil when the text has no table of dates and amounts.
+    /// Reads one or more files from the same account as a single statement.
     static func statement(
-        in text: String, country: Country = .unitedKingdom, calendar: Calendar = .current
-    ) -> Statement? {
+        in files: [StatementFile], country: Country, calendar: Calendar = .current, today: Date = .now
+    ) throws(StatementProblem) -> Statement {
+        let texts = files.compactMap { if case .text(let text) = $0 { text } else { nil } }
+        let documents = files.compactMap { if case .pages(let pages) = $0 { pages } else { nil } }
+        guard texts.isEmpty || documents.isEmpty else { throw .differentLayouts }
+
+        let tables: [[[String]]]
+        if documents.isEmpty {
+            tables = texts.map { table(in: $0) }
+            guard Set(tables.map { headings(of: $0, firstRow: $0.firstIndex { isTransaction($0) }) }).count <= 1 else { throw .differentLayouts }
+        } else {
+            let pdf = PDFTable(documents: documents, country: country, calendar: calendar, today: today)
+            guard !pdf.hasDifferentLayouts else { throw .differentLayouts }
+            tables = pdf.tables
+        }
+        guard tables.allSatisfy({ $0.contains { isTransaction($0) } }),
+              let finder = StatementFinder(table: joined(tables), country: country, calendar: calendar),
+              let statement = finder.statement else { throw .notAStatement }
+        return statement
+    }
+
+    /// The text's rows, split by the separator that gives the most dates and amounts.
+    private static func table(in text: String) -> [[String]] {
         // The start of the file is enough to choose the separator.
         let sample = String(text.prefix(20_000))
         let ranked = CSVReader.separators.map { separator in
             (separator, count: CSVReader.rows(from: sample, separator: separator).count { isTransaction($0) })
         }
-        guard let best = ranked.max(by: { $0.count < $1.count }), best.count > 0 else { return nil }
-        return statement(
-            in: CSVReader.rows(from: text, separator: best.0), country: country, calendar: calendar
-        )
+        guard let best = ranked.max(by: { $0.count < $1.count }), best.count > 0 else { return [] }
+        return CSVReader.rows(from: text, separator: best.0)
     }
 
-    static func statement(in table: [[String]], country: Country, calendar: Calendar) -> Statement? {
-        StatementFinder(table: table, country: country, calendar: calendar)?.statement
+    /// Statements can overlap, so a row that an earlier file already had is left out.
+    private static func joined(_ tables: [[[String]]]) -> [[String]] {
+        var seen: Set<[String]> = []
+        return tables.flatMap { table in
+            let new = table.filter { !seen.contains($0) }
+            seen.formUnion(table)
+            return new
+        }
+    }
+
+    /// The row right above the first payment, unless it is too short to be headings.
+    private static func headings(of table: [[String]], firstRow: Int?) -> [String] {
+        guard let firstRow, firstRow > 0 else { return [] }
+        let above = table[firstRow - 1]
+        return above.count(where: { !$0.isEmpty }) >= 3 ? above.map { $0.lowercased() } : []
     }
 
     private init?(table: [[String]], country: Country, calendar: Calendar) {
@@ -35,15 +67,12 @@ struct StatementFinder {
         let dateCounts = (0..<width).map { column in candidates.count { StatementDate($0.cell(column)) != nil } }
         guard let most = dateCounts.max(), most >= 2, let dateColumn = dateCounts.firstIndex(of: most) else { return nil }
         let isRow = { (row: [String]) in Self.isTransaction(row) && StatementDate(row.cell(dateColumn)) != nil }
-        let firstRow = table.firstIndex(where: isRow) ?? 0
         let rows = table.filter(isRow)
         self.rows = rows
         self.dateColumn = dateColumn
         self.calendar = calendar
         self.country = country
-        // Headings sit right above the first row.
-        let above = firstRow > 0 ? table[firstRow - 1] : []
-        headings = above.count(where: { !$0.isEmpty }) >= 3 ? above.map { $0.lowercased() } : []
+        headings = Self.headings(of: table, firstRow: table.firstIndex(where: isRow))
         decimalSeparator = StatementAmount.decimalSeparator(in: rows.lazy.flatMap { row in
             row.filter { StatementDate($0) == nil }
         })
@@ -114,7 +143,7 @@ struct StatementFinder {
         let balance = numeric.first { heading($0, hasAny: ["balance", "bal"]) }
         let others = numeric.filter { $0 != balance }
         let outs = others.filter { heading($0, hasAny: Self.moneyOutWords) }
-        let ins = others.filter { heading($0, hasAny: ["credit", "in", "deposit", "deposits", "cr", "received"]) }
+        let ins = others.filter { heading($0, hasAny: ["credit", "in", "deposit", "deposits", "cr", "received", "credits", "receipts"]) }
 
         // One column headed "Debit/Credit" is in both.
         if let out = outs.first(where: { !ins.contains($0) }), let moneyIn = ins.first(where: { !outs.contains($0) }) {
@@ -131,7 +160,7 @@ struct StatementFinder {
         return moneyColumnsByValue(others, balance: balance, &doubts)
     }
 
-    private static let moneyOutWords = ["debit", "out", "withdrawal", "withdrawals", "withdrawn", "dr", "spent"]
+    private static let moneyOutWords = ["debit", "out", "withdrawal", "withdrawals", "withdrawn", "dr", "spent", "debits", "payments"]
 
     /// For files with no headings, or with ones in another language.
     private func moneyColumnsByValue(

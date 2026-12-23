@@ -4,10 +4,13 @@ import Foundation
 struct PaymentDescription {
     /// The words that stay the same from one payment to the next, without references and bank wording.
     let words: [String]
+    /// Whether nothing in it says who was paid, such as "DIRECT DEBIT 12345".
+    let isOnlyBankWords: Bool
 
     init(_ text: String) {
         let all = Self.words(in: text)
         let named = all.filter { !Self.bankWords.contains($0) && !Self.isReference($0) }
+        isOnlyBankWords = named.isEmpty
         words = named.isEmpty ? all : named
     }
 

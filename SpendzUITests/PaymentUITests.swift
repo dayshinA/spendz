@@ -278,8 +278,8 @@ final class PaymentUITests: XCTestCase {
         app.buttons["Import a bank statement"].tap()
         // The button only responds once the screen has finished sliding in.
         XCTAssertTrue(app.navigationBars["Import a statement"].appears())
-        XCTAssertTrue(app.buttons["Choose a file"].wait(for: \.isHittable, toEqual: true, timeout: 5))
-        app.buttons["Choose a file"].tap()
+        XCTAssertTrue(app.buttons["Choose files"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        app.buttons["Choose files"].tap()
 
         XCTAssertTrue(app.navigationBars["Check the statement"].appears())
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "5 January 2026")).firstMatch.exists)

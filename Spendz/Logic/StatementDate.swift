@@ -29,7 +29,8 @@ struct StatementDate {
         guard parts.count == 3, rest.first.map({ $0 == "T" || $0 == "," || $0.isWhitespace }) ?? true,
               parts.allSatisfy({ $0.count <= 9 }) else { return nil }
 
-        let numbers = parts.map { Int($0) }
+        // A day or month has one or two digits, unlike the 500 in 1,500.00.
+        let numbers = parts.map { $0.count <= 2 ? Int($0).flatMap { (1...31).contains($0) ? $0 : nil } : nil }
         if let named = parts.firstIndex(where: { $0.first?.isLetter == true }) {
             guard named < 2, let month = Self.months.firstIndex(of: parts[named].prefix(3).lowercased()),
                   let day = numbers[1 - named], let year = Self.year(parts[2]) else { return nil }

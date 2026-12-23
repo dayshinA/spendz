@@ -41,6 +41,15 @@ struct StatementReadingTests {
         #expect(statement.transactions.map(\.amountOut) == [-1000, -1000])
     }
 
+    @Test func readsThousandsWithNoCurrencySymbol() throws {
+        let statement = try read("""
+            Date,Description,Paid out,Paid in,Balance
+            27/02/2026,LANDLORD,"1,250.00",,"1,750.00"
+            13/02/2026,WAGES,,"1,500.00","3,000.00"
+            """)
+        #expect(lines(statement) == ["2026-02-13 -1500 WAGES", "2026-02-27 1250 LANDLORD"])
+    }
+
     @Test func skipsAccountDetailsAboveTheTable() throws {
         let statement = try read("""
             "Account Name:","Current ****12345"
@@ -169,7 +178,28 @@ struct StatementReadingTests {
         "Date,Note\n01/02/2026,Dentist\n02/02/2026,Haircut",
     ])
     func rejectsFilesThatArentStatements(text: String) {
-        #expect(StatementFinder.statement(in: text, calendar: calendar) == nil)
+        #expect(throws: StatementProblem.notAStatement) { try read(text) }
+    }
+
+    @Test func joinsFilesThatOverlap() throws {
+        let january = "Date,Description,Amount\n15/01/2026,ACME GYM,-20\n31/01/2026,CAFE,-4\n31/01/2026,CAFE,-4"
+        let february = "Date,Description,Amount\n31/01/2026,CAFE,-4\n15/02/2026,ACME GYM,-20"
+        let statement = try StatementFinder.statement(
+            in: [.text(february), .text(january)], country: .unitedKingdom, calendar: calendar
+        )
+        #expect(lines(statement) == [
+            "2026-01-15 20 ACME GYM", "2026-01-31 4 CAFE", "2026-02-15 20 ACME GYM",
+        ])
+    }
+
+    @Test func rejectsFilesFromDifferentAccounts() {
+        let one = "Date,Description,Amount\n15/01/2026,ACME GYM,-20\n31/01/2026,CAFE,-4"
+        let other = "Date,Amount,Payee\n15/01/2026,-20,ACME GYM\n31/01/2026,-4,CAFE"
+        #expect(throws: StatementProblem.differentLayouts) {
+            try StatementFinder.statement(
+                in: [.text(one), .text(other)], country: .unitedKingdom, calendar: calendar
+            )
+        }
     }
 
     @Test func opensTextFilesOnly() {
@@ -201,6 +231,7 @@ struct StatementReadingTests {
         ("03/04/2026", "2026-04-03"), ("3-Apr-26", "2026-04-03"), ("Apr 3, 2026", "2026-04-03"),
         ("2026-04-03T10:15:00Z", "2026-04-03"), ("03 April 2026 10:15", "2026-04-03"),
         ("31/02/2026", nil), ("03/04", nil), ("11-22-33 1", nil), ("Payment 3 2026", nil),
+        ("1,500.00", nil), ("1.250,00", nil),
     ])
     func readsDates(text: String, expected: String?) {
         let date = StatementDate(text)?.date(order: .dayFirst, calendar: calendar)
@@ -208,7 +239,7 @@ struct StatementReadingTests {
     }
 
     private func read(_ text: String, country: Country = .unitedKingdom) throws -> Statement {
-        try #require(StatementFinder.statement(in: text, country: country, calendar: calendar))
+        try StatementFinder.statement(in: [.text(text)], country: country, calendar: calendar)
     }
 
     private func lines(_ statement: Statement) -> [String] {

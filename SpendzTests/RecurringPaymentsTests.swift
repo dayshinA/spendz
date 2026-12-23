@@ -107,13 +107,13 @@ struct RecurringPaymentsTests {
     }
 
     @Test func aStatementGoesFromFileToPayment() throws {
-        let statement = try #require(StatementFinder.statement(in: """
+        let statement = try StatementFinder.statement(in: [.text("""
             Date,Type,Description,Money out,Money in
             15/01/2026,DD,ACME INSURANCE,32.50,
             16/02/2026,DD,ACME INSURANCE,32.50,
             16/03/2026,DD,ACME INSURANCE,32.50,
             20/03/2026,CARD,CAFE,4.00,
-            """, calendar: calendar))
+            """)], country: .unitedKingdom, calendar: calendar)
         let item = try #require(
             RecurringPayments(transactions: statement.transactions, existing: [], calendar: calendar).items.first
         )
