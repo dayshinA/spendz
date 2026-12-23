@@ -75,11 +75,14 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
   - Needs: 5. Unlocks: nothing further.
   - Done when: tests cover a yearly payment landing in the right month, and the bars adding up to the year's payments.
 - [x] **21. Import a CSV statement**: open a bank statement saved as CSV, find the payments that repeat, and tick the ones to add. It works for any bank: the layout (separator, columns, date format, money in and out) is worked out from the file, with no code for specific banks, and the user is asked when it isn't clear. The file is read on the phone and not kept.
-  - Needs: 1, 16. Unlocks: 22.
+  - Needs: 1, 16. Unlocks: 22, 23.
   - Done when: tests cover made-up UK, Ghana and US statements in different layouts, an unclear date order asking the user, and a file that isn't a statement; and nothing is saved until the user confirms.
 - [x] **22. Import a PDF statement**: the same import from a PDF, for banks that don't offer CSV. Only the reading of the file is new; finding and confirming payments is shared with 21.
   - Needs: 21. Unlocks: nothing further.
   - Done when: tests cover made-up PDF statements in different layouts finding the same payments as their CSV versions, and a PDF with no readable text explaining why it can't be imported.
+- [x] **23. Import from a screenshot**: choose screenshots of a bank's direct debits or of app subscriptions, and the phone reads the names and amounts, plus how often and when each is paid if the screen shows it. It works for any bank, with no code for specific ones. The user fills in what's missing and ticks the ones to add. The pictures are read on the phone and not kept.
+  - Needs: 16, 21. Unlocks: nothing further.
+  - Done when: tests cover made-up screens in different layouts, a missing date or frequency having to be filled in before the payment can be added, and a picture with no payments; and nothing is saved until the user confirms.
 
 **Milestones**: after 4 the app answers its three main questions (how many, what they cost, what's left), so it goes on the owner's girlfriend's phone for feedback. After 10 it is ready for friends; TestFlight also needs the paid account.
 
@@ -106,6 +109,7 @@ Storing friends' financial data means GDPR, a privacy policy, encrypted backups 
 - Calculations live in plain types under `Logic/`, separate from views, and are covered by Swift Testing tests.
 - A statement import has no code for specific banks. `StatementFinder` works out the layout from the cells, then the headings, then whether the balance adds up, and records a `StatementDoubt` for anything the user has to settle. The file stays in memory only. The CSV reader is our own because Apple's TabularData rejects files whose rows differ in length.
 - A PDF statement goes through the same import: `StatementReader` reads each word and its position, and `PDFTable` turns them into rows like a CSV's. Word positions come from PDFKit's `selection(for:)`, because `characterBounds(at:)` drifts at line breaks. Several files can be imported together if they are from one account, and a locked PDF's password is never kept. Scans aren't supported.
+- A screenshot import reads the text with Vision (`ScreenshotReader`), and `ScreenshotPayments` works out from the gaps between lines which text belongs to each amount. A frequency or date the screen doesn't show stays empty in `FoundPayment` until the user fills it in, and is never guessed. Vision can return Russian letters for English names, so `ScreenshotReader` swaps them back.
 - Minimum iOS is 18.0, so friends on older iOS can install it.
 - Signing uses a free Personal Team: capabilities that need the paid Apple Developer Program (iCloud, push notifications, App Groups) fail to sign. A widget sharing data with the app needs App Groups, so it waits for the paid account.
 - Bundle ID prefix: `com.dayshinandan`.
@@ -127,11 +131,11 @@ docs/          architecture notes and decisions
 
 ## App layout
 
-Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, able to save, savings goals, totals, flags, what's next, top categories), **Payments** (every active payment by type, then the cancelled and ended ones), **Upcoming** (this week or month, by day) and **Insights** (the year ahead, cost by category, savings by month, and whether each goal is on track). Rows open a detail screen with a back button; adding and editing happen in sheets. The add form also leads to the common payments and the statement import. The colours (accent, balance card, screen background, cards) are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`. Give new lists and forms `.screenBackground()`, panels `.card()`, and headline amounts `AmountText`, so every screen keeps one look.
+Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, able to save, savings goals, totals, flags, what's next, top categories), **Payments** (every active payment by type, then the cancelled and ended ones), **Upcoming** (this week or month, by day) and **Insights** (the year ahead, cost by category, savings by month, and whether each goal is on track). Rows open a detail screen with a back button; adding and editing happen in sheets. The add form also leads to the common payments and the statement and screenshot imports. The colours (accent, balance card, screen background, cards) are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`. Give new lists and forms `.screenBackground()`, panels `.card()`, and headline amounts `AmountText`, so every screen keeps one look.
 
 The app opens on a short splash screen that starts the same as the system launch screen (`Spendz-Info.plist`), so keep the two matching. While there is no `Profile`, on first start or after deleting the Spendz account, three introduction pages come next, then the setup. It asks for a name, a country and currency, and the accounts payments leave from. All of them can be changed later in Settings, opened from Home, along with light or dark mode. Settings can also delete the user's Spendz account, which erases all their data and returns to the introduction. A payment's account is optional, and deleting an account keeps its payments.
 
-UI tests launch the app with `-testStore <name>`, which gives each test its own empty store, and `-testStatement <base64>` to import a file without the system's file picker (debug builds only).
+UI tests launch the app with `-testStore <name>`, which gives each test its own empty store, and `-testStatement <base64>` to import a file without the system's file picker, or `-testScreenshot <base64>` for a picture without the photo picker (debug builds only).
 
 ## How to write code here
 

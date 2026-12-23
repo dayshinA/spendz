@@ -1,9 +1,10 @@
 import SwiftData
 import SwiftUI
 
-/// The repeating payments found in a statement. The user ticks the ones to add and can correct each first.
+/// The payments found in a statement or a screenshot. The user ticks the ones to add and can correct each first.
 struct FoundPaymentsView: View {
     let onFinish: () -> Void
+    private let isFromScreenshot: Bool
 
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Account.name) private var accounts: [Account]
@@ -17,10 +18,18 @@ struct FoundPaymentsView: View {
         self.onFinish = onFinish
         let recurring = RecurringPayments(transactions: statement.transactions, existing: existing)
         _found = State(initialValue: recurring.items)
+        isFromScreenshot = false
+    }
+
+    init(screenshot: ScreenshotPayments, onFinish: @escaping () -> Void) {
+        self.onFinish = onFinish
+        _found = State(initialValue: screenshot.items)
+        isFromScreenshot = true
     }
 
     var body: some View {
         let selected = found.filter(\.isSelected)
+        let isMissingFrequency = selected.contains { $0.frequency == nil }
 
         List {
             if !found.isEmpty {
@@ -29,7 +38,22 @@ struct FoundPaymentsView: View {
                         FoundPaymentRow(payment: $payment) { correctedID = payment.id }
                     }
                 } footer: {
-                    Text("Tap a payment to correct it. Ones seen only twice, or with very different amounts, start unticked. A yearly bill only shows up in a statement longer than a year.")
+                    if isFromScreenshot {
+                        Text("Check these against your screenshot, and tap one to correct it. Fill in what's missing in orange, or untick the payment, before you add them.")
+                    } else {
+                        Text("Tap a payment to correct it. Ones seen only twice, or with very different amounts, start unticked. A yearly bill only shows up in a statement longer than a year.")
+                    }
+                }
+                if isMissingFrequency {
+                    Section {
+                        Menu("Set missing frequencies") {
+                            ForEach(PaymentFrequency.allCases) { frequency in
+                                Button { setMissing(frequency) } label: { Text(frequency.title) }
+                            }
+                        }
+                    } footer: {
+                        Text("Sets every ticked payment that has no frequency.")
+                    }
                 }
                 if !accounts.isEmpty {
                     Section {
@@ -56,7 +80,7 @@ struct FoundPaymentsView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Add \(selected.count)") { add(selected) }
-                    .disabled(selected.isEmpty)
+                    .disabled(selected.isEmpty || !selected.allSatisfy(\.isComplete))
             }
         }
         .navigationDestination(item: $correctedID) { id in
@@ -70,9 +94,14 @@ struct FoundPaymentsView: View {
         }
     }
 
+    private func setMissing(_ frequency: PaymentFrequency) {
+        for index in found.indices where found[index].isSelected && found[index].frequency == nil {
+            found[index].frequency = frequency
+        }
+    }
+
     private func add(_ selected: [FoundPayment]) {
-        for found in selected {
-            let payment = found.makePayment()
+        for payment in selected.compactMap({ $0.makePayment() }) {
             modelContext.insert(payment)
             payment.paidFrom = account
         }

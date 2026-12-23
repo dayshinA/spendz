@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Corrects a payment found in a statement. Changes apply straight away, as nothing is saved until it is added.
+/// Corrects a payment found in a statement or a screenshot, and fills in what is missing. Changes apply straight away, as nothing is saved until it is added.
 struct FoundPaymentFormView: View {
     @Binding var payment: FoundPayment
     @State private var amountText: String
@@ -27,9 +27,18 @@ struct FoundPaymentFormView: View {
                         .keyboardType(.decimalPad)
                 }
                 Picker("Frequency", selection: $payment.frequency) {
-                    ForEach(PaymentFrequency.allCases) { Text($0.title) }
+                    if payment.frequency == nil {
+                        Text("Choose").tag(nil as PaymentFrequency?)
+                    }
+                    ForEach(PaymentFrequency.allCases) { Text($0.title).tag($0 as PaymentFrequency?) }
                 }
-                DatePicker("Payment date", selection: $payment.paymentDate, displayedComponents: .date)
+                if let date = Binding($payment.paymentDate) {
+                    DatePicker("Payment date", selection: date, displayedComponents: .date)
+                } else {
+                    LabeledContent("Payment date") {
+                        Button("Add date") { payment.paymentDate = Calendar.current.startOfDay(for: .now) }
+                    }
+                }
             } footer: {
                 if isNameEmpty || AmountParser.parse(amountText) == nil {
                     Text("Enter a name and an amount above zero.")

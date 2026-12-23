@@ -26,12 +26,10 @@ struct RecurringPayments {
         let common = description.commonPayment
         // One with no cancel link is a kind of payment, such as Water, so the company's own name says more.
         let name = common?.cancelURL == nil ? description.name : common?.name ?? description.name
-        let isAlreadyAdded = existing.contains {
-            AccountName.isSame($0.name, name)
-                || ($0.amount == latest.amountOut && $0.frequency == series.frequency
-                    && series.frequency.usualDay(of: $0.paymentDate, calendar: calendar)
-                        == series.frequency.usualDay(of: series.usualDate, calendar: calendar))
-        }
+        let isAlreadyAdded = FoundPayment.isAdded(
+            name: name, amount: latest.amountOut, frequency: series.frequency, date: series.usualDate,
+            in: existing, calendar: calendar
+        )
         return FoundPayment(
             name: name,
             amount: latest.amountOut,
@@ -137,14 +135,6 @@ private extension PaymentFrequency {
         case .monthly: 26...36
         case .quarterly: 86...97
         case .yearly: 360...371
-        }
-    }
-
-    /// The day of the week or month it leaves on.
-    func usualDay(of date: Date, calendar: Calendar) -> Int {
-        switch self {
-        case .weekly, .fortnightly: calendar.component(.weekday, from: date)
-        case .monthly, .quarterly, .yearly: calendar.component(.day, from: date)
         }
     }
 }

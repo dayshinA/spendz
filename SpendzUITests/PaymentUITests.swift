@@ -302,6 +302,49 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testImportingAScreenshotNeedsTheMissingDetails() throws {
+        let size = CGSize(width: 390, height: 400)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        let image = UIGraphicsImageRenderer(size: size, format: format).pngData { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            let attributes = [NSAttributedString.Key.font: UIFont.systemFont(ofSize: 17)]
+            for (name, amount, y) in [("Netflix", "£9.99", 100.0), ("Acme Gym", "£20.00", 180)] {
+                name.draw(at: CGPoint(x: 20, y: y), withAttributes: attributes)
+                amount.draw(at: CGPoint(x: 300, y: y), withAttributes: attributes)
+            }
+        }
+        app.launchArguments += ["-testScreenshot", image.base64EncodedString()]
+        launchPastSetup()
+        app.buttons["Add payment"].tap()
+        XCTAssertTrue(app.buttons["Import from a screenshot"].appears())
+        app.buttons["Import from a screenshot"].tap()
+        XCTAssertTrue(app.navigationBars["Import from a screenshot"].appears())
+        XCTAssertTrue(app.buttons["Choose screenshots"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        app.buttons["Choose screenshots"].tap()
+
+        XCTAssertTrue(app.buttons["Add 2"].waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["Add 2"].isEnabled)
+        app.switches["Add Acme Gym"].tap()
+        XCTAssertTrue(app.buttons["Add 1"].appears())
+        XCTAssertFalse(app.buttons["Add 1"].isEnabled)
+        pick("Monthly", from: "Set missing frequencies")
+        XCTAssertTrue(picker("Netflix, Needs a date").appears())
+        picker("Netflix").tap()
+        XCTAssertTrue(picker("Payment date").appears())
+        picker("Payment date").tap()
+        goBack()
+        XCTAssertTrue(app.buttons["Add 1"].wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        app.buttons["Add 1"].tap()
+
+        XCTAssertTrue(app.navigationBars[homeTitle].appears())
+        open(tab: "Payments")
+        XCTAssertTrue(picker("Netflix").appears())
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Acme Gym")).firstMatch.exists)
+        app.terminate()
+    }
+
     private func tapWhenVisible(_ name: String) {
         let button = app.buttons[name]
         for _ in 0..<5 where !button.isHittable { app.swipeUp() }

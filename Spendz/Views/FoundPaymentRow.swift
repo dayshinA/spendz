@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A payment found in a statement, with a tick for adding it. Tapping the rest of the row corrects it.
+/// A payment found in a statement or a screenshot, with a tick for adding it. Tapping the rest of the row corrects it.
 /// Two buttons rather than a link, which VoiceOver would merge with the tick.
 struct FoundPaymentRow: View {
     @Environment(\.currency) private var currency
@@ -27,8 +27,13 @@ struct FoundPaymentRow: View {
                 Group {
                     if payment.isAlreadyAdded {
                         Text("Already in Spendz")
-                    } else {
-                        Text("Seen \(payment.timesSeen) times")
+                    } else if let missing {
+                        Text(missing)
+                            .foregroundStyle(.orange)
+                    } else if let timesSeen = payment.timesSeen {
+                        Text("Seen \(timesSeen) times")
+                    } else if let date = payment.paymentDate {
+                        Text(date, format: .dateTime.day().month(.wide).year())
                     }
                 }
                 .font(.subheadline)
@@ -39,9 +44,11 @@ struct FoundPaymentRow: View {
                 Text(payment.amount, format: .money(in: currency))
                     .font(.headline)
                     .monospacedDigit()
-                Text(payment.frequency.title)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                if let frequency = payment.frequency {
+                    Text(frequency.title)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
             }
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
@@ -49,6 +56,16 @@ struct FoundPaymentRow: View {
                 .accessibilityHidden(true)
         }
         .contentShape(.rect)
+    }
+
+    /// What the user has to fill in before it can be added.
+    private var missing: LocalizedStringResource? {
+        switch (payment.frequency, payment.paymentDate) {
+        case (nil, nil): "Needs a frequency and date"
+        case (nil, _): "Needs a frequency"
+        case (_, nil): "Needs a date"
+        default: nil
+        }
     }
 }
 

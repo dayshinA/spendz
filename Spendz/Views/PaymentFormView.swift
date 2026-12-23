@@ -120,6 +120,11 @@ struct PaymentFormView: View {
                         } label: {
                             Label("Import a bank statement", systemImage: "doc.text.magnifyingglass")
                         }
+                        NavigationLink {
+                            ImportScreenshotView { dismiss() }
+                        } label: {
+                            Label("Import from a screenshot", systemImage: "text.viewfinder")
+                        }
                     } footer: {
                         Text("Or fill in the details yourself.")
                     }

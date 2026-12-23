@@ -39,7 +39,7 @@ struct RecurringPaymentsTests {
         ]).first)
         #expect(item.amount == 90)
         // Not the 30th, which was only April's last day.
-        #expect(calendar.text(item.paymentDate) == "2026-03-31")
+        #expect(item.paymentDate.map(calendar.text) == "2026-03-31")
     }
 
     @Test func leavesOutShoppingAndMoneyIn() throws {
@@ -117,7 +117,7 @@ struct RecurringPaymentsTests {
         let item = try #require(
             RecurringPayments(transactions: statement.transactions, existing: [], calendar: calendar).items.first
         )
-        let payment = item.makePayment()
+        let payment = try #require(item.makePayment())
         #expect(payment.name == "Acme Insurance")
         #expect(payment.amount == Decimal(string: "32.5"))
         #expect(payment.type == .directDebit)

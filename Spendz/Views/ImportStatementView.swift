@@ -19,48 +19,18 @@ struct ImportStatementView: View {
     @State private var password = ""
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 24) {
-                IconTile(systemImage: "doc.text.magnifyingglass", color: .balanceTop, size: 72)
-                VStack(spacing: 8) {
-                    Text("Find your payments in a statement")
-                        .font(.title2.bold())
-                    Text("Download your statements from your bank's website or app as CSV or PDF, then choose them here. CSV is the most accurate.")
-                        .foregroundStyle(.secondary)
-                }
-                .multilineTextAlignment(.center)
-                Button {
-                    chooseFiles()
-                } label: {
-                    Text("Choose files")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.balanceTop)
-                .disabled(isReading)
-                if isReading {
-                    ProgressView("Reading your statements")
-                }
-                if let problem {
-                    Label {
-                        Text(problem.message)
-                    } icon: {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                    }
-                    .foregroundStyle(.red)
-                }
-                VStack(alignment: .leading, spacing: 12) {
-                    Label("Spendz needs three months or more to see what repeats. If each statement covers one month, choose several from the same account.", systemImage: "calendar")
-                    Label("The files are read on this phone. Spendz doesn't keep them or send them anywhere.", systemImage: "lock.fill")
-                }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            }
-            .padding(24)
+        ImportPage(
+            systemImage: "doc.text.magnifyingglass",
+            heading: "Find your payments in a statement",
+            explanation: "Download your statements from your bank's website or app as CSV or PDF, then choose them here. CSV is the most accurate.",
+            button: "Choose files",
+            reading: isReading ? "Reading your statements" : nil,
+            problem: problem?.message,
+            action: chooseFiles
+        ) {
+            Label("Spendz needs three months or more to see what repeats. If each statement covers one month, choose several from the same account.", systemImage: "calendar")
+            Label("The files are read on this phone. Spendz doesn't keep them or send them anywhere.", systemImage: "lock.fill")
         }
-        .background(.canvas)
         .navigationTitle("Import a statement")
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(

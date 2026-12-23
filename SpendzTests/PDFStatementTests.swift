@@ -162,7 +162,10 @@ struct PDFStatementTests {
     private func found(in contents: [Data]) throws -> [String] {
         RecurringPayments(transactions: try read(contents).transactions, existing: [], calendar: calendar).items
             .filter { $0.name != "Cafe" }
-            .map { "\($0.name) \($0.amount) \($0.frequency) \($0.type) \(calendar.text($0.paymentDate))" }
+            .map { item in
+                let day = item.paymentDate.map(calendar.text) ?? "-"
+                return "\(item.name) \(item.amount) \(item.frequency.map { "\($0)" } ?? "-") \(item.type) \(day)"
+            }
     }
 
     // MARK: - Drawing
