@@ -6,6 +6,7 @@ struct HomeView: View {
     let today: Date
     @Binding var selectedTab: AppTab
 
+    @Environment(GuidedTour.self) private var tour: GuidedTour?
     @Query(sort: \Payment.name) private var payments: [Payment]
     @Query(sort: \Income.updatedAt, order: .reverse) private var incomes: [Income]
     @Query private var profiles: [Profile]
@@ -18,45 +19,54 @@ struct HomeView: View {
         let flagged = FlaggedPayments(payments: payments, on: today)
 
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    BalanceCard(
-                        income: incomes.first,
-                        totals: totals,
-                        payments: payments,
-                        today: today,
-                        onEdit: { isEditingIncome = true }
-                    )
-                    if !payments.isEmpty {
-                        TotalsRow(totals: totals)
-                    }
-                    if let ableToSave = AbleToSave(
-                        income: incomes.first, payments: payments, goals: goals, from: today
-                    ) {
-                        AbleToSaveCard(
-                            ableToSave: ableToSave,
-                            everydaySpending: incomes.first?.everydaySpending,
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(spacing: 20) {
+                        BalanceCard(
+                            income: incomes.first,
+                            totals: totals,
+                            payments: payments,
+                            today: today,
                             onEdit: { isEditingIncome = true }
                         )
+                        .tourTarget(.whatsLeft)
+                        if !payments.isEmpty {
+                            TotalsRow(totals: totals)
+                        }
+                        if let ableToSave = AbleToSave(
+                            income: incomes.first, payments: payments, goals: goals, from: today
+                        ) {
+                            AbleToSaveCard(
+                                ableToSave: ableToSave,
+                                everydaySpending: incomes.first?.everydaySpending,
+                                onEdit: { isEditingIncome = true }
+                            )
+                        }
+                        SavingsCard(goals: goals, today: today)
+                            .tourTarget(.savings)
+                        if payments.isEmpty {
+                            ContentUnavailableView {
+                                Label("No payments yet", systemImage: "calendar.badge.plus")
+                            } description: {
+                                Text("Tap + to add your subscriptions, direct debits, standing orders and bills.")
+                            }
+                        } else {
+                            if !flagged.payments.isEmpty {
+                                FlaggedCard(flagged: flagged, today: today)
+                            }
+                            nextUp
+                            if totals.count > 0 {
+                                topCategories
+                            }
+                        }
                     }
-                    SavingsCard(goals: goals, today: today)
-                    if payments.isEmpty {
-                        ContentUnavailableView {
-                            Label("No payments yet", systemImage: "calendar.badge.plus")
-                        } description: {
-                            Text("Tap + to add your subscriptions, direct debits, standing orders and bills.")
-                        }
-                    } else {
-                        if !flagged.payments.isEmpty {
-                            FlaggedCard(flagged: flagged, today: today)
-                        }
-                        nextUp
-                        if totals.count > 0 {
-                            topCategories
-                        }
-                    }
+                    .padding()
                 }
-                .padding()
+                // Brings each step's target on screen, as the savings card can be below the fold.
+                .onChange(of: tour?.step) { _, step in
+                    guard let step, step.pointsAtCard else { return }
+                    withAnimation { scroll.scrollTo(step, anchor: step == .savings ? .bottom : .top) }
+                }
             }
             .background(.canvas)
             .navigationTitle(profiles.first.map { "Welcome, \($0.name)" } ?? "Home")

@@ -7,6 +7,8 @@ final class Profile {
     var id: UUID = UUID()
     var updatedAt: Date = Date.now
     var name: String = ""
+    /// True until the guided tour is finished or skipped. False for profiles made before there was a tour.
+    var needsTour: Bool = false
 
     private(set) var countryRaw: String = Country.unitedKingdom.rawValue
     private(set) var currencyRaw: String = Currency.pound.rawValue
@@ -23,6 +25,7 @@ final class Profile {
 
     init(name: String, country: Country, currency: Currency) {
         self.name = name
+        self.needsTour = true
         self.countryRaw = country.rawValue
         self.currencyRaw = currency.rawValue
     }

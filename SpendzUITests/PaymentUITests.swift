@@ -31,6 +31,8 @@ final class PaymentUITests: XCTestCase {
         nameAccount("Joint card")
         XCTAssertTrue(app.buttons["Joint card"].appears())
         app.buttons["Finish"].tap()
+        XCTAssertTrue(app.buttons["Skip tour"].appears())
+        app.buttons["Skip tour"].tap()
         XCTAssertTrue(app.navigationBars[homeTitle].appears())
 
         app.terminate()
@@ -44,6 +46,24 @@ final class PaymentUITests: XCTestCase {
         app.buttons["Save"].tap()
         try openDetails()
         XCTAssertTrue(app.staticTexts["Account, Revolut"].exists)
+        app.terminate()
+    }
+
+    func testTheTourRunsOnceAndCanBeTakenAgain() throws {
+        app.launch()
+        XCTAssertTrue(app.buttons["Skip"].appears())
+        app.buttons["Skip"].tap()
+        enterDetails()
+        app.buttons["Finish"].tap()
+        followTour()
+
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["Settings"].appears())
+        XCTAssertFalse(app.buttons["Skip tour"].waitForExistence(timeout: 2))
+        app.buttons["Settings"].tap()
+        tapWhenVisible("Take the tour again")
+        followTour()
         app.terminate()
     }
 
@@ -345,6 +365,25 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    private func followTour() {
+        let titles = [
+            "See what's left", "Add your payments", "Save for something", "All your payments",
+            "What's coming up", "Where your money goes", "Change your details",
+        ]
+        var frames: [String: CGRect] = [:]
+        for title in titles {
+            XCTAssertTrue(app.staticTexts[title].appears(), title)
+            frames[title] = app.staticTexts[title].frame
+            app.buttons[title == titles.last ? "Done" : "Next"].tap()
+        }
+        XCTAssertTrue(app.navigationBars[homeTitle].appears())
+        XCTAssertTrue(app.buttons["Add payment"].isHittable)
+        // The tour hides everything else from tests, so compare with the buttons once it is over.
+        XCTAssertGreaterThan(frames["Add your payments"]?.minY ?? 0, app.buttons["Add payment"].frame.maxY)
+        XCTAssertGreaterThan(frames["Change your details"]?.minY ?? 0, app.buttons["Settings"].frame.maxY)
+        XCTAssertLessThan(frames["All your payments"]?.maxY ?? .infinity, app.tabBars.firstMatch.frame.minY)
+    }
+
     private func tapWhenVisible(_ name: String) {
         let button = app.buttons[name]
         for _ in 0..<5 where !button.isHittable { app.swipeUp() }
@@ -365,6 +404,8 @@ final class PaymentUITests: XCTestCase {
         app.buttons["Skip"].tap()
         enterDetails()
         app.buttons["Finish"].tap()
+        XCTAssertTrue(app.buttons["Skip tour"].appears())
+        app.buttons["Skip tour"].tap()
         XCTAssertTrue(app.navigationBars[homeTitle].appears())
     }
 

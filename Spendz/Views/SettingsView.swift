@@ -46,6 +46,13 @@ struct SettingsView: View {
                         .pickerStyle(.segmented)
                     }
                     AccountsSection(country: profile.country)
+                    Section {
+                        Button("Take the tour again") {
+                            profile.needsTour = true
+                            save()
+                        }
+                        .disabled(trimmedName.isEmpty)
+                    }
                     deleteSection
                 }
             }
