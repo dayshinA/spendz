@@ -31,6 +31,20 @@ enum SpendzStore {
         try context.deleteAndSave(saved)
     }
 
+    /// Brings over the one income the app kept before there could be several: it gets a name and becomes the main pay,
+    /// and its everyday spending moves to the profile.
+    static func adoptSingleIncome(in context: ModelContext) throws {
+        let old = try context.fetch(FetchDescriptor<Income>(
+            predicate: #Predicate { $0.name == "" }, sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]
+        ))
+        guard let income = old.first, let profile = try context.fetch(FetchDescriptor<Profile>()).first else { return }
+        income.name = String(localized: income.tag.title)
+        income.isMainPay = true
+        profile.everydaySpending = income.oldEverydaySpending
+        income.oldEverydaySpending = nil
+        try context.save()
+    }
+
     /// Turns account names typed before accounts existed into accounts, and links their payments.
     static func adoptTypedAccounts(in context: ModelContext) throws {
         let typed = try context.fetch(FetchDescriptor<Payment>(predicate: #Predicate { $0.typedAccount != "" }))

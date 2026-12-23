@@ -16,6 +16,7 @@ struct SpendzApp: App {
         do {
             container = try SpendzStore.makeContainer()
             try SpendzStore.adoptTypedAccounts(in: container.mainContext)
+            try SpendzStore.adoptSingleIncome(in: container.mainContext)
         } catch {
             fatalError("Couldn't open the data store: \(error)")
         }

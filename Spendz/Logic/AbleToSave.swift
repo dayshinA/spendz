@@ -13,18 +13,19 @@ struct AbleToSave {
     /// Goals past their date have no monthly amount, so they aren't counted.
     let hasPastDateGoals: Bool
 
-    /// Nil without an income, as there is nothing to compare the goals with.
+    /// Nil without a regular income, as there is nothing to compare the goals with.
     init?(
-        income: Income?,
+        monthlyIncome: Decimal?,
+        everydaySpending: Decimal?,
         payments: [Payment],
         goals: [SavingsGoal],
         from now: Date,
         calendar: Calendar = .current
     ) {
-        guard let income else { return nil }
+        guard let monthlyIncome else { return nil }
         let totals = PaymentTotals(payments: payments, on: now, calendar: calendar)
-        let left = WhatsLeft(monthlyIncome: income.monthlyAmount, totals: totals)
-        monthly = left.monthly - (income.everydaySpending ?? 0)
+        let left = WhatsLeft(monthlyIncome: monthlyIncome, totals: totals)
+        monthly = left.monthly - (everydaySpending ?? 0)
 
         let planned = goals.map { (goal: $0, progress: SavingsProgress(goal: $0, from: now, calendar: calendar)) }
         let counted = planned.filter { !$0.progress.isPastDate }

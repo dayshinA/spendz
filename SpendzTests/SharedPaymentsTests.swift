@@ -74,7 +74,7 @@ struct SharedPaymentsTests {
         let goal = SavingsGoal(name: "Holiday", target: 600, plan: .monthly(100))
         goal.fundedBy = payment
         let result = try #require(AbleToSave(
-            income: Income(amount: 1000), payments: [payment], goals: [goal],
+            monthlyIncome: 1000, everydaySpending: nil, payments: [payment], goals: [goal],
             from: noon("2026-01-14"), calendar: calendar
         ))
         #expect(result.monthly == 960)

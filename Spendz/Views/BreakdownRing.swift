@@ -1,31 +1,38 @@
 import Charts
 import SwiftUI
 
-/// Each category's part of the monthly cost, in the colours of the rows below it, around the total.
-struct CategoryDonut: View {
-    @Environment(\.currency) private var currency
-    let items: [CategoryBreakdown.Item]
-    let totals: PaymentTotals
+/// Each part of a total as a ring, in the colours of the rows below it, around the total.
+struct BreakdownRing: View {
+    struct Part: Identifiable {
+        let id: String
+        let amount: Decimal
+        let color: Color
+    }
+
+    let title: LocalizedStringKey
+    let total: Decimal
+    let detail: Text?
+    let parts: [Part]
 
     var body: some View {
-        Chart(items) { item in
+        Chart(parts) { part in
             SectorMark(
-                angle: .value("Monthly cost", item.monthlyCost),
+                angle: .value("Amount", part.amount),
                 innerRadius: .ratio(0.78),
                 angularInset: 2
             )
             .cornerRadius(6)
-            .foregroundStyle(item.category.color.gradient)
+            .foregroundStyle(part.color.gradient)
         }
         .accessibilityHidden(true)
         .frame(height: 250)
         .overlay {
             VStack(spacing: 2) {
-                Text("Monthly cost")
+                Text(title)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
-                AmountText(totals.monthlyCost)
-                Text("\(totals.yearlyCost, format: .money(in: currency)) a year")
+                AmountText(total)
+                detail?
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }

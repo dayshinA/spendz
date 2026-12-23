@@ -1,22 +1,32 @@
 import SwiftData
 import SwiftUI
 
-/// The monthly cost of each category as a ring and bars, a link to the year ahead, then how saving towards the goals is going.
+/// The monthly cost of each category as a ring and bars, a link to the year ahead, income by source, then how saving towards the goals is going.
 struct InsightsView: View {
     let today: Date
 
+    @Environment(\.currency) private var currency
     @Query private var payments: [Payment]
+    @Query private var incomes: [Income]
     @Query(sort: \SavingsGoal.name) private var goals: [SavingsGoal]
 
     var body: some View {
         let totals = PaymentTotals(payments: payments, on: today)
         let items = CategoryBreakdown(payments: payments, on: today).items
+        let income = IncomeBreakdown(incomes: incomes, payments: totals, on: today)
 
         NavigationStack {
             List {
                 if !items.isEmpty {
-                    CategoryDonut(items: items, totals: totals)
-                        .listRowBackground(Color.clear)
+                    BreakdownRing(
+                        title: "Monthly cost",
+                        total: totals.monthlyCost,
+                        detail: Text("\(totals.yearlyCost, format: .money(in: currency)) a year"),
+                        parts: items.map {
+                            .init(id: $0.category.rawValue, amount: $0.monthlyCost, color: $0.category.color)
+                        }
+                    )
+                    .listRowBackground(Color.clear)
 
                     Section {
                         NavigationLink {
@@ -44,6 +54,11 @@ struct InsightsView: View {
                         }
                     }
                 }
+                if !income.items.isEmpty {
+                    IncomeInsightsSection(
+                        breakdown: income, extra: IncomeTotals(incomes: incomes, on: today).extraThisMonth
+                    )
+                }
                 if !goals.isEmpty {
                     SavingsInsightsSections(goals: goals, payments: payments, today: today)
                 }
@@ -52,7 +67,7 @@ struct InsightsView: View {
             .headerProminence(.increased)
             .screenBackground()
             .overlay {
-                if items.isEmpty && goals.isEmpty {
+                if items.isEmpty && income.items.isEmpty && goals.isEmpty {
                     ContentUnavailableView(
                         "Nothing to show yet",
                         systemImage: "chart.bar",

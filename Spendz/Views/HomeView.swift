@@ -8,14 +8,19 @@ struct HomeView: View {
 
     @Environment(GuidedTour.self) private var tour: GuidedTour?
     @Query(sort: \Payment.name) private var payments: [Payment]
-    @Query(sort: \Income.updatedAt, order: .reverse) private var incomes: [Income]
+    @Query private var incomes: [Income]
     @Query private var profiles: [Profile]
     @Query private var goals: [SavingsGoal]
-    @State private var isEditingIncome = false
+    @State private var isShowingIncomes = false
+    @State private var isAddingIncome = false
+    @State private var openIncome: Income?
+    @State private var isEditingSpending = false
     @State private var isShowingSettings = false
 
     var body: some View {
         let totals = PaymentTotals(payments: payments, on: today)
+        let income = IncomeTotals(incomes: incomes, on: today)
+        let everydaySpending = profiles.first?.everydaySpending
         let flagged = FlaggedPayments(payments: payments, on: today)
 
         NavigationStack {
@@ -23,23 +28,28 @@ struct HomeView: View {
                 ScrollView {
                     VStack(spacing: 20) {
                         BalanceCard(
-                            income: incomes.first,
+                            income: income,
+                            mainPay: incomes.mainPay,
                             totals: totals,
                             payments: payments,
+                            hasOneOffIncome: incomes.contains { !$0.isRegular },
                             today: today,
-                            onEdit: { isEditingIncome = true }
+                            onAdd: { isAddingIncome = true },
+                            onEdit: { isShowingIncomes = true },
+                            onAddPayday: { openIncome = $0 }
                         )
                         .tourTarget(.whatsLeft)
                         if !payments.isEmpty {
                             TotalsRow(totals: totals)
                         }
                         if let ableToSave = AbleToSave(
-                            income: incomes.first, payments: payments, goals: goals, from: today
+                            monthlyIncome: income.monthly, everydaySpending: everydaySpending,
+                            payments: payments, goals: goals, from: today
                         ) {
                             AbleToSaveCard(
                                 ableToSave: ableToSave,
-                                everydaySpending: incomes.first?.everydaySpending,
-                                onEdit: { isEditingIncome = true }
+                                everydaySpending: everydaySpending,
+                                onEdit: { isEditingSpending = true }
                             )
                         }
                         SavingsCard(goals: goals, today: today)
@@ -77,12 +87,21 @@ struct HomeView: View {
                 ToolbarItem(placement: .primaryAction) { AddPaymentButton() }
             }
             .paymentDestinations(today: today)
+            .navigationDestination(isPresented: $isShowingIncomes) { IncomesView() }
             .sheet(isPresented: $isShowingSettings) {
                 SettingsView(name: profiles.first?.name ?? "")
                     .fontDesign(.rounded)
             }
-            .sheet(isPresented: $isEditingIncome) {
-                IncomeFormView(income: incomes.first)
+            .sheet(isPresented: $isAddingIncome) {
+                IncomeFormView(income: nil)
+                    .fontDesign(.rounded)
+            }
+            .sheet(item: $openIncome) {
+                IncomeFormView(income: $0)
+                    .fontDesign(.rounded)
+            }
+            .sheet(isPresented: $isEditingSpending) {
+                EverydaySpendingFormView(spending: everydaySpending)
                     .fontDesign(.rounded)
             }
         }

@@ -144,8 +144,8 @@ final class PaymentUITests: XCTestCase {
         let addIncome = app.buttons["Add income"]
         XCTAssertTrue(addIncome.appears())
         addIncome.tap()
-        XCTAssertTrue(app.textFields["Take-home pay"].appears())
-        type("2000", into: "Take-home pay")
+        XCTAssertTrue(app.textFields["Amount"].appears())
+        type("2000", into: "Amount")
         app.buttons["Save"].tap()
         let start = try whatsLeft()
         XCTAssertEqual(start, 2000)
@@ -172,9 +172,27 @@ final class PaymentUITests: XCTestCase {
         XCTAssertEqual(try whatsLeft(), start)
         XCTAssertEqual(try figure("Left until payday"), startUntilPayday)
 
+        // One-off money shows as extra and leaves the monthly figure alone.
         app.buttons["Edit income"].tap()
-        app.buttons["Delete income"].tap()
-        XCTAssertTrue(addIncome.appears())
+        XCTAssertTrue(picker("Work, ").appears())
+        addIncome.tap()
+        XCTAssertTrue(app.buttons["One-off"].appears())
+        app.buttons["One-off"].tap()
+        type("Aunt", into: "Name")
+        type("50", into: "Amount")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(picker("Aunt").appears())
+        goBack()
+        XCTAssertTrue(app.staticTexts["+£50.00 extra this month"].appears())
+        XCTAssertEqual(try whatsLeft(), start)
+
+        app.buttons["Edit income"].tap()
+        XCTAssertTrue(picker("Work, ").appears())
+        picker("Work, ").tap()
+        tapWhenVisible("Delete income")
+        XCTAssertTrue(picker("Work, ").disappears())
+        goBack()
+        XCTAssertTrue(app.staticTexts["What's left each month?"].appears())
         app.terminate()
     }
 

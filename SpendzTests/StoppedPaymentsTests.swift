@@ -69,7 +69,7 @@ struct StoppedPaymentsTests {
         let goal = SavingsGoal(name: "Holiday", target: 600, plan: .monthly(100))
         goal.fundedBy = standingOrder
         let result = try #require(AbleToSave(
-            income: Income(amount: 1000), payments: [standingOrder], goals: [goal],
+            monthlyIncome: 1000, everydaySpending: nil, payments: [standingOrder], goals: [goal],
             from: noon("2026-01-14"), calendar: calendar
         ))
         #expect(result.monthly == 1000)

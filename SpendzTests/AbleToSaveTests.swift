@@ -17,7 +17,7 @@ struct AbleToSaveTests {
     }
 
     @Test func isNilWithoutAnIncome() throws {
-        #expect(try ableToSave(income: nil, goals: [goal(.monthly(100))]) == nil)
+        #expect(try ableToSave(monthlyIncome: nil, goals: [goal(.monthly(100))]) == nil)
     }
 
     @Test(arguments: [(nil, 1500), (600, 900), (1600, -100)] as [(Decimal?, Decimal)])
@@ -30,8 +30,8 @@ struct AbleToSaveTests {
 
     @Test func countsTheMonthlyEquivalentOfWeeklyPay() throws {
         // 300 a week is 1,300 a month.
-        let income = Income(amount: 300, schedule: .weekly)
-        #expect(try ableToSave(income: income, payments: [payment(500)], goals: [])?.monthly == 800)
+        let income = Income(amount: 300, schedule: .weekly).monthlyAmount
+        #expect(try ableToSave(monthlyIncome: income, payments: [payment(500)], goals: [])?.monthly == 800)
     }
 
     @Test(arguments: [(Decimal(1700), Decimal(0)), (1800, 100), (2100, 400)])
@@ -100,16 +100,14 @@ struct AbleToSaveTests {
     private func ableToSave(
         spending: Decimal? = nil, payments: [Payment] = [], goals: [SavingsGoal] = []
     ) throws -> AbleToSave? {
-        try ableToSave(
-            income: Income(amount: 2000, everydaySpending: spending), payments: payments, goals: goals
-        )
+        try ableToSave(monthlyIncome: 2000, spending: spending, payments: payments, goals: goals)
     }
 
     private func ableToSave(
-        income: Income?, payments: [Payment] = [], goals: [SavingsGoal]
+        monthlyIncome: Decimal?, spending: Decimal? = nil, payments: [Payment] = [], goals: [SavingsGoal]
     ) throws -> AbleToSave? {
         AbleToSave(
-            income: income, payments: payments, goals: goals,
+            monthlyIncome: monthlyIncome, everydaySpending: spending, payments: payments, goals: goals,
             from: try calendar.day("2026-01-14"), calendar: calendar
         )
     }

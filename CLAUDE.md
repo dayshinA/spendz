@@ -48,7 +48,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
   - Needs: 4 and the paid Apple Developer account (App Groups). Unlocks: nothing further.
   - Done when: the widget matches the app after a change.
 - [x] **12. Savings goals**: name, target, and a date or monthly amount (the app works out the other), with money logged in and out and progress shown on a Home card. Spendz only records the money; it never moves any.
-  - Needs: 1. Unlocks: 13, 14, 17.
+  - Needs: 1. Unlocks: 13, 14, 17, 25.
   - Done when: logging money updates the goal's progress and what it still needs each month, and deleting the Spendz account deletes goals too.
 - [x] **13. Able to save**: everyday spending added to income, compared with what all goals need. A goal can link to a payment that already funds it.
   - Needs: 4, 12. Unlocks: 14, 19.
@@ -69,10 +69,10 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
   - Needs: 3. Unlocks: nothing further.
   - Done when: tests cover a shared payment in the totals, upcoming payments and category breakdown, and one that isn't shared staying the same.
 - [x] **19. More pay schedules**: income paid weekly, fortnightly, every four weeks or monthly, converted to a monthly equivalent.
-  - Needs: 6, 13. Unlocks: nothing further.
+  - Needs: 6, 13. Unlocks: 24.
   - Done when: tests cover the next payday and the monthly income for each schedule.
 - [x] **20. Year ahead**: what leaves in each of the next 12 months as bars, pointing out the expensive months, and how much to set aside each month for yearly bills.
-  - Needs: 5. Unlocks: nothing further.
+  - Needs: 5. Unlocks: 25.
   - Done when: tests cover a yearly payment landing in the right month, and the bars adding up to the year's payments.
 - [x] **21. Import a CSV statement**: open a bank statement saved as CSV, find the payments that repeat, and tick the ones to add. It works for any bank: the layout (separator, columns, date format, money in and out) is worked out from the file, with no code for specific banks, and the user is asked when it isn't clear. The file is read on the phone and not kept.
   - Needs: 1, 16. Unlocks: 22, 23.
@@ -83,6 +83,12 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **23. Import from a screenshot**: choose screenshots of a bank's direct debits or of app subscriptions, and the phone reads the names and amounts, plus how often and when each is paid if the screen shows it. It works for any bank, with no code for specific ones. The user fills in what's missing and ticks the ones to add. The pictures are read on the phone and not kept.
   - Needs: 16, 21. Unlocks: nothing further.
   - Done when: tests cover made-up screens in different layouts, a missing date or frequency having to be filled in before the payment can be added, and a picture with no payments; and nothing is saved until the user confirms.
+- [x] **24. Several incomes**: a list of incomes, each with a name, an amount and a tag (work, side job, family, benefits, gift, other). An income is either regular, with a pay schedule, or one-off, with a date. One that varies uses a usual amount the user can correct. One regular income is the main pay. The income already saved becomes the first entry, tagged work and set as the main pay, and everyday spending stays a single figure for the person, not one per income. Insights gets a ring of income by tag, and a line on whether work pay covers the bills.
+  - Needs: 19. Unlocks: 25.
+  - Done when: tests cover what's left and able to save adding up every regular income, one-off money shown on Home as this month's extra and left out of the monthly figures, left until payday following only the main pay, the breakdown by tag adding up to its total, and the saved income carrying over with nothing lost.
+- [ ] **25. Income in savings and the year ahead**: when one-off money arrives, offer to put some of it towards a savings goal, which logs it like any other money in. The year ahead sets each month's income against its costs and points out the tight months.
+  - Needs: 12, 20, 24. Unlocks: nothing further.
+  - Done when: tests cover the offer updating the goal's progress, declining it changing nothing, one-off money counting only in the month it arrives, and a month whose costs are more than its income.
 
 **Milestones**: after 4 the app answers its three main questions (how many, what they cost, what's left), so it goes on the owner's girlfriend's phone for feedback. After 10 it is ready for friends; TestFlight also needs the paid account.
 
@@ -104,7 +110,7 @@ Storing friends' financial data means GDPR, a privacy policy, encrypted backups 
 - Enums are stored as raw `String` properties with typed computed accessors.
 - A cancelled payment, or one past its end date, is kept as history. Calculations take the day they are for and leave these out with `isActive(on:)`; only what already left the account before then still counts until payday.
 - A shared payment keeps its full `amount` and the user's `ownShare`. Calculations use `ownCost`, which is the share when there is one. Changing the share doesn't add to the price history.
-- An income keeps the `amount` of one pay and its `schedule`. Monthly figures use `monthlyAmount`, the monthly equivalent; left until payday uses the one pay. A year counts as 52 weeks, for pay and payments alike.
+- An income keeps the `amount` of one pay and its `schedule`. Monthly figures add up `monthlyAmount`, the monthly equivalent, which is zero for one-off money (`receivedOn` is set). Left until payday uses one pay of `mainPay`: the regular income the user chose, or their only one. With several and none chosen, Home asks rather than guessing. Everyday spending is on `Profile`. A year counts as 52 weeks, for pay and payments alike.
 - The year ahead counts real payment dates over 12 calendar months, starting with all of the current one, so its total can differ slightly from the yearly cost. A month is expensive when it costs at least a fifth more than the average.
 - Calculations live in plain types under `Logic/`, separate from views, and are covered by Swift Testing tests.
 - A statement import has no code for specific banks. `StatementFinder` works out the layout from the cells, then the headings, then whether the balance adds up, and records a `StatementDoubt` for anything the user has to settle. The file stays in memory only. The CSV reader is our own because Apple's TabularData rejects files whose rows differ in length.
@@ -131,7 +137,7 @@ docs/          architecture notes and decisions
 
 ## App layout
 
-Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, able to save, savings goals, totals, flags, what's next, top categories), **Payments** (every active payment by type, then the cancelled and ended ones), **Upcoming** (this week or month, by day) and **Insights** (the year ahead, cost by category, savings by month, and whether each goal is on track). Rows open a detail screen with a back button; adding and editing happen in sheets. The add form also leads to the common payments and the statement and screenshot imports. The colours (accent, balance card, screen background, cards) are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`. Give new lists and forms `.screenBackground()`, panels `.card()`, and headline amounts `AmountText`, so every screen keeps one look.
+Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, able to save, savings goals, totals, flags, what's next, top categories), **Payments** (every active payment by type, then the cancelled and ended ones), **Upcoming** (this week or month, by day) and **Insights** (the year ahead, cost by category, income by source, savings by month, and whether each goal is on track). Rows open a detail screen with a back button; adding and editing happen in sheets. The add form also leads to the common payments and the statement and screenshot imports. The colours (accent, balance card, screen background, cards) are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`. Give new lists and forms `.screenBackground()`, panels `.card()`, and headline amounts `AmountText`, so every screen keeps one look.
 
 The app opens on a short splash screen that starts the same as the system launch screen (`Spendz-Info.plist`), so keep the two matching. While there is no `Profile`, on first start or after deleting the Spendz account, three introduction pages come next, then the setup. It asks for a name, a country and currency, and the accounts payments leave from. All of them can be changed later in Settings, opened from Home, along with light or dark mode. Settings can also delete the user's Spendz account, which erases all their data and returns to the introduction. After the setup, a guided tour (`TourOverlay`) dims Home and points at one card or button at a time. `Profile.needsTour` keeps it to once per person, and Settings can start it again. Its words are in `TourStep`, so keep them true when a screen changes. A payment's account is optional, and deleting an account keeps its payments.
 

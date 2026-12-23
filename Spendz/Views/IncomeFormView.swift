@@ -1,40 +1,49 @@
 import SwiftData
 import SwiftUI
 
-/// Sets the income, how often it is paid, everyday spending and payday, or changes the existing one. Edits stay in the form until Save.
+/// Adds an income, or changes or deletes an existing one. Edits stay in the form until Save.
 struct IncomeFormView: View {
     @Environment(\.currency) private var currency
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Query private var incomes: [Income]
 
     private let income: Income?
 
+    @State private var name: String
+    @State private var tag: IncomeTag
+    @State private var isRegular: Bool
     @State private var amountText: String
-    @State private var spendingText: String
+    @State private var isUsualAmount: Bool
+    @State private var receivedOn: Date
     @State private var schedule: PaySchedule
     @State private var paydayOfMonth: Int?
     @State private var knownPayday: Date?
+    @State private var isMainPay: Bool
     @State private var saveFailed = false
     @State private var deleteFailed = false
 
     init(income: Income?) {
         self.income = income
+        _name = State(initialValue: income?.name ?? "")
+        _tag = State(initialValue: income?.tag ?? .work)
+        _isRegular = State(initialValue: income?.isRegular ?? true)
         _amountText = State(initialValue: income.map { AmountParser.text(for: $0.amount) } ?? "")
-        _spendingText = State(initialValue: income?.everydaySpending.map { AmountParser.text(for: $0) } ?? "")
+        _isUsualAmount = State(initialValue: income?.isUsualAmount ?? false)
+        _receivedOn = State(initialValue: income?.receivedOn ?? .now)
         _schedule = State(initialValue: income?.schedule ?? .monthly)
         _paydayOfMonth = State(initialValue: income?.paydayOfMonth)
         _knownPayday = State(initialValue: income?.knownPayday)
+        _isMainPay = State(initialValue: income?.isMainPay ?? false)
     }
 
     private var amount: Decimal? {
         AmountParser.parse(amountText)
     }
 
-    private var everydaySpending: Decimal? {
-        AmountParser.parse(spendingText)
+    private var otherRegularIncomes: [Income] {
+        incomes.filter { $0.isRegular && $0.id != income?.id }
     }
-
-    private var isSpendingInvalid: Bool { !spendingText.isEmpty && everydaySpending == nil }
 
     private var hasKnownPayday: Binding<Bool> {
         Binding { knownPayday != nil } set: { knownPayday = $0 ? .now : nil }
@@ -44,30 +53,28 @@ struct IncomeFormView: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("How often you're paid", selection: $schedule) {
-                        ForEach(PaySchedule.allCases) { Text($0.title) }
+                    Picker("Kind of income", selection: $isRegular) {
+                        Text("Regular").tag(true)
+                        Text("One-off").tag(false)
                     }
-                    amountField("Take-home pay", text: $amountText)
-                    if schedule != .monthly, let amount {
-                        LabeledContent(
-                            "Monthly equivalent",
-                            value: schedule.monthlyEquivalent(of: amount),
-                            format: .money(in: currency)
-                        )
-                        .monospacedDigit()
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    TextField("Name", text: $name)
+                    Picker("Tag", selection: $tag) {
+                        ForEach(IncomeTag.allCases) { Text($0.title) }
                     }
                 } footer: {
-                    Text("What you get each time you're paid, after tax.")
+                    Text("Without a name, the tag is used.")
                 }
-                Section {
-                    amountField("Everyday spending", text: $spendingText)
-                } footer: {
-                    Text("Optional. Roughly what you spend in a month on food, travel and going out. Leave out anything already in your payments.")
-                }
-                if schedule == .monthly {
-                    monthlyPaydaySection
+                if isRegular {
+                    regularSections
                 } else {
-                    knownPaydaySection
+                    Section {
+                        AmountField("Amount", text: $amountText)
+                        DatePicker("Date", selection: $receivedOn, displayedComponents: .date)
+                    } footer: {
+                        Text("One-off money shows as extra in the month it arrives. It isn't part of what's left each month.")
+                    }
                 }
                 if let income {
                     Section {
@@ -84,7 +91,7 @@ struct IncomeFormView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
-                        .disabled(amount == nil || isSpendingInvalid)
+                        .disabled(amount == nil)
                 }
             }
             .alert("Couldn't save the income", isPresented: $saveFailed) {
@@ -94,6 +101,44 @@ struct IncomeFormView: View {
             .alert("Couldn't delete the income", isPresented: $deleteFailed) {
             } message: {
                 Text("Please try again.")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var regularSections: some View {
+        Section {
+            Picker("How often you're paid", selection: $schedule) {
+                ForEach(PaySchedule.allCases) { Text($0.title) }
+            }
+            AmountField(isUsualAmount ? "Usual amount" : "Amount", text: $amountText)
+            if schedule != .monthly, let amount {
+                LabeledContent(
+                    "Monthly equivalent",
+                    value: schedule.monthlyEquivalent(of: amount),
+                    format: .money(in: currency)
+                )
+                .monospacedDigit()
+            }
+            Toggle("The amount varies", isOn: $isUsualAmount)
+        } footer: {
+            if isUsualAmount {
+                Text("Enter what you usually get each time, after tax. You can correct it whenever it changes.")
+            } else {
+                Text("What you get each time, after tax.")
+            }
+        }
+        if schedule == .monthly {
+            monthlyPaydaySection
+        } else {
+            knownPaydaySection
+        }
+        // An only regular income is always the main pay.
+        if !otherRegularIncomes.isEmpty {
+            Section {
+                Toggle("Main pay", isOn: $isMainPay)
+            } footer: {
+                Text("Left until payday counts down to your main pay.")
             }
         }
     }
@@ -126,15 +171,6 @@ struct IncomeFormView: View {
         }
     }
 
-    /// Keeps the field's name on screen once it is filled in.
-    private func amountField(_ title: LocalizedStringKey, text: Binding<String>) -> some View {
-        LabeledContent(title) {
-            TextField(title, text: text)
-                .multilineTextAlignment(.trailing)
-                .keyboardType(.decimalPad)
-        }
-    }
-
     private func delete(_ income: Income) {
         do {
             try modelContext.deleteAndSave([income])
@@ -146,24 +182,25 @@ struct IncomeFormView: View {
 
     private func save() {
         guard let amount else { return }
+        let saved = income ?? Income(amount: amount)
+        if income == nil { modelContext.insert(saved) }
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        saved.name = trimmedName.isEmpty ? String(localized: tag.title) : trimmedName
+        saved.tag = tag
+        saved.amount = amount
+        saved.receivedOn = isRegular ? nil : receivedOn
+        saved.isUsualAmount = isRegular && isUsualAmount
+        saved.schedule = isRegular ? schedule : .monthly
         // Only the payday that goes with the schedule is kept.
-        let paydayOfMonth = schedule == .monthly ? paydayOfMonth : nil
-        let knownPayday = schedule == .monthly ? nil : knownPayday
-        if let income {
-            income.amount = amount
-            income.schedule = schedule
-            income.paydayOfMonth = paydayOfMonth
-            income.knownPayday = knownPayday
-            income.everydaySpending = everydaySpending
-            income.updatedAt = .now
-        } else {
-            modelContext.insert(Income(
-                amount: amount,
-                schedule: schedule,
-                paydayOfMonth: paydayOfMonth,
-                knownPayday: knownPayday,
-                everydaySpending: everydaySpending
-            ))
+        saved.paydayOfMonth = isRegular && schedule == .monthly ? paydayOfMonth : nil
+        saved.knownPayday = isRegular && schedule != .monthly ? knownPayday : nil
+        saved.isMainPay = isRegular && (isMainPay || otherRegularIncomes.isEmpty)
+        saved.updatedAt = .now
+        if saved.isMainPay {
+            for other in otherRegularIncomes where other.isMainPay {
+                other.isMainPay = false
+                other.updatedAt = .now
+            }
         }
         do {
             try modelContext.save()
