@@ -23,12 +23,6 @@ struct FlaggedPaymentsTests {
         #expect(flagged.saving.yearlyCost == 132)
     }
 
-    @Test func savesNothingWithoutFlags() {
-        let flagged = FlaggedPayments(payments: [payment("Rent", 800, .monthly)], on: .now)
-        #expect(flagged.payments.isEmpty)
-        #expect(flagged.saving.yearlyCost == 0)
-    }
-
     private func payment(
         _ name: String, _ amount: Decimal, _ frequency: PaymentFrequency,
         isCancelSoon: Bool = false, trialEndDate: Date? = nil

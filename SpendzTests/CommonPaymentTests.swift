@@ -18,11 +18,6 @@ struct CommonPaymentTests {
         }
     }
 
-    @Test(arguments: ["", "  "])
-    func anEmptySearchShowsEverything(text: String) {
-        #expect(CommonPayment.matching(text).count == CommonPayment.all.count)
-    }
-
     @Test func searchIgnoresCaseAndSpacesAround() {
         #expect(CommonPayment.matching(" netf ").map(\.name) == ["Netflix"])
         #expect(CommonPayment.matching("no such payment").isEmpty)

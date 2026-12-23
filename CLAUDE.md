@@ -130,6 +130,7 @@ UI tests launch the app with `-testStore <name>`, which gives each test its own 
 - Keep comments short: a one-line `///` on non-obvious types and functions, and a brief note where the reason isn't clear from the code.
 - Write the smallest change that does the job; add abstractions only when a second use appears.
 - Add or update tests for every change to `Logic/`, then build and run the tests before calling work done.
+- While building, run only the unit tests (`-only-testing:SpendzTests`). Run the full set, with the slow UI tests, once at the end.
 - Use one simulator only. Reuse the one that is already booted, run tests on it one after another, and never boot a second or run tests on several at once.
 
 ## Git

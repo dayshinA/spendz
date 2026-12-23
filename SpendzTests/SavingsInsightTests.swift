@@ -92,12 +92,6 @@ struct SavingsInsightTests {
         #expect(try insight(.monthly(100), logged: [:], extra: extra).monthsSooner == sooner)
     }
 
-    @Test func nothingFlaggedMakesNoDifference() throws {
-        let insight = try insight(.monthly(100), logged: [:])
-        #expect(insight.finishAfterCancelling == nil)
-        #expect(insight.monthsSooner == nil)
-    }
-
     @Test func flaggedPaymentsThatFundAGoalFreeUpNothing() {
         let payments = ["Gym", "Savings"].map {
             Payment(

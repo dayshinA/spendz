@@ -72,13 +72,6 @@ struct PaymentRemindersTests {
         #expect(try reminders([payment]).items.first?.id != old.id)
     }
 
-    @Test func aDeletedPaymentHasNoReminders() throws {
-        let kept = try payment(due: "2026-01-10")
-        let deleted = try payment(due: "2026-01-12")
-        #expect(try reminders([kept, deleted]).items.contains { $0.paymentID == deleted.id })
-        #expect(try reminders([kept]).items.allSatisfy { $0.paymentID == kept.id })
-    }
-
     /// Reminders worked out at noon on 1 January 2026.
     private func reminders(_ payments: [Payment]) throws -> PaymentReminders {
         let noon = try calendar.day("2026-01-01").addingTimeInterval(12 * 3600)

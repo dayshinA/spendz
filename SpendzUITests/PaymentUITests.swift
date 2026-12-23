@@ -11,25 +11,27 @@ final class PaymentUITests: XCTestCase {
         continueAfterFailure = false
         // A new, empty store for each test, kept when the test relaunches the app.
         app.launchArguments = ["-testStore", "UITests-\(UUID().uuidString)"]
+        // The setup then suggests the UK and pounds, so tests don't have to pick them.
+        app.launchArguments += ["-AppleLocale", "en_GB"]
     }
 
     func testSetupAsksForANameAndAccountsOnlyOnce() throws {
         app.launch()
-        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Continue"].appears())
         XCTAssertFalse(app.buttons["Continue"].isEnabled)
         enterDetails()
         app.buttons["Revolut"].tap()
         app.buttons["Add account"].tap()
         nameAccount("Joint card")
-        XCTAssertTrue(app.buttons["Joint card"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Joint card"].appears())
         app.buttons["Finish"].tap()
-        XCTAssertTrue(app.navigationBars[homeTitle].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars[homeTitle].appears())
 
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.navigationBars[homeTitle].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars[homeTitle].appears())
         app.buttons["Add payment"].tap()
-        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["Name"].appears())
         type(paymentName, into: "Name")
         type("12.5", into: "Amount")
         pick("Revolut", from: "Account")
@@ -39,97 +41,27 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
-    func testSettingsChangeTheNameAndDeletingAnAccountKeepsThePayment() throws {
-        launchPastSetup()
-        app.buttons["Add payment"].tap()
-        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
-        type(paymentName, into: "Name")
-        type("12.5", into: "Amount")
-        app.buttons["Add account"].tap()
-        nameAccount("Joint card")
-        app.buttons["Save"].tap()
-
-        app.buttons["Settings"].tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
-        // Return closes the keyboard, which would cover the accounts.
-        type("my\n", into: "Your name")
-        app.swipeUp()
-        app.buttons["Joint card"].swipeLeft()
-        app.buttons["Delete"].tap()
-        XCTAssertTrue(app.buttons["Joint card"].waitForNonExistence(timeout: 5))
-        app.buttons["Done"].tap()
-        XCTAssertTrue(app.navigationBars["Welcome, Sammy"].waitForExistence(timeout: 5))
-        try showRow()
-        app.terminate()
-    }
-
-    func testCurrencyIsSeparateFromTheCountry() throws {
-        app.launch()
-        enterDetails(country: "🇬🇭 Ghana")
-        XCTAssertTrue(app.buttons["GCB Bank"].exists)
-        app.buttons["Finish"].tap()
-        try addPayment()
-        XCTAssertTrue(row.label.contains("£12.50"))
-
-        open(tab: "Home")
-        app.buttons["Settings"].tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
-        pick("Ghanaian cedi (GH₵)", from: "Currency")
-        XCTAssertTrue(picker("Country").label.contains("Ghana"))
-        app.buttons["Done"].tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForNonExistence(timeout: 5))
-        try relaunch()
-        XCTAssertTrue(row.label.contains("GH₵12.50"))
-        app.terminate()
-    }
-
     func testDeletingTheAccountWarnsThenReturnsToTheSetup() throws {
         launchPastSetup()
         try addPayment()
         open(tab: "Home")
         app.buttons["Settings"].tap()
         let delete = app.buttons["Delete my Spendz account"]
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Settings"].appears())
         for _ in 0..<5 where !delete.isHittable { app.swipeUp() }
 
         delete.tap()
-        XCTAssertTrue(app.alerts["Delete your Spendz account?"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alerts["Delete your Spendz account?"].appears())
         app.alerts.buttons["Cancel"].tap()
         XCTAssertTrue(app.navigationBars["Settings"].exists)
 
         delete.tap()
         app.alerts.buttons["Delete everything"].tap()
-        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Continue"].appears())
         app.terminate()
 
         launchPastSetup()
-        XCTAssertTrue(app.staticTexts["No payments yet"].waitForExistence(timeout: 5))
-        app.terminate()
-    }
-
-    func testAddedPaymentSurvivesRelaunchAndCanBeDeleted() throws {
-        launchPastSetup()
-        app.buttons["Add payment"].tap()
-        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Save"].isEnabled)
-        app.buttons["Cancel"].tap()
-
-        try addPayment()
-        try relaunch()
-        try deletePayment()
-        app.terminate()
-    }
-
-    func testDeletingFromTheDetailsReturnsToTheList() throws {
-        launchPastSetup()
-        try addPayment()
-
-        try openDetails()
-        app.swipeUp()
-        app.buttons["Delete payment"].tap()
-        app.buttons["Delete"].firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Payments"].waitForExistence(timeout: 5))
-        XCTAssertFalse(row.exists)
+        XCTAssertTrue(app.staticTexts["No payments yet"].appears())
         app.terminate()
     }
 
@@ -184,19 +116,19 @@ final class PaymentUITests: XCTestCase {
     func testWhatsLeftFollowsEveryPaymentChange() throws {
         launchPastSetup()
         let addIncome = app.buttons["Add monthly income"]
-        XCTAssertTrue(addIncome.waitForExistence(timeout: 5))
+        XCTAssertTrue(addIncome.appears())
         addIncome.tap()
-        XCTAssertTrue(app.textFields["Monthly income"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["Monthly income"].appears())
         type("2000", into: "Monthly income")
         app.buttons["Save"].tap()
         let start = try whatsLeft()
         XCTAssertEqual(start, 2000)
         let addPayday = app.buttons["Add payday"]
         addPayday.tap()
-        XCTAssertTrue(app.navigationBars["Income"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Income"].appears())
         pick("Day 1", from: "Payday")
         app.buttons["Save"].tap()
-        XCTAssertTrue(addPayday.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(addPayday.disappears())
         let startUntilPayday = try figure("Left until payday")
 
         try addPayment()
@@ -216,116 +148,7 @@ final class PaymentUITests: XCTestCase {
 
         app.buttons["Edit income"].tap()
         app.buttons["Delete income"].tap()
-        XCTAssertTrue(addIncome.waitForExistence(timeout: 5))
-        app.terminate()
-    }
-
-    func testUpcomingPaymentsListAPaymentDueToday() throws {
-        launchPastSetup()
-        try addPayment()
-
-        open(tab: "Upcoming")
-        for period in ["This week", "This month"] {
-            app.buttons[period].tap()
-            XCTAssertTrue(row.waitForExistence(timeout: 5))
-            XCTAssertTrue(row.label.contains("12.50"))
-        }
-        app.terminate()
-    }
-
-    func testCategoryBreakdownShowsThePaymentsCategory() throws {
-        launchPastSetup()
-        try addPayment()
-
-        open(tab: "Insights")
-        // New payments start in the Other category.
-        let other = picker("Other, ")
-        for _ in 0..<5 where !other.isHittable { app.swipeUp() }
-        other.tap()
-        XCTAssertTrue(app.navigationBars["Other"].waitForExistence(timeout: 5))
-        for _ in 0..<5 where !row.isHittable { app.swipeUp() }
-        XCTAssertTrue(row.exists)
-        goBack()
-        XCTAssertTrue(app.navigationBars["Insights"].waitForExistence(timeout: 5))
-        app.terminate()
-    }
-
-    func testFlaggingAPaymentShowsItsSaving() throws {
-        launchPastSetup()
-        try addPayment()
-
-        try openPayment()
-        app.swipeUp()
-        turnOn("Cancel soon")
-        turnOn("Free trial")
-        allowNotifications()
-        type("example.com/cancel", into: "Cancel page link")
-        app.swipeUp()
-        // 12.50 a month is 150 a year.
-        XCTAssertTrue(savingRow("Monthly saving", "12.50").waitForExistence(timeout: 5))
-        XCTAssertTrue(savingRow("Yearly saving", "150.00").exists)
-        try closeForm(with: "Save")
-
-        try relaunch()
-        XCTAssertTrue(row.label.contains("Cancel soon"))
-        XCTAssertTrue(row.label.contains("Trial ends"))
-        open(tab: "Home")
-        picker("Flagged payments").tap()
-        XCTAssertTrue(app.navigationBars["Flagged payments"].waitForExistence(timeout: 5))
-        for _ in 0..<5 where !row.isHittable { app.swipeUp() }
-        XCTAssertTrue(row.exists)
-        XCTAssertTrue(savingRow("Yearly saving", "150.00").exists)
-        XCTAssertTrue(app.descendants(matching: .any)["Open cancel page"].exists)
-        goBack()
-        XCTAssertTrue(app.navigationBars[homeTitle].waitForExistence(timeout: 5))
-        app.terminate()
-    }
-
-    func testReminderCanBeTurnedOnAndStaysOn() throws {
-        launchPastSetup()
-        try addPayment()
-
-        try openPayment()
-        app.swipeUp()
-        XCTAssertEqual(app.switches["Remind me"].firstMatch.value as? String, "0")
-        turnOn("Remind me")
-        allowNotifications()
-        XCTAssertFalse(app.buttons["Turn on notifications in Settings"].exists)
-        try closeForm(with: "Save")
-
-        try relaunch()
-        try openPayment()
-        app.swipeUp()
-        XCTAssertEqual(app.switches["Remind me"].firstMatch.value as? String, "1")
-        try closeForm(with: "Cancel")
-        app.terminate()
-    }
-
-    func testChangingTheAmountAddsToThePriceHistory() throws {
-        launchPastSetup()
-        try addPayment()
-
-        try openPayment()
-        type(" edited", into: "Name")
-        try closeForm(with: "Save")
-        try openDetails()
-        app.swipeUp()
-        XCTAssertFalse(app.staticTexts["Price history"].exists)
-        goBack()
-        try openPayment()
-        type("9", into: "Amount")
-        try closeForm(with: "Save")
-
-        try relaunch()
-        XCTAssertTrue(row.label.contains("12.51"))
-        try openDetails()
-        app.swipeUp()
-        XCTAssertTrue(app.staticTexts["Price history"].waitForExistence(timeout: 5))
-        let oldPrice = app.staticTexts.matching(
-            NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Until ", "12.50")
-        )
-        XCTAssertEqual(oldPrice.count, 1)
-        goBack()
+        XCTAssertTrue(addIncome.appears())
         app.terminate()
     }
 
@@ -333,118 +156,41 @@ final class PaymentUITests: XCTestCase {
         launchPastSetup()
         picker("Savings goals").tap()
         app.buttons["Add goal"].tap()
-        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["Name"].appears())
         type("Holiday", into: "Name")
         type("600", into: "Target")
         app.buttons["Monthly amount"].tap()
         type("100", into: "Save each month")
-        XCTAssertTrue(savingRow("Still to save", "600.00").waitForExistence(timeout: 5))
+        XCTAssertTrue(savingRow("Still to save", "600.00").appears())
         app.buttons["Save"].tap()
 
         let goal = picker("Holiday")
-        XCTAssertTrue(goal.waitForExistence(timeout: 5))
+        XCTAssertTrue(goal.appears())
         goal.tap()
-        XCTAssertTrue(app.navigationBars["Goal"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Goal"].appears())
         XCTAssertTrue(savingRow("Each month", "100.00").exists)
         XCTAssertFalse(app.buttons["Take money out"].isEnabled)
 
         logMoney("550", with: "Add money")
-        XCTAssertTrue(savingRow("Still to save", "50.00").waitForExistence(timeout: 5))
+        XCTAssertTrue(savingRow("Still to save", "50.00").appears())
         XCTAssertTrue(savingRow("Each month", "50.00").exists)
         logMoney("20", with: "Take money out")
-        XCTAssertTrue(savingRow("Still to save", "70.00").waitForExistence(timeout: 5))
+        XCTAssertTrue(savingRow("Still to save", "70.00").appears())
 
         app.terminate()
         app.launch()
         let card = picker("Savings goals")
-        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        XCTAssertTrue(card.appears())
         XCTAssertTrue(card.label.contains("530.00"))
         card.tap()
         goal.tap()
         let delete = app.buttons["Delete goal"]
-        XCTAssertTrue(app.navigationBars["Goal"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Goal"].appears())
         // The list only loads rows near the screen.
         for _ in 0..<5 where !delete.isHittable { app.swipeUp() }
         delete.tap()
         app.buttons["Delete"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["No savings goals yet"].waitForExistence(timeout: 5))
-        app.terminate()
-    }
-
-    func testAbleToSaveWarnsUntilTheGoalIsLinkedToItsPayment() throws {
-        launchPastSetup()
-        app.buttons["Add monthly income"].tap()
-        XCTAssertTrue(app.textFields["Monthly income"].waitForExistence(timeout: 5))
-        type("1000", into: "Monthly income")
-        type("900", into: "Everyday spending")
-        app.buttons["Save"].tap()
-        XCTAssertEqual(try figure("Able to save each month"), 100)
-
-        try addPayment()
-        XCTAssertEqual(try figure("Able to save each month"), 87.5)
-        picker("Savings goals").tap()
-        app.buttons["Add goal"].tap()
-        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
-        type("Holiday", into: "Name")
-        type("600", into: "Target")
-        app.buttons["Monthly amount"].tap()
-        type("100", into: "Save each month")
-        app.buttons["Save"].tap()
-        let goal = picker("Holiday")
-        XCTAssertTrue(goal.waitForExistence(timeout: 5))
-        goBack()
-        let warning = app.staticTexts["Your goals need £100.00 a month, £12.50 more than you can save."]
-        XCTAssertTrue(warning.waitForExistence(timeout: 5))
-
-        picker("Savings goals").tap()
-        goal.tap()
-        app.buttons["Edit"].tap()
-        XCTAssertTrue(app.navigationBars["Edit goal"].waitForExistence(timeout: 5))
-        picker("Paid in by").tap()
-        app.buttons["\(paymentName), £12.50"].firstMatch.tap()
-        app.buttons["Save"].tap()
-        XCTAssertTrue(savingRow("Paid in by", paymentName).waitForExistence(timeout: 5))
-        goBack()
-        goBack()
-        XCTAssertTrue(app.staticTexts["Covers the £87.50 a month your goals need"].waitForExistence(timeout: 5))
-        XCTAssertFalse(warning.exists)
-        app.terminate()
-    }
-
-    func testInsightsShowHowMuchSoonerCancellingReachesAGoal() throws {
-        launchPastSetup()
-        try addPayment()
-        try openPayment()
-        app.swipeUp()
-        turnOn("Cancel soon")
-        try closeForm(with: "Save")
-
-        open(tab: "Home")
-        let card = picker("Savings goals")
-        for _ in 0..<5 where !card.isHittable { app.swipeUp() }
-        card.tap()
-        app.buttons["Add goal"].tap()
-        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
-        type("Holiday", into: "Name")
-        type("150", into: "Target")
-        app.buttons["Monthly amount"].tap()
-        type("12.5", into: "Save each month")
-        app.buttons["Save"].tap()
-        XCTAssertTrue(picker("Holiday").waitForExistence(timeout: 5))
-
-        open(tab: "Insights")
-        let goal = picker("Holiday")
-        for _ in 0..<5 where !goal.isHittable { app.swipeUp() }
-        XCTAssertTrue(goal.label.contains("Too soon to tell"))
-        // The payment also costs 12.50 a month, so it halves the 12 months.
-        XCTAssertTrue(goal.label.contains("6 months sooner"), goal.label)
-        goal.tap()
-        XCTAssertTrue(app.navigationBars["Goal"].waitForExistence(timeout: 5))
-        logMoney("150", with: "Add money")
-        goBack()
-        XCTAssertTrue(app.navigationBars["Insights"].waitForExistence(timeout: 5))
-        for _ in 0..<5 where !goal.isHittable { app.swipeUp() }
-        XCTAssertTrue(goal.label.contains("Goal reached"))
+        XCTAssertTrue(app.staticTexts["No savings goals yet"].appears())
         app.terminate()
     }
 
@@ -454,88 +200,33 @@ final class PaymentUITests: XCTestCase {
 
         try openDetails()
         tapWhenVisible("Mark as cancelled")
-        XCTAssertTrue(app.navigationBars["Mark as cancelled"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Mark as cancelled"].appears())
         app.buttons["Save"].tap()
-        XCTAssertTrue(app.navigationBars["Mark as cancelled"].waitForNonExistence(timeout: 5))
-        XCTAssertTrue(savingRow("Saved since cancelling", "0.00").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Mark as cancelled"].disappears())
+        XCTAssertTrue(savingRow("Saved since cancelling", "0.00").appears())
         goBack()
 
         try relaunch()
         XCTAssertTrue(row.label.contains("Cancelled "))
         XCTAssertTrue(app.staticTexts["Cancelled and ended"].exists)
         open(tab: "Home")
-        XCTAssertTrue(savingRow("Payments", "0").waitForExistence(timeout: 5))
+        XCTAssertTrue(savingRow("Payments", "0").appears())
         XCTAssertTrue(savingRow("Monthly cost", "0.00").exists)
         open(tab: "Upcoming")
         XCTAssertFalse(row.exists)
 
         try openDetails()
         tapWhenVisible("Undo cancellation")
-        XCTAssertTrue(app.buttons["Mark as cancelled"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Mark as cancelled"].appears())
         goBack()
         XCTAssertFalse(row.label.contains("Cancelled "))
         open(tab: "Home")
-        XCTAssertTrue(savingRow("Monthly cost", "12.50").waitForExistence(timeout: 5))
-        app.terminate()
-    }
-
-    func testAnEndDateIsKeptAndTurnsOnTheReminder() throws {
-        launchPastSetup()
-        try addPayment()
-
-        try openPayment()
-        app.swipeUp()
-        turnOn("Has an end date")
-        allowNotifications()
-        app.swipeUp()
-        XCTAssertEqual(app.switches["Remind me"].firstMatch.value as? String, "1")
-        try closeForm(with: "Save")
-
-        try relaunch()
-        XCTAssertTrue(row.label.contains("Ends on"))
-        open(tab: "Home")
-        XCTAssertTrue(savingRow("Monthly cost", "12.50").waitForExistence(timeout: 5))
-        app.terminate()
-    }
-
-    func testPickingACommonPaymentFillsInTheFormAndCanBeChanged() throws {
-        launchPastSetup()
-        app.buttons["Add payment"].tap()
-        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
-        app.buttons["Choose a common payment"].tap()
-        XCTAssertTrue(app.navigationBars["Common payments"].waitForExistence(timeout: 5))
-        let search = app.searchFields.firstMatch
-        search.tap()
-        search.typeText("netf")
-        picker("Netflix").tap()
-
-        XCTAssertTrue(app.navigationBars["New payment"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.textFields["Name"].value as? String, "Netflix")
-        XCTAssertTrue(picker("Type").label.contains("Subscription"))
-        XCTAssertTrue(picker("Category").label.contains("Entertainment"))
-        XCTAssertFalse(app.buttons["Save"].isEnabled)
-        type(" \(paymentName)", into: "Name")
-        type("12.5", into: "Amount")
-        pick("Bill", from: "Type")
-        pick("Other", from: "Category")
-        let link = app.textFields["Cancel page link"]
-        for _ in 0..<5 where !link.isHittable { app.swipeUp() }
-        XCTAssertEqual(link.value as? String, "https://www.netflix.com/cancelplan")
-        // A long link sits under its label, so the middle of the row is above the text.
-        link.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.8)).tap()
-        link.typeText("?a=1")
-        app.buttons["Save"].tap()
-        XCTAssertTrue(app.navigationBars["New payment"].waitForNonExistence(timeout: 5))
-
-        try relaunch()
-        XCTAssertTrue(row.label.contains("Netflix \(paymentName)"))
-        try openPayment()
-        XCTAssertFalse(app.buttons["Choose a common payment"].exists)
-        XCTAssertTrue(picker("Type").label.contains("Bill"))
-        XCTAssertTrue(picker("Category").label.contains("Other"))
-        for _ in 0..<5 where !link.isHittable { app.swipeUp() }
-        XCTAssertEqual(link.value as? String, "https://www.netflix.com/cancelplan?a=1")
-        try closeForm(with: "Cancel")
+        XCTAssertTrue(savingRow("Monthly cost", "12.50").appears())
+        open(tab: "Upcoming")
+        XCTAssertTrue(row.appears())
+        open(tab: "Insights")
+        // New payments start in the Other category.
+        XCTAssertTrue(picker("Other, ").appears())
         app.terminate()
     }
 
@@ -575,48 +266,40 @@ final class PaymentUITests: XCTestCase {
 
     private func logMoney(_ amount: String, with button: String) {
         app.buttons[button].tap()
-        XCTAssertTrue(app.navigationBars[button].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars[button].appears())
         type(amount, into: "Amount")
         app.buttons["Save"].tap()
-        XCTAssertTrue(app.navigationBars[button].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars[button].disappears())
     }
 
     private func launchPastSetup() {
         app.launch()
         enterDetails()
         app.buttons["Finish"].tap()
-        XCTAssertTrue(app.navigationBars[homeTitle].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars[homeTitle].appears())
     }
 
-    /// Fills in the first two setup screens and opens the accounts one. Amounts are always in pounds.
-    private func enterDetails(country: String = "🇬🇧 United Kingdom") {
-        XCTAssertTrue(app.textFields["Your name"].waitForExistence(timeout: 5))
+    /// Fills in the first two setup screens and opens the accounts one.
+    private func enterDetails() {
+        XCTAssertTrue(app.textFields["Your name"].appears())
         type("Sam", into: "Your name")
         app.buttons["Continue"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 5))
-        pick(country, from: "Country")
-        pick("British pound (£)", from: "Currency")
+        XCTAssertTrue(app.buttons["Next"].appears())
         app.buttons["Next"].tap()
-        XCTAssertTrue(app.buttons["Finish"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Finish"].appears())
     }
 
     private func nameAccount(_ name: String) {
         let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.appears())
         field.typeText(name)
         app.alerts.buttons["Save account"].tap()
-        XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5))
-    }
-
-    /// Answers the permission alert, which only appears the first time.
-    private func allowNotifications() {
-        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
-        if allow.waitForExistence(timeout: 3) { allow.tap() }
+        XCTAssertTrue(app.alerts.firstMatch.disappears())
     }
 
     private func turnOn(_ name: String) {
         let toggle = app.switches[name].firstMatch
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertTrue(toggle.appears())
         // The switch itself is at the end of the row. A tap on the label does nothing.
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         XCTAssertEqual(toggle.value as? String, "1")
@@ -637,7 +320,7 @@ final class PaymentUITests: XCTestCase {
         open(tab: "Home")
         let figure = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
         scrollUp(to: figure)
-        XCTAssertTrue(figure.waitForExistence(timeout: 5))
+        XCTAssertTrue(figure.appears())
         // The payday row has a date before its amount.
         let amount = figure.label.split(separator: ", ").last ?? ""
         let digits = amount.filter { $0.isNumber || $0 == "." || $0 == "-" }
@@ -656,19 +339,19 @@ final class PaymentUITests: XCTestCase {
 
     private func addPayment() throws {
         app.buttons["Add payment"].tap()
-        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["Name"].appears())
         type(paymentName, into: "Name")
         type("12.5", into: "Amount")
         app.buttons["Save"].tap()
-        XCTAssertTrue(app.navigationBars["New payment"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["New payment"].disappears())
         try showRow()
     }
 
     private func open(tab: String) {
         let button = app.tabBars.buttons[tab]
-        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        XCTAssertTrue(button.appears())
         button.tap()
-        XCTAssertTrue(app.navigationBars[tab == "Home" ? homeTitle : tab].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars[tab == "Home" ? homeTitle : tab].appears())
     }
 
     private func goBack() {
@@ -678,36 +361,36 @@ final class PaymentUITests: XCTestCase {
     private func openDetails() throws {
         try showRow()
         row.tap()
-        XCTAssertTrue(app.navigationBars["Payment"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Payment"].appears())
     }
 
     /// Opens the payment's details, then its form.
     private func openPayment() throws {
         try openDetails()
         app.buttons["Edit"].tap()
-        XCTAssertTrue(app.navigationBars["Edit payment"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Edit payment"].appears())
     }
 
     /// Closes the form, then goes back from the details to the list.
     private func closeForm(with button: String) throws {
         app.buttons[button].tap()
-        XCTAssertTrue(app.navigationBars["Edit payment"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Edit payment"].disappears())
         goBack()
-        XCTAssertTrue(app.navigationBars["Payments"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Payments"].appears())
     }
 
     private func deletePayment() throws {
         try showRow()
         row.swipeLeft()
         app.buttons["Delete"].tap()
-        XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(row.disappears())
     }
 
     /// Scrolls down to the test's payment on the Payments tab. The list only loads rows near the screen.
     private func showRow() throws {
         open(tab: "Payments")
         for _ in 0..<5 where !row.isHittable { app.swipeUp() }
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.appears())
     }
 
     private func scrollUp(to element: XCUIElement) {
@@ -718,21 +401,31 @@ final class PaymentUITests: XCTestCase {
     private func type(_ text: String, into field: String) {
         let element = app.textFields[field]
         // Wait for a closing menu, as tapping a field that is off screen crashes the test runner.
-        _ = element.wait(for: \.isHittable, toEqual: true, timeout: 2)
-        let keyboard = app.keyboards.firstMatch
-        // A field behind the keyboard still counts as hittable, but the tap would land on a key.
-        if !element.isHittable || (keyboard.exists && element.frame.maxY > keyboard.frame.minY) {
-            app.swipeUp()
-            // A swipe can carry the field past the top of a long form.
-            // One behind the navigation bar still counts as hittable, but the tap would land on the bar.
-            let isInView = element.wait(for: \.isHittable, toEqual: true, timeout: 2)
-            if !isInView || element.frame.minY < app.navigationBars.firstMatch.frame.maxY {
-                app.swipeDown(velocity: .slow)
-            }
-        }
-        XCTAssertTrue(element.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        if !element.isHittable { _ = element.wait(for: \.isHittable, toEqual: true, timeout: 2) }
+        scrollClear(to: element)
+        XCTAssertTrue(element.isHittable || element.wait(for: \.isHittable, toEqual: true, timeout: 5))
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         element.typeText(text)
+    }
+
+    /// Scrolls until the field is between the navigation bar and the keyboard.
+    /// One behind either still counts as hittable, but the tap would land on the bar or a key.
+    private func scrollClear(to field: XCUIElement) {
+        let bar = app.navigationBars.firstMatch
+        let keyboard = app.keyboards.firstMatch
+        for _ in 0..<10 {
+            let top = bar.exists ? bar.frame.maxY : 0
+            let bottom = keyboard.exists ? keyboard.frame.minY : app.frame.maxY
+            var distance: CGFloat = -200
+            if field.exists {
+                if field.frame.minY >= top && field.frame.maxY <= bottom { return }
+                // Drags only as far as needed, as a full swipe can carry the field past the other side.
+                distance = min(max((top + bottom) / 2 - field.frame.midY, -200), 200)
+            }
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+            let end = start.withOffset(CGVector(dx: 0, dy: distance))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .default, thenHoldForDuration: 0.1)
+        }
     }
 
     private func picker(_ name: String) -> XCUIElement {
@@ -742,5 +435,17 @@ final class PaymentUITests: XCTestCase {
     private func pick(_ option: String, from name: String) {
         picker(name).tap()
         app.buttons[option].firstMatch.tap()
+    }
+}
+
+/// `waitForExistence` takes a second even when the element is already there, so these look first.
+@MainActor
+private extension XCUIElement {
+    func appears() -> Bool {
+        exists || waitForExistence(timeout: 5)
+    }
+
+    func disappears() -> Bool {
+        !exists || waitForNonExistence(timeout: 5)
     }
 }

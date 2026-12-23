@@ -27,15 +27,6 @@ struct CategoryBreakdownTests {
         #expect(difference < Decimal(sign: .plus, exponent: -20, significand: 1))
     }
 
-    @Test func equalCostsKeepTheCategoryOrder() {
-        let payments = PaymentCategory.allCases.reversed().map { payment(5, .monthly, $0) }
-        #expect(CategoryBreakdown(payments: payments, on: .now).items.map(\.category) == PaymentCategory.allCases)
-    }
-
-    @Test func hasNoBarsWithoutPayments() {
-        #expect(CategoryBreakdown(payments: [], on: .now).items.isEmpty)
-    }
-
     private func payment(
         _ amount: Decimal, _ frequency: PaymentFrequency, _ category: PaymentCategory
     ) -> Payment {

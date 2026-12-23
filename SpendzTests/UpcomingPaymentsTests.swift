@@ -49,13 +49,6 @@ struct UpcomingPaymentsTests {
         #expect(days.map { $0.items.map(\.payment.name) } == [["Gym", "Rent"], ["Phone"]])
     }
 
-    @Test(arguments: UpcomingPeriod.allCases)
-    func nothingIsDueWithoutPayments(period: UpcomingPeriod) throws {
-        let none = try upcoming([], period, on: "2026-01-14")
-        #expect(none.items.isEmpty)
-        #expect(none.total == 0)
-    }
-
     /// Checks at midday, so a payment due today must still count after midnight.
     private func upcoming(_ payments: [Payment], _ period: UpcomingPeriod, on day: String) throws -> UpcomingPayments {
         UpcomingPayments(

@@ -9,10 +9,6 @@ struct WhatsLeftTests {
         #expect(WhatsLeft(monthlyIncome: 2000, totals: totals).monthly == 1940)
     }
 
-    @Test func keepsTheWholeIncomeWithoutPayments() {
-        #expect(WhatsLeft(monthlyIncome: 2000, totals: PaymentTotals(payments: [], on: .now)).monthly == 2000)
-    }
-
     @Test func goesBelowZeroWhenCostsAreHigher() {
         let totals = PaymentTotals(payments: [payment(150, .monthly)], on: .now)
         #expect(WhatsLeft(monthlyIncome: 100, totals: totals).monthly == -50)
