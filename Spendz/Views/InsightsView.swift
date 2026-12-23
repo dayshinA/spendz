@@ -37,7 +37,7 @@ struct InsightsView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Year ahead")
                                         .font(.headline)
-                                    Text("See your expensive months coming")
+                                    Text("See tight and expensive months coming")
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
                                 }

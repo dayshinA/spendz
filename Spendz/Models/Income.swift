@@ -14,6 +14,8 @@ final class Income {
     var isUsualAmount: Bool = false
     /// The day a one-off income arrives. Nil for a regular one.
     var receivedOn: Date? = nil
+    /// Whether the user has said if some of this one-off money goes towards a goal.
+    var hasAnsweredSavingsOffer: Bool = false
     /// The regular income that left until payday follows. Read it through `mainPay`.
     var isMainPay: Bool = false
     /// The day of the month a monthly income arrives, from 1 to 31. Nil until the user sets it.

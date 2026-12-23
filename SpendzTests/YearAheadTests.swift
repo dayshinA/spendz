@@ -74,9 +74,40 @@ struct YearAheadTests {
         #expect(year.monthlySetAside == 0)
     }
 
-    private func yearAhead(_ payments: [Payment]) throws -> YearAhead {
+    @Test func oneOffMoneyCountsOnlyInTheMonthItArrives() throws {
+        let year = try yearAhead([payment(100, .monthly, "2025-01-01")], incomes: [
+            Income(name: "Job", amount: 1000),
+            Income(name: "Aunt", amount: 50, tag: .gift, receivedOn: try calendar.day("2026-03-31")),
+            Income(name: "Old gift", amount: 70, tag: .gift, receivedOn: try calendar.day("2025-12-31")),
+        ])
+        #expect(year.months.map(\.income) == [1000, 1000, 1050] + Array(repeating: 1000, count: 9))
+        #expect(year.months[2].left == 950)
+        #expect(!year.months.contains { $0.isTight })
+    }
+
+    @Test func aMonthCostingMoreThanItsIncomeIsTight() throws {
+        let payments = try [payment(900, .monthly, "2025-01-01"), payment(150, .yearly, "2025-10-01")]
+        let year = try yearAhead(payments, incomes: [Income(name: "Job", amount: 1000)])
+        #expect(year.months.indices.filter { year.months[$0].isTight } == [9])
+        #expect(year.months[9].left == -50)
+
+        // One-off money alone isn't an income to measure every month against.
+        let gift = Income(name: "Gift", amount: 50, receivedOn: try calendar.day("2026-01-02"))
+        #expect(try yearAhead(payments, incomes: [gift]).months.allSatisfy { $0.income == nil && !$0.isTight })
+    }
+
+    @Test(arguments: ["2026-01-02", "2025-06-06", "2027-04-02"])
+    func weeklyPayCountsItsRealPaydays(knownPayday: String) throws {
+        // Fridays: five in January, May, July and October 2026.
+        let pay = Income(name: "Job", amount: 100, schedule: .weekly, knownPayday: try calendar.day(knownPayday))
+        let year = try yearAhead([], incomes: [pay])
+        #expect(year.months.map(\.income) == [500, 400, 400, 400, 500, 400, 500, 400, 400, 500, 400, 400])
+    }
+
+    private func yearAhead(_ payments: [Payment], incomes: [Income] = []) throws -> YearAhead {
         YearAhead(
             payments: payments,
+            incomes: incomes,
             from: try calendar.day("2026-01-14").addingTimeInterval(12 * 3600),
             calendar: calendar
         )

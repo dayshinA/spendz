@@ -1,15 +1,16 @@
 import SwiftData
 import SwiftUI
 
-/// What leaves in each of the next 12 months, and how much to set aside for yearly bills.
+/// What leaves in each of the next 12 months against the income, and how much to set aside for yearly bills.
 struct YearAheadView: View {
     @Environment(\.currency) private var currency
     let today: Date
 
     @Query private var payments: [Payment]
+    @Query private var incomes: [Income]
 
     var body: some View {
-        let year = YearAhead(payments: payments, from: today)
+        let year = YearAhead(payments: payments, incomes: incomes, from: today)
 
         List {
             Section {
@@ -23,7 +24,12 @@ struct YearAheadView: View {
             Section {
                 YearAheadChart(months: year.months)
             } footer: {
-                Text("Counts the real payment dates, including those already paid this month. Orange months cost at least a fifth more than average.")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Counts the real payment dates, including those already paid this month. Orange months cost at least a fifth more than average.")
+                    if year.months.contains(where: { $0.income != nil }) {
+                        Text("The dashed line is your income. Red months cost more than it. Everyday spending isn't counted.")
+                    }
+                }
             }
             if !year.yearlyBills.isEmpty {
                 Section {

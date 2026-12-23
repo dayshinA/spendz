@@ -1,7 +1,7 @@
 import Foundation
 
 /// What leaves the account in each of 12 calendar months, starting with all of the current one,
-/// and what to set aside for the yearly bills.
+/// set against the month's income, and what to set aside for the yearly bills.
 struct YearAhead {
     struct Month: Identifiable {
         let start: Date
@@ -10,6 +10,14 @@ struct YearAhead {
         let total: Decimal
         /// Costs at least a fifth more than the average month. A fifth weekly payment alone isn't enough.
         let isExpensive: Bool
+        /// Regular pay and any one-off money. Nil without a regular income, as there is nothing fair to compare with.
+        let income: Decimal?
+
+        /// What the payments leave of the income. Negative when they cost more.
+        var left: Decimal? { income.map { $0 - total } }
+
+        /// Whether the payments cost more than the income.
+        var isTight: Bool { (left ?? 0) < 0 }
 
         var id: Date { start }
 
@@ -31,7 +39,7 @@ struct YearAhead {
         yearlyBills.reduce(0) { $0 + $1.payment.ownCost } / 12
     }
 
-    init(payments: [Payment], from now: Date, calendar: Calendar = .current) {
+    init(payments: [Payment], incomes: [Income] = [], from now: Date, calendar: Calendar = .current) {
         let active = payments.active(on: now, calendar: calendar)
         let thisMonth = calendar.startOfMonth(for: now)
         let starts = (0...12).compactMap { calendar.date(byAdding: .month, value: $0, to: thisMonth) }
@@ -44,15 +52,23 @@ struct YearAhead {
                         .map { UpcomingPayments.Item(payment: payment, date: $0) }
                 }
                 .sorted { ($0.date, $0.payment.name) < ($1.date, $1.payment.name) }
-            return (start: start, items: items, total: items.reduce(Decimal.zero) { $0 + $1.payment.ownCost })
+            let income = incomes.reduce(Decimal.zero) {
+                $0 + $1.received(inMonthFrom: start, to: end, calendar: calendar)
+            }
+            return (start: start, items: items, total: items.reduce(Decimal.zero) { $0 + $1.payment.ownCost }, income: income)
         }
         let total = itemsByMonth.reduce(Decimal.zero) { $0 + $1.total }
+
+        let hasRegularIncome = incomes.contains(where: \.isRegular)
 
         self.total = total
         months = itemsByMonth.map { month in
             // The same as total >= average * 1.2, without dividing.
             let isExpensive = month.total > 0 && month.total * 10 >= total
-            return Month(start: month.start, items: month.items, total: month.total, isExpensive: isExpensive)
+            return Month(
+                start: month.start, items: month.items, total: month.total, isExpensive: isExpensive,
+                income: hasRegularIncome ? month.income : nil
+            )
         }
         yearlyBills = active
             .filter { $0.frequency == .yearly }

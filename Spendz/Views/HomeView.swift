@@ -6,6 +6,7 @@ struct HomeView: View {
     let today: Date
     @Binding var selectedTab: AppTab
 
+    @Environment(\.modelContext) private var modelContext
     @Environment(GuidedTour.self) private var tour: GuidedTour?
     @Query(sort: \Payment.name) private var payments: [Payment]
     @Query private var incomes: [Income]
@@ -15,12 +16,15 @@ struct HomeView: View {
     @State private var isAddingIncome = false
     @State private var openIncome: Income?
     @State private var isEditingSpending = false
+    @State private var openOffer: SavingsOffer?
+    @State private var offerFailed = false
     @State private var isShowingSettings = false
 
     var body: some View {
         let totals = PaymentTotals(payments: payments, on: today)
         let income = IncomeTotals(incomes: incomes, on: today)
         let everydaySpending = profiles.first?.everydaySpending
+        let offer = SavingsOffer(incomes: incomes, goals: goals, on: today)
         let flagged = FlaggedPayments(payments: payments, on: today)
 
         NavigationStack {
@@ -39,6 +43,13 @@ struct HomeView: View {
                             onAddPayday: { openIncome = $0 }
                         )
                         .tourTarget(.whatsLeft)
+                        if let offer {
+                            SavingsOfferCard(
+                                income: offer.income,
+                                onAccept: { openOffer = offer },
+                                onDecline: { decline(offer) }
+                            )
+                        }
                         if !payments.isEmpty {
                             TotalsRow(totals: totals)
                         }
@@ -92,6 +103,15 @@ struct HomeView: View {
                 SettingsView(name: profiles.first?.name ?? "")
                     .fontDesign(.rounded)
             }
+            // Kept apart from the offer on the card, which is gone as soon as it is answered.
+            .sheet(item: $openOffer) {
+                SavingsOfferFormView(offer: $0)
+                    .fontDesign(.rounded)
+            }
+            .alert("Couldn't save your answer", isPresented: $offerFailed) {
+            } message: {
+                Text("Please try again.")
+            }
             .sheet(isPresented: $isAddingIncome) {
                 IncomeFormView(income: nil)
                     .fontDesign(.rounded)
@@ -104,6 +124,16 @@ struct HomeView: View {
                 EverydaySpendingFormView(spending: everydaySpending)
                     .fontDesign(.rounded)
             }
+        }
+    }
+
+    private func decline(_ offer: SavingsOffer) {
+        offer.decline()
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            offerFailed = true
         }
     }
 
