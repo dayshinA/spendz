@@ -48,6 +48,7 @@ struct RootView: View {
         }
         .environment(tour)
         .environment(tabBar)
+        .environment(\.tabBarSpace, usesOwnBar ? SpendzTabBar.height + Self.barMargin - barDrop + 16 : 0)
         .overlay {
             if let step = tour.step {
                 TourOverlay(tour: tour, step: step, onFinish: finishTour)
@@ -83,8 +84,6 @@ struct RootView: View {
     private func tab(_ tab: AppTab, @ViewBuilder content: () -> some View) -> some TabContent<AppTab> {
         Tab(value: tab) {
             content()
-                // Lets the end of each screen scroll clear of the bar. Always for the full size, so nothing jumps as it shrinks.
-                .safeAreaPadding(.bottom, usesOwnBar ? SpendzTabBar.height + Self.barMargin * 2 - barDrop : 0)
                 .toolbarVisibility(usesOwnBar ? .hidden : .automatic, for: .tabBar)
         } label: {
             Label { Text(tab.title) } icon: { Image(systemName: tab.systemImage) }

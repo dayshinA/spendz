@@ -11,7 +11,7 @@ struct SpendzTabBar: View {
 
     @Namespace private var selection
 
-    static let height: CGFloat = 52
+    static let height: CGFloat = 58
 
     var body: some View {
         HStack(spacing: 0) {
@@ -35,17 +35,17 @@ struct SpendzTabBar: View {
         } label: {
             VStack(spacing: 2) {
                 Image(systemName: tab.systemImage)
-                    .font(.system(size: 18))
-                    .frame(height: 22)
+                    .font(.system(size: 20))
+                    .frame(height: 24)
                 if !isShrunk {
                     Text(tab.title)
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.system(size: 11, weight: .medium))
                         .fixedSize()
                         .transition(.opacity)
                 }
             }
             .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-            .frame(width: isShrunk ? 52 : 74, height: isShrunk ? 36 : Self.height - 8)
+            .frame(width: isShrunk ? 56 : 76, height: isShrunk ? 40 : Self.height - 8)
             .background {
                 if isSelected {
                     Capsule()

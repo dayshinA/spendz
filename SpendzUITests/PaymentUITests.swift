@@ -139,6 +139,19 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testTheEndOfAScreenScrollsClearOfTheTabBar() throws {
+        launchPastSetup()
+        // At its full size, before scrolling shrinks it.
+        let barTop = tabBar.frame.minY
+        try addPayment()
+        open(tab: "Home")
+        for _ in 0..<3 { app.swipeUp() }
+        let lastRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Other")).firstMatch
+        XCTAssertTrue(lastRow.appears())
+        XCTAssertLessThan(lastRow.frame.maxY, barTop)
+        app.terminate()
+    }
+
     func testWhatsLeftFollowsEveryPaymentChange() throws {
         launchPastSetup()
         let addIncome = app.buttons["Add income"]
