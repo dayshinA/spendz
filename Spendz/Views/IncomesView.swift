@@ -36,6 +36,7 @@ struct IncomesView: View {
         }
         .monospacedDigit()
         .screenBackground()
+        .shrinksTabBar()
         .navigationTitle("Income")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

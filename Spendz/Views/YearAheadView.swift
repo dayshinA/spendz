@@ -57,6 +57,7 @@ struct YearAheadView: View {
         .monospacedDigit()
         .headerProminence(.increased)
         .screenBackground()
+        .shrinksTabBar()
         .navigationTitle("Year ahead")
         .navigationBarTitleDisplayMode(.inline)
     }

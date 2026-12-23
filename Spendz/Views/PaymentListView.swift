@@ -41,6 +41,7 @@ struct PaymentListView: View {
             }
             .headerProminence(.increased)
             .screenBackground()
+            .shrinksTabBar()
             .overlay {
                 if payments.isEmpty {
                     ContentUnavailableView {

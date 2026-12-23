@@ -32,6 +32,7 @@ struct CategoryPaymentsView: View {
             }
         }
         .screenBackground()
+        .shrinksTabBar()
         .navigationTitle(Text(category.title))
         .navigationBarTitleDisplayMode(.inline)
     }

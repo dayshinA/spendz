@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Where the guided tour has got to, and where on the screen the cards it points at are.
+/// Where the guided tour has got to, and where on the screen the cards and tabs it points at are.
 @Observable
 final class GuidedTour {
     /// Nil while the tour isn't running.

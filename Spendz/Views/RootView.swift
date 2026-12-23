@@ -3,6 +3,7 @@ import SwiftUI
 
 /// The tab bar, and the guided tour over it for a new user. Also keeps today's date and the scheduled reminders up to date for every tab.
 struct RootView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.currency) private var currency
     @Environment(\.modelContext) private var modelContext
@@ -11,25 +12,42 @@ struct RootView: View {
     @State private var selectedTab = AppTab.home
     @State private var today = Date.now
     @State private var tour = GuidedTour()
+    @State private var tabBar = TabBarState()
+    @State private var bottomInset: CGFloat = 0
 
     var body: some View {
         let reminders = PaymentReminders(payments: payments, from: today)
 
         TabView(selection: $selectedTab) {
-            Tab("Home", systemImage: "house.fill", value: .home) {
+            tab(.home) {
                 HomeView(today: today, selectedTab: $selectedTab)
             }
-            Tab("Payments", systemImage: "creditcard.fill", value: .payments) {
+            tab(.payments) {
                 PaymentListView(today: today)
             }
-            Tab("Upcoming", systemImage: "calendar", value: .upcoming) {
+            tab(.upcoming) {
                 UpcomingView(today: today)
             }
-            Tab("Insights", systemImage: "chart.bar.fill", value: .insights) {
+            tab(.insights) {
                 InsightsView(today: today)
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottomInset = $0 }
+        .overlay(alignment: .bottom) {
+            if usesOwnBar {
+                SpendzTabBar(
+                    selectedTab: $selectedTab,
+                    // The tour scrolls Home by itself, and points at the tabs.
+                    isShrunk: tabBar.isShrunk && tour.step == nil,
+                    onReselect: OpenTab.goToStart
+                )
+                .padding(.bottom, Self.barMargin)
+                .offset(y: barDrop)
+                .ignoresSafeArea(.keyboard)
+            }
+        }
         .environment(tour)
+        .environment(tabBar)
         .overlay {
             if let step = tour.step {
                 TourOverlay(tour: tour, step: step, onFinish: finishTour)
@@ -39,6 +57,7 @@ struct RootView: View {
         .onChange(of: profiles.first?.needsTour, initial: true) { _, needsTour in
             if needsTour == true { withAnimation { tour.step = .whatsLeft } }
         }
+        .onChange(of: selectedTab) { tabBar.expand() }
         .onChange(of: tour.step) { _, step in
             selectedTab = step?.tab ?? .home
         }
@@ -50,6 +69,25 @@ struct RootView: View {
         // Runs after any payment changes, and each time the app is opened, to schedule further ahead.
         .task(id: ReminderSync(reminders: reminders, currency: currency, today: today)) {
             await ReminderScheduler.sync(reminders, currency: currency)
+        }
+    }
+
+    private static let barMargin: CGFloat = 8
+
+    /// Wide screens, such as an iPad's, keep the system's bar, which suits them better.
+    private var usesOwnBar: Bool { horizontalSizeClass == .compact }
+
+    /// Moves the bar down beside the home indicator, like the system's. Phones with a Home button have no space there.
+    private var barDrop: CGFloat { min(bottomInset, 21) }
+
+    private func tab(_ tab: AppTab, @ViewBuilder content: () -> some View) -> some TabContent<AppTab> {
+        Tab(value: tab) {
+            content()
+                // Lets the end of each screen scroll clear of the bar. Always for the full size, so nothing jumps as it shrinks.
+                .safeAreaPadding(.bottom, usesOwnBar ? SpendzTabBar.height + Self.barMargin * 2 - barDrop : 0)
+                .toolbarVisibility(usesOwnBar ? .hidden : .automatic, for: .tabBar)
+        } label: {
+            Label { Text(tab.title) } icon: { Image(systemName: tab.systemImage) }
         }
     }
 

@@ -36,6 +36,7 @@ struct InsightsView: View {
             .monospacedDigit()
             .headerProminence(.increased)
             .screenBackground()
+            .shrinksTabBar()
             .navigationTitle("Insights")
             .paymentDestinations(today: today)
         }

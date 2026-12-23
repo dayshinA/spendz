@@ -25,6 +25,7 @@ struct SavingsGoalsView: View {
             }
         }
         .screenBackground()
+        .shrinksTabBar()
         .navigationTitle("Savings goals")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

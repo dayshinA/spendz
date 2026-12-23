@@ -33,7 +33,8 @@ struct TourOverlay: View {
             .onTapGesture {}
             // Asked for again when the screen turns.
             .task(id: Request(step: step, size: screen.size)) {
-                let barItem = step.pointsAtCard ? nil : await BarItemFrame.find(for: step)
+                let hasFrame = step.pointsAtCard || tour.frames[step] != nil
+                let barItem = hasFrame ? nil : await BarItemFrame.find(for: step)
                 guard !Task.isCancelled else { return }
                 withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) {
                     shown = Shown(step: step, barItem: barItem)

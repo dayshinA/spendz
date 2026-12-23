@@ -404,7 +404,7 @@ final class PaymentUITests: XCTestCase {
         // The tour hides everything else from tests, so compare with the buttons once it is over.
         XCTAssertGreaterThan(frames["Add your payments"]?.minY ?? 0, app.buttons["Add payment"].frame.maxY)
         XCTAssertGreaterThan(frames["Change your details"]?.minY ?? 0, app.buttons["Settings"].frame.maxY)
-        XCTAssertLessThan(frames["All your payments"]?.maxY ?? .infinity, app.tabBars.firstMatch.frame.minY)
+        XCTAssertLessThan(frames["All your payments"]?.maxY ?? .infinity, tabBar.frame.minY)
     }
 
     private func tapWhenVisible(_ name: String) {
@@ -500,8 +500,11 @@ final class PaymentUITests: XCTestCase {
         try showRow()
     }
 
+    /// The app's own bar, which tests don't see as one of the system's `tabBars`.
+    private var tabBar: XCUIElement { app.otherElements["Tab bar"] }
+
     private func open(tab: String) {
-        let button = app.tabBars.buttons[tab]
+        let button = tabBar.buttons[tab].firstMatch
         XCTAssertTrue(button.appears())
         button.tap()
         XCTAssertTrue(app.navigationBars[tab == "Home" ? homeTitle : tab].appears())

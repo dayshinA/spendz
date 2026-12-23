@@ -45,6 +45,7 @@ struct SavingsGoalDetailView: View {
         .monospacedDigit()
         .headerProminence(.increased)
         .screenBackground()
+        .shrinksTabBar()
         .navigationTitle("Goal")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

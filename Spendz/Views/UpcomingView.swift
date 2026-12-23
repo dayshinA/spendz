@@ -41,6 +41,7 @@ struct UpcomingView: View {
             .monospacedDigit()
             .headerProminence(.increased)
             .screenBackground()
+            .shrinksTabBar()
             .navigationTitle("Upcoming")
             .paymentDestinations(today: today)
         }

@@ -90,6 +90,7 @@ struct HomeView: View {
                 }
             }
             .background(.canvas)
+            .shrinksTabBar()
             .navigationTitle(profiles.first.map { "Welcome, \($0.name)" } ?? "Home")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

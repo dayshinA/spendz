@@ -55,6 +55,7 @@ struct PaymentDetailView: View {
         .headerProminence(.increased)
         .scrollContentBackground(.hidden)
         .background { background }
+        .shrinksTabBar()
         .navigationTitle("Payment")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
