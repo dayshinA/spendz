@@ -18,7 +18,7 @@ struct BalanceCard: View {
                     .font(.title2.bold())
                 Text("Add what you take home to see how much is left after your payments.")
                     .font(.subheadline)
-                Button("Add monthly income", action: onEdit)
+                Button("Add income", action: onEdit)
                     .buttonStyle(.borderedProminent)
                     .tint(.white)
                     .foregroundStyle(.balanceBottom)
@@ -70,7 +70,7 @@ struct BalanceCard: View {
 
         Divider().overlay(.white.opacity(0.4))
 
-        if let untilPayday = leftUntilPayday(income) {
+        if let untilPayday = LeftUntilPayday(income: income, payments: payments, from: today) {
             HStack {
                 VStack(alignment: .leading) {
                     Text("Left until payday")
@@ -90,21 +90,11 @@ struct BalanceCard: View {
             }
         }
     }
-
-    private func leftUntilPayday(_ income: Income) -> LeftUntilPayday? {
-        guard let paydayOfMonth = income.paydayOfMonth else { return nil }
-        return LeftUntilPayday(
-            monthlyIncome: income.monthlyAmount,
-            paydayOfMonth: paydayOfMonth,
-            payments: payments,
-            from: today
-        )
-    }
 }
 
 #Preview {
     BalanceCard(
-        income: Income(monthlyAmount: 2400, paydayOfMonth: 28),
+        income: Income(amount: 2400, paydayOfMonth: 28),
         totals: PaymentTotals(amount: 940, frequency: .monthly),
         payments: [],
         today: .now,

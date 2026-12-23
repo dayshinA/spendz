@@ -58,7 +58,7 @@ struct StoppedPaymentsTests {
             payment(amount: 100, due: "2026-01-20", ends: "2026-01-19"),
         ]
         let left = LeftUntilPayday(
-            monthlyIncome: 1000, paydayOfMonth: 28, payments: payments,
+            income: Income(amount: 1000, paydayOfMonth: 28), payments: payments,
             from: try noon("2026-01-14"), calendar: calendar
         )
         #expect(left?.amount == 999)
@@ -69,7 +69,7 @@ struct StoppedPaymentsTests {
         let goal = SavingsGoal(name: "Holiday", target: 600, plan: .monthly(100))
         goal.fundedBy = standingOrder
         let result = try #require(AbleToSave(
-            income: Income(monthlyAmount: 1000), payments: [standingOrder], goals: [goal],
+            income: Income(amount: 1000), payments: [standingOrder], goals: [goal],
             from: noon("2026-01-14"), calendar: calendar
         ))
         #expect(result.monthly == 1000)

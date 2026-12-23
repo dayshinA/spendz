@@ -68,7 +68,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **18. Shared bills**: the user's own share of a payment, which is what every total counts. The full amount still shows on the payment.
   - Needs: 3. Unlocks: nothing further.
   - Done when: tests cover a shared payment in the totals, upcoming payments and category breakdown, and one that isn't shared staying the same.
-- [ ] **19. More pay schedules**: income paid weekly, fortnightly, every four weeks or monthly, converted to a monthly equivalent.
+- [x] **19. More pay schedules**: income paid weekly, fortnightly, every four weeks or monthly, converted to a monthly equivalent.
   - Needs: 6, 13. Unlocks: nothing further.
   - Done when: tests cover the next payday and the monthly income for each schedule.
 - [ ] **20. Year ahead**: what leaves in each of the next 12 months as bars, pointing out the expensive months, and how much to set aside each month for yearly bills.
@@ -95,6 +95,7 @@ Storing friends' financial data means GDPR, a privacy policy, encrypted backups 
 - Enums are stored as raw `String` properties with typed computed accessors.
 - A cancelled payment, or one past its end date, is kept as history. Calculations take the day they are for and leave these out with `isActive(on:)`; only what already left the account before then still counts until payday.
 - A shared payment keeps its full `amount` and the user's `ownShare`. Calculations use `ownCost`, which is the share when there is one. Changing the share doesn't add to the price history.
+- An income keeps the `amount` of one pay and its `schedule`. Monthly figures use `monthlyAmount`, the monthly equivalent; left until payday uses the one pay. A year counts as 52 weeks, for pay and payments alike.
 - Calculations live in plain types under `Logic/`, separate from views, and are covered by Swift Testing tests.
 - Minimum iOS is 18.0, so friends on older iOS can install it.
 - Signing uses a free Personal Team: capabilities that need the paid Apple Developer Program (iCloud, push notifications, App Groups) fail to sign. A widget sharing data with the app needs App Groups, so it waits for the paid account.

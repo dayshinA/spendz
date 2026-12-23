@@ -57,8 +57,7 @@ struct LeftUntilPaydayTests {
     /// Checks at midday with an income of 1000.
     private func left(payday: Int, _ payments: [Payment], on day: String) throws -> LeftUntilPayday {
         try #require(LeftUntilPayday(
-            monthlyIncome: 1000,
-            paydayOfMonth: payday,
+            income: Income(amount: 1000, paydayOfMonth: payday),
             payments: payments,
             from: calendar.day(day).addingTimeInterval(12 * 3600),
             calendar: calendar

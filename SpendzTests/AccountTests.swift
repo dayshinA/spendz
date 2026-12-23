@@ -37,7 +37,7 @@ struct AccountTests {
         context.insert(payment)
         payment.paidFrom = account
         payment.changePrice(to: 12, frequency: .monthly)
-        context.insert(Income(monthlyAmount: 2000))
+        context.insert(Income(amount: 2000))
         let goal = SavingsGoal(name: "Holiday", target: 500, plan: .monthly(50))
         context.insert(goal)
         goal.log(20)

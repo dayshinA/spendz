@@ -115,11 +115,11 @@ final class PaymentUITests: XCTestCase {
 
     func testWhatsLeftFollowsEveryPaymentChange() throws {
         launchPastSetup()
-        let addIncome = app.buttons["Add monthly income"]
+        let addIncome = app.buttons["Add income"]
         XCTAssertTrue(addIncome.appears())
         addIncome.tap()
-        XCTAssertTrue(app.textFields["Monthly income"].appears())
-        type("2000", into: "Monthly income")
+        XCTAssertTrue(app.textFields["Take-home pay"].appears())
+        type("2000", into: "Take-home pay")
         app.buttons["Save"].tap()
         let start = try whatsLeft()
         XCTAssertEqual(start, 2000)

@@ -1,36 +1,18 @@
 import Foundation
 
-/// What remains of this month's pay after every payment due from the last payday until the next.
+/// What remains of the latest pay after every payment due from the last payday until the next.
 struct LeftUntilPayday {
-    /// The next payday, always after today. On payday itself, a new pay period has started.
     let nextPayday: Date
-    /// Negative when the payments are higher than the income.
+    /// Negative when the payments are higher than the pay.
     let amount: Decimal
 
-    /// A `paydayOfMonth` past the end of a shorter month falls on that month's last day.
-    init?(
-        monthlyIncome: Decimal,
-        paydayOfMonth: Int,
-        payments: [Payment],
-        from now: Date,
-        calendar: Calendar = .current
-    ) {
-        let today = calendar.startOfDay(for: now)
-        let paydays = (-1...1).compactMap { offset -> Date? in
-            guard let sameDay = calendar.date(byAdding: .month, value: offset, to: today),
-                  let month = calendar.dateInterval(of: .month, for: sameDay),
-                  let days = calendar.range(of: .day, in: .month, for: sameDay)
-            else { return nil }
-            return calendar.date(byAdding: .day, value: min(paydayOfMonth, days.count) - 1, to: month.start)
-        }
-        guard let last = paydays.last(where: { $0 <= today }),
-              let next = paydays.first(where: { $0 > today })
-        else { return nil }
-
-        nextPayday = next
-        amount = payments.reduce(monthlyIncome) { left, payment in
+    /// Nil until the income has a payday.
+    init?(income: Income, payments: [Payment], from now: Date, calendar: Calendar = .current) {
+        guard let period = PayPeriod(income: income, on: now, calendar: calendar) else { return nil }
+        nextPayday = period.nextPayday
+        amount = payments.reduce(income.amount) { left, payment in
             // Keeps what a cancelled or ended payment already took since the last payday.
-            let dates = payment.schedule(calendar: calendar).dates(from: last, to: next)
+            let dates = payment.schedule(calendar: calendar).dates(from: period.lastPayday, to: period.nextPayday)
             return left - payment.ownCost * Decimal(dates.count)
         }
     }

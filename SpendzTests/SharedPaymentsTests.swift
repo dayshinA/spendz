@@ -52,7 +52,7 @@ struct SharedPaymentsTests {
 
     @Test func leftUntilPaydayTakesOffTheShare() throws {
         let left = LeftUntilPayday(
-            monthlyIncome: 1000, paydayOfMonth: 28, payments: [try payment(100, share: 40)],
+            income: Income(amount: 1000, paydayOfMonth: 28), payments: [try payment(100, share: 40)],
             from: try noon("2026-01-14"), calendar: calendar
         )
         #expect(left?.amount == 960)
@@ -74,7 +74,7 @@ struct SharedPaymentsTests {
         let goal = SavingsGoal(name: "Holiday", target: 600, plan: .monthly(100))
         goal.fundedBy = payment
         let result = try #require(AbleToSave(
-            income: Income(monthlyAmount: 1000), payments: [payment], goals: [goal],
+            income: Income(amount: 1000), payments: [payment], goals: [goal],
             from: noon("2026-01-14"), calendar: calendar
         ))
         #expect(result.monthly == 960)

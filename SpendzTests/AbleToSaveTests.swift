@@ -28,6 +28,12 @@ struct AbleToSaveTests {
         #expect(result.shortfall == 0)
     }
 
+    @Test func countsTheMonthlyEquivalentOfWeeklyPay() throws {
+        // 300 a week is 1,300 a month.
+        let income = Income(amount: 300, schedule: .weekly)
+        #expect(try ableToSave(income: income, payments: [payment(500)], goals: [])?.monthly == 800)
+    }
+
     @Test(arguments: [(Decimal(1700), Decimal(0)), (1800, 100), (2100, 400)])
     func comparesWhatEveryGoalNeedsWithWhatIsAvailable(spending: Decimal, shortfall: Decimal) throws {
         let goals = [goal(.monthly(100)), goal(.by(try calendar.day("2026-04-14")))]
@@ -95,7 +101,7 @@ struct AbleToSaveTests {
         spending: Decimal? = nil, payments: [Payment] = [], goals: [SavingsGoal] = []
     ) throws -> AbleToSave? {
         try ableToSave(
-            income: Income(monthlyAmount: 2000, everydaySpending: spending), payments: payments, goals: goals
+            income: Income(amount: 2000, everydaySpending: spending), payments: payments, goals: goals
         )
     }
 
