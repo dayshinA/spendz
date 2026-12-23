@@ -71,7 +71,7 @@ struct FoundPaymentsView: View {
                 ContentUnavailableView {
                     Label("No repeating payments found", systemImage: "magnifyingglass")
                 } description: {
-                    Text("Try a statement that covers three months or more, or add your payments yourself.")
+                    Text("Spendz has to see a payment more than once to know it repeats. If your statements cover one month each, go back and choose three or more at once. You can also add payments yourself.")
                 }
             }
         }

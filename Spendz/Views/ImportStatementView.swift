@@ -21,14 +21,14 @@ struct ImportStatementView: View {
     var body: some View {
         ImportPage(
             systemImage: "doc.text.magnifyingglass",
-            heading: "Find your payments in a statement",
-            explanation: "Download your statements from your bank's website or app as CSV or PDF, then choose them here. CSV is the most accurate.",
+            heading: "Find your payments in your statements",
+            explanation: "Download your last three months or more from your bank's website or app, as CSV or PDF. **If each statement covers one month, choose them all at once.**",
             button: "Choose files",
             reading: isReading ? "Reading your statements" : nil,
             problem: problem?.message,
             action: chooseFiles
         ) {
-            Label("Spendz needs three months or more to see what repeats. If each statement covers one month, choose several from the same account.", systemImage: "calendar")
+            Label("Spendz compares the months to see what repeats, so one month isn't enough. Choose files from one account, all CSV or all PDF. CSV is the most accurate.", systemImage: "calendar")
             Label("The files are read on this phone. Spendz doesn't keep them or send them anywhere.", systemImage: "lock.fill")
         }
         .navigationTitle("Import a statement")
