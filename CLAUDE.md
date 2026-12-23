@@ -14,6 +14,8 @@ The app records direct debits; it cannot create or cancel them. Only the company
 
 Build one feature at a time, in this order. Each one ends with a working app, passing tests and its box ticked here. Tick the box as part of the feature's own work, as soon as its "Done when" line is met. Don't build ahead: a field, model or screen arrives with the feature that first needs it.
 
+What's left to build, in order: 27, 28, 17, 29. Feature 11 waits for the paid account.
+
 - [x] **1. Add and list payments**: replace the template `Item` with a `Payment` model: name, amount, frequency (weekly, fortnightly, monthly, quarterly, yearly), payment date, type (subscription, direct debit, standing order, bill), category, paying account or card, notes. One list of every payment, an add form, and swipe to delete.
   - Needs: nothing. Unlocks: 2, 3, 5, 12, 16, 17, 21.
   - Done when: a payment added in the form is still listed after relaunching the app.
@@ -30,7 +32,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
   - Needs: 1. Unlocks: 6, 10, 15, 20.
   - Done when: tests cover month ends (a payment on the 31st), leap years and year boundaries.
 - [x] **6. Left until payday**: add a payday to income, and count only payments due before the next one.
-  - Needs: 4, 5. Unlocks: 19.
+  - Needs: 4, 5. Unlocks: 19, 27, 28.
   - Done when: tests cover a payment due before, on and after payday.
 - [x] **7. Category breakdown**: monthly cost per category as simple bars (Swift Charts).
   - Needs: 3. Unlocks: nothing further.
@@ -39,7 +41,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
   - Needs: 2, 3. Unlocks: 10, 14, 15, 16.
   - Done when: flagging a payment shows its monthly and yearly saving.
 - [x] **9. Price history**: editing an amount keeps the old price and the date it changed.
-  - Needs: 2. Unlocks: nothing further.
+  - Needs: 2. Unlocks: 29.
   - Done when: changing an amount adds an entry, and changing any other field doesn't.
 - [x] **10. Reminders**: local notifications for renewals and trial endings.
   - Needs: 5, 8. Unlocks: 15.
@@ -51,19 +53,19 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
   - Needs: 1. Unlocks: 13, 14, 17, 25.
   - Done when: logging money updates the goal's progress and what it still needs each month, and deleting the Spendz account deletes goals too.
 - [x] **13. Able to save**: everyday spending added to income, compared with what all goals need. A goal can link to a payment that already funds it.
-  - Needs: 4, 12. Unlocks: 14, 19.
+  - Needs: 4, 12. Unlocks: 14, 19, 27, 28.
   - Done when: tests cover no income, goals needing more than is available, and a linked payment not being counted twice.
 - [x] **14. Savings insights**: on track or behind, expected finish date, saved per month, and how much sooner cancelling flagged payments gets there.
   - Needs: 8, 12, 13. Unlocks: nothing further.
   - Done when: tests cover a goal that is on track, behind, finished and past its date.
 - [x] **15. Cancelled and ending payments**: mark a payment as cancelled to keep its history and show what has been saved since, and add an optional end date for contracts and finance plans, with a reminder before it.
-  - Needs: 3, 5, 8, 10. Unlocks: nothing further.
+  - Needs: 3, 5, 8, 10. Unlocks: 29.
   - Done when: tests cover a cancelled payment and one past its end date leaving the totals, upcoming payments and reminders, and the amount saved since cancelling.
 - [x] **16. Quick add**: pick a common payment from a list built into the app, which fills in the name, type, category and cancel link. The user types the price and date.
   - Needs: 1, 8. Unlocks: 21.
   - Done when: picking one fills in the add form, every field can still be changed, and a payment can still be added from scratch.
 - [ ] **17. Backup and restore**: save all data to a file the user keeps, and restore from it.
-  - Needs: 1, 12. Unlocks: nothing further.
+  - Needs: 1, 12. Unlocks: 29.
   - Done when: tests cover a backup restoring every model and its links, and a damaged file leaving the current data untouched.
 - [x] **18. Shared bills**: the user's own share of a payment, which is what every total counts. The full amount still shows on the payment.
   - Needs: 3. Unlocks: nothing further.
@@ -75,16 +77,16 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
   - Needs: 5. Unlocks: 25.
   - Done when: tests cover a yearly payment landing in the right month, and the bars adding up to the year's payments.
 - [x] **21. Import a CSV statement**: open a bank statement saved as CSV, find the payments that repeat, and tick the ones to add. It works for any bank: the layout (separator, columns, date format, money in and out) is worked out from the file, with no code for specific banks, and the user is asked when it isn't clear. The file is read on the phone and not kept.
-  - Needs: 1, 16. Unlocks: 22, 23.
+  - Needs: 1, 16. Unlocks: 22, 23, 29.
   - Done when: tests cover made-up UK, Ghana and US statements in different layouts, an unclear date order asking the user, and a file that isn't a statement; and nothing is saved until the user confirms.
 - [x] **22. Import a PDF statement**: the same import from a PDF, for banks that don't offer CSV. Only the reading of the file is new; finding and confirming payments is shared with 21.
-  - Needs: 21. Unlocks: nothing further.
+  - Needs: 21. Unlocks: 29.
   - Done when: tests cover made-up PDF statements in different layouts finding the same payments as their CSV versions, and a PDF with no readable text explaining why it can't be imported.
 - [x] **23. Import from a screenshot**: choose screenshots of a bank's direct debits or of app subscriptions, and the phone reads the names and amounts, plus how often and when each is paid if the screen shows it. It works for any bank, with no code for specific ones. The user fills in what's missing and ticks the ones to add. The pictures are read on the phone and not kept.
   - Needs: 16, 21. Unlocks: nothing further.
   - Done when: tests cover made-up screens in different layouts, a missing date or frequency having to be filled in before the payment can be added, and a picture with no payments; and nothing is saved until the user confirms.
 - [x] **24. Several incomes**: a list of incomes, each with a name, an amount and a tag (work, side job, family, benefits, gift, other). An income is either regular, with a pay schedule, or one-off, with a date. One that varies uses a usual amount the user can correct. One regular income is the main pay. The income already saved becomes the first entry, tagged work and set as the main pay, and everyday spending stays a single figure for the person, not one per income. Insights gets a ring of income by tag, and a line on whether work pay covers the bills.
-  - Needs: 19. Unlocks: 25.
+  - Needs: 19. Unlocks: 25, 27, 28.
   - Done when: tests cover what's left and able to save adding up every regular income, one-off money shown on Home as this month's extra and left out of the monthly figures, left until payday following only the main pay, the breakdown by tag adding up to its total, and the saved income carrying over with nothing lost.
 - [x] **25. Income in savings and the year ahead**: when one-off money arrives, offer to put some of it towards a savings goal, which logs it like any other money in. The year ahead sets each month's income against its costs and points out the tight months.
   - Needs: 12, 20, 24. Unlocks: nothing further.
@@ -92,6 +94,15 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **26. More insights, in tabs**: Insights gets a Spending, Income and Savings switcher, with the year ahead as a row above it. Spending adds the biggest payments by yearly cost, price rises and what they add a year, and subscriptions against essentials. Income adds how much of the regular income goes on payments, and this year's one-off money by tag. Savings adds what cancelling has saved.
   - Needs: 7, 9, 14, 15, 20, 24. Unlocks: nothing further.
   - Done when: everything Insights showed before is still there, and tests cover the biggest payments, a price that rose, fell or changed frequency, a shared payment's rise, the split adding up to the monthly total, and one-off money from another year left out.
+- [ ] **27. Calculator**: a card on Home opens one screen that tries out numbers against the user's own money, and saves nothing. It answers three questions. Can I afford it: a regular price shows the new monthly amount left and able to save, and how far short the goals would be; a one-off price is compared with what's left until payday after everyday spending, with how long it would take to save for. How long to save: a target and either a date or a monthly amount gives the other, compared with able to save, and one tap opens it as a new savings goal. What if my pay changes: a new amount for a regular income shows the share of income the payments take and what's left after everyday spending. A price or a pay change never moves a goal's date, because those come from its plan and the money logged. No plain number pad.
+  - Needs: 6, 13, 24. Unlocks: nothing further.
+  - Done when: tests cover a regular price, a one-off price that fits and one that doesn't, working out a date and a monthly amount, a pay cut, and no income; and trying numbers changes nothing saved.
+- [ ] **28. Will I make it to payday?**: the user types today's balance, one total for all their accounts, and sees it day by day until the next main payday, with payments and everyday spending taken off, and the lowest point or how short they'd be. The balance is typed each time and never saved, because an old one gives a wrong answer.
+  - Needs: 6, 13, 24. Unlocks: nothing further.
+  - Done when: tests cover a dip that recovers before payday, running short, a payment due today, other income arriving before payday, and no payday set.
+- [ ] **29. Statement check-up**: import a statement from one account, even a single month, and compare it with the payments saved. It points out a price that changed, a cancelled payment still charging, and a payment that should have left that account but didn't. When a name doesn't match, the user picks the payment once, and Spendz remembers the company's name as the bank writes it. The statement still isn't kept. Working out everyday spending from a statement is left for later, because transfers, cash and card bills could make it wrong.
+  - Needs: 9, 15, 17, 21, 22. Unlocks: nothing further.
+  - Done when: tests cover each of the three findings, a shared payment compared by its full amount, a remembered name matching next time, and a payment from another account or outside the statement's dates not being called missing; and nothing changes until the user confirms.
 
 **Milestones**: after 4 the app answers its three main questions (how many, what they cost, what's left), so it goes on the owner's girlfriend's phone for feedback. After 10 it is ready for friends; TestFlight also needs the paid account.
 
