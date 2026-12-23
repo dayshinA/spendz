@@ -10,28 +10,33 @@ struct BalanceCard: View {
     let onEdit: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 18) {
             if let income {
                 figures(for: income)
             } else {
                 Text("What's left each month?")
-                    .font(.title2.bold())
+                    .font(.title.bold())
                 Text("Add what you take home to see how much is left after your payments.")
                     .font(.subheadline)
-                Button("Add income", action: onEdit)
-                    .buttonStyle(.borderedProminent)
-                    .tint(.white)
-                    .foregroundStyle(.balanceBottom)
+                    .opacity(0.85)
+                Button(action: onEdit) {
+                    Text("Add income")
+                        .font(.headline)
+                        .padding(.horizontal, 8)
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
+                .tint(.white)
+                .foregroundStyle(.balanceBottom)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(20)
+        .padding(22)
         .foregroundStyle(.white)
         .monospacedDigit()
-        .background(
-            LinearGradient(colors: [.balanceTop, .balanceBottom], startPoint: .topLeading, endPoint: .bottomTrailing),
-            in: .rect(cornerRadius: 28)
-        )
+        .background { BrandBackground().clipShape(.rect(cornerRadius: 32)) }
+        .shadow(color: .balanceTop.opacity(0.3), radius: 18, y: 10)
     }
 
     @ViewBuilder
@@ -39,13 +44,11 @@ struct BalanceCard: View {
         let left = WhatsLeft(monthlyIncome: income.monthlyAmount, totals: totals)
 
         HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text("Left each month")
-                    .font(.subheadline)
-                Text(left.monthly, format: .money(in: currency))
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .font(.subheadline.weight(.medium))
+                    .opacity(0.85)
+                AmountText(left.monthly)
             }
             .accessibilityElement(children: .combine)
             Spacer()
@@ -53,22 +56,21 @@ struct BalanceCard: View {
                 .labelStyle(.iconOnly)
                 .font(.headline)
                 .frame(width: 44, height: 44)
-                .background(.white.opacity(0.18), in: .circle)
+                .background(.white.opacity(0.16), in: .circle)
         }
 
         VStack(alignment: .leading, spacing: 8) {
-            ProgressView(value: left.committedShare)
-                .tint(.white)
-                .accessibilityHidden(true)
+            ShareBar(share: left.committedShare, fill: .white)
+                .background(.white.opacity(0.2), in: .capsule)
+                .animation(.snappy, value: left.committedShare)
             Text("\(totals.monthlyCost, format: .money(in: currency)) of \(income.monthlyAmount, format: .money(in: currency)) goes on payments")
                 .font(.footnote)
+                .opacity(0.85)
         }
         if left.monthly < 0 {
             Label("Your payments cost more than your income.", systemImage: "exclamationmark.triangle.fill")
                 .font(.footnote.bold())
         }
-
-        Divider().overlay(.white.opacity(0.4))
 
         if let untilPayday = LeftUntilPayday(income: income, payments: payments, from: today) {
             HStack {
@@ -77,16 +79,25 @@ struct BalanceCard: View {
                         .font(.subheadline.weight(.semibold))
                     Text(untilPayday.nextPayday, format: .dateTime.weekday().day().month())
                         .font(.footnote)
+                        .opacity(0.85)
                 }
                 Spacer()
                 Text(untilPayday.amount, format: .money(in: currency))
                     .font(.title3.bold())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(.white.opacity(0.12), in: .rect(cornerRadius: 18))
             .accessibilityElement(children: .combine)
         } else {
             Button(action: onEdit) {
                 Label("Add payday", systemImage: "calendar.badge.plus")
                     .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .background(.white.opacity(0.16), in: .capsule)
             }
         }
     }

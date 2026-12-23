@@ -10,8 +10,10 @@ struct SetupButton: View {
             Text(title)
                 .font(.headline)
                 .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
         }
         .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
         // The accent colour is too light behind white text in dark mode.
         .tint(.balanceTop)
         .controlSize(.large)

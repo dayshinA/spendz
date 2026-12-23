@@ -3,7 +3,6 @@ import SwiftUI
 
 /// What is still to leave the account this week or this month, day by day.
 struct UpcomingView: View {
-    @Environment(\.currency) private var currency
     let today: Date
 
     @Query private var payments: [Payment]
@@ -20,14 +19,7 @@ struct UpcomingView: View {
                     }
                     .pickerStyle(.segmented)
                     .listRowInsets(.init())
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Still to leave")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Text(upcoming.total, format: .money(in: currency))
-                            .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    }
-                    .accessibilityElement(children: .combine)
+                    HeadlineFigure(title: "Still to leave", amount: upcoming.total)
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -47,6 +39,8 @@ struct UpcomingView: View {
                 }
             }
             .monospacedDigit()
+            .headerProminence(.increased)
+            .screenBackground()
             .navigationTitle("Upcoming")
             .paymentDestinations(today: today)
         }

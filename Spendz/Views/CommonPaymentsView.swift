@@ -28,6 +28,7 @@ struct CommonPaymentsView: View {
             }
         }
         .searchable(text: $searchText)
+        .screenBackground()
         .navigationTitle("Common payments")
         .navigationBarTitleDisplayMode(.inline)
     }

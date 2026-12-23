@@ -22,6 +22,7 @@ struct CancelPaymentView: View {
                     Text("This only records it in Spendz. Cancel it with the company or your bank first.")
                 }
             }
+            .screenBackground()
             .navigationTitle("Mark as cancelled")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

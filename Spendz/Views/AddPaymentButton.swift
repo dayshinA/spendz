@@ -8,6 +8,10 @@ struct AddPaymentButton: View {
         Button("Add payment", systemImage: "plus") {
             isAddingPayment = true
         }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.circle)
+        // The accent colour is too light behind a white symbol in dark mode.
+        .tint(.balanceTop)
         .sheet(isPresented: $isAddingPayment) {
             PaymentFormView()
                 .fontDesign(.rounded)

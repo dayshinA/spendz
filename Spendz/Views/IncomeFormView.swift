@@ -75,6 +75,7 @@ struct IncomeFormView: View {
                     }
                 }
             }
+            .screenBackground()
             .navigationTitle("Income")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

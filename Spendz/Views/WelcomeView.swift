@@ -15,7 +15,13 @@ struct WelcomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    IconTile(systemImage: "creditcard.fill", color: .accentColor)
+                    Image(.logo)
+                        .resizable()
+                        .frame(width: 88, height: 88)
+                        .clipShape(.rect(cornerRadius: 24))
+                        .shadow(color: .balanceTop.opacity(0.3), radius: 14, y: 8)
+                        .padding(.vertical, 24)
+                        .accessibilityHidden(true)
                     Text("Welcome to Spendz")
                         .font(.largeTitle.bold())
                     Text("See what your subscriptions and bills cost, and what's left of your income.")
@@ -36,7 +42,7 @@ struct WelcomeView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(24)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(.canvas)
             .safeAreaInset(edge: .bottom) {
                 SetupButton(title: "Continue", action: goOn)
                     .disabled(trimmedName.isEmpty)

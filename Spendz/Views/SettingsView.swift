@@ -49,6 +49,7 @@ struct SettingsView: View {
                     deleteSection
                 }
             }
+            .screenBackground()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -52,6 +52,9 @@ struct PaymentDetailView: View {
             }
         }
         .monospacedDigit()
+        .headerProminence(.increased)
+        .scrollContentBackground(.hidden)
+        .background { background }
         .navigationTitle("Payment")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -83,15 +86,27 @@ struct PaymentDetailView: View {
         }
     }
 
+    /// A glow of the category's colour behind the header.
+    private var background: some View {
+        ZStack(alignment: .top) {
+            Color.canvas
+            if let category = matches.first?.category {
+                LinearGradient(colors: [category.color.opacity(0.28), .clear], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 380)
+            }
+        }
+        .ignoresSafeArea()
+    }
+
     private func header(_ payment: Payment) -> some View {
         Section {
             VStack(spacing: 8) {
-                IconTile(category: payment.category)
+                IconTile(category: payment.category, size: 72)
                 Text(payment.name)
-                    .font(.title2.bold())
+                    .font(.title3.weight(.semibold))
                     .multilineTextAlignment(.center)
-                Text(payment.amount, format: .money(in: currency))
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    .padding(.top, 4)
+                AmountText(payment.amount)
                 Text(payment.frequency.title)
                     .foregroundStyle(.secondary)
                 PaymentFlagsView(payment: payment, today: today)

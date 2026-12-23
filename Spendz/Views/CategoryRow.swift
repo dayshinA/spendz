@@ -16,6 +16,8 @@ struct CategoryRow: View {
                     Spacer()
                     Text(item.monthlyCost, format: .money(in: currency))
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
                 .font(.headline)
                 bar
@@ -33,11 +35,11 @@ struct CategoryRow: View {
                 height: .fixed(8)
             )
             .cornerRadius(4)
+            .foregroundStyle(item.category.color.gradient)
         }
         .chartXScale(domain: 0...highestCost)
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
-        .foregroundStyle(.tint)
         .frame(height: 8)
         .accessibilityHidden(true)
     }

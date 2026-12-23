@@ -13,8 +13,8 @@ struct MonthlySavingsChart: View {
                 y: .value("Saved", month.saved),
                 width: .fixed(24)
             )
-            .cornerRadius(4)
-            .foregroundStyle(.green)
+            .cornerRadius(8)
+            .foregroundStyle(.green.gradient)
             .annotation(position: month.saved < 0 ? .bottom : .top) {
                 if month.saved != 0 {
                     Text(month.saved, format: .money(in: currency).precision(.fractionLength(0)))

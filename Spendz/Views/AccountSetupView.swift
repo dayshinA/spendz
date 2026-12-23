@@ -19,6 +19,7 @@ struct AccountSetupView: View {
             .listRowBackground(Color.clear)
             AccountsSection(country: country)
         }
+        .screenBackground()
         .navigationTitle("Your accounts")
         .safeAreaInset(edge: .bottom) {
             SetupButton(title: "Finish", action: finish)

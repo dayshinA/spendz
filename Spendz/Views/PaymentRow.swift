@@ -1,15 +1,22 @@
 import SwiftUI
 
 /// A payment with its category's icon, a line of detail, any flags and what it costs the user.
+/// The cost moves below the name at the largest text sizes.
 struct PaymentRow: View {
     @Environment(\.currency) private var currency
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let payment: Payment
     let today: Date
     /// Nil when there is nothing to add.
     let subtitle: Text?
 
     var body: some View {
-        HStack(spacing: 12) {
+        let isStacked = dynamicTypeSize.isAccessibilitySize
+        let layout = isStacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 12))
+
+        layout {
             IconTile(category: payment.category)
             VStack(alignment: .leading, spacing: 2) {
                 Text(payment.name)
@@ -19,8 +26,8 @@ struct PaymentRow: View {
                     .foregroundStyle(.secondary)
                 PaymentFlagsView(payment: payment, today: today)
             }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
+            .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: isStacked ? .leading : .trailing, spacing: 2) {
                 // The user's share, so the rows add up to the totals.
                 Text(payment.ownCost, format: .money(in: currency))
                     .font(.headline)

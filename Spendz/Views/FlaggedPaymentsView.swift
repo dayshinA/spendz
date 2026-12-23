@@ -32,6 +32,7 @@ struct FlaggedPaymentsView: View {
                 ContentUnavailableView("No flagged payments", systemImage: "flag")
             }
         }
+        .screenBackground()
         .navigationTitle("Flagged payments")
         .navigationBarTitleDisplayMode(.inline)
     }

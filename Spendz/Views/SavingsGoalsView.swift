@@ -24,6 +24,7 @@ struct SavingsGoalsView: View {
                 }
             }
         }
+        .screenBackground()
         .navigationTitle("Savings goals")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

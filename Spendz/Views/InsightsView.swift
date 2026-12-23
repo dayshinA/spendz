@@ -1,9 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// The monthly cost of each category as bars, a link to the year ahead, then how saving towards the goals is going.
+/// The monthly cost of each category as a ring and bars, a link to the year ahead, then how saving towards the goals is going.
 struct InsightsView: View {
-    @Environment(\.currency) private var currency
     let today: Date
 
     @Query private var payments: [Payment]
@@ -16,23 +15,24 @@ struct InsightsView: View {
         NavigationStack {
             List {
                 if !items.isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Monthly cost")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Text(totals.monthlyCost, format: .money(in: currency))
-                            .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        Text("\(totals.yearlyCost, format: .money(in: currency)) a year")
-                            .foregroundStyle(.secondary)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .listRowBackground(Color.clear)
+                    CategoryDonut(items: items, totals: totals)
+                        .listRowBackground(Color.clear)
 
                     Section {
                         NavigationLink {
                             YearAheadView(today: today)
                         } label: {
-                            Label("Year ahead", systemImage: "calendar")
+                            HStack(spacing: 12) {
+                                IconTile(systemImage: "calendar", color: .balanceTop)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Year ahead")
+                                        .font(.headline)
+                                    Text("See your expensive months coming")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            .accessibilityElement(children: .combine)
                         }
                     }
 
@@ -49,6 +49,8 @@ struct InsightsView: View {
                 }
             }
             .monospacedDigit()
+            .headerProminence(.increased)
+            .screenBackground()
             .overlay {
                 if items.isEmpty && goals.isEmpty {
                     ContentUnavailableView(

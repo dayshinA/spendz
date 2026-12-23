@@ -3,6 +3,7 @@ import SwiftUI
 /// What is saved towards every goal together, or an invitation to start one. Opens the goals.
 struct SavingsCard: View {
     @Environment(\.currency) private var currency
+    @ScaledMetric private var ringSize = 48
     let goals: [SavingsGoal]
     let today: Date
 
@@ -10,32 +11,35 @@ struct SavingsCard: View {
         NavigationLink {
             SavingsGoalsView(today: today)
         } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
+            HStack(spacing: 12) {
+                if goals.isEmpty {
                     IconTile(systemImage: "target", color: .green)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Savings goals")
+                } else {
+                    ProgressRing(value: SavingsTotals(goals: goals).share, lineWidth: 6) {
+                        Image(systemName: "target")
                             .font(.headline)
-                        summary
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.green)
                     }
-                    Spacer()
-                    Image(systemName: "chevron.forward")
-                        .font(.footnote.bold())
-                        .foregroundStyle(.tertiary)
-                        .accessibilityHidden(true)
+                    .frame(width: ringSize, height: ringSize)
+                    .accessibilityHidden(true)
                 }
-                if !goals.isEmpty {
-                    ProgressView(value: SavingsTotals(goals: goals).share)
-                        .tint(.green)
-                        .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Savings goals")
+                        .font(.headline)
+                    summary
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
+                Spacer()
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.bold())
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
             .monospacedDigit()
             .card()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.card)
     }
 
     private var summary: Text {

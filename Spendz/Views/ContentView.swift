@@ -6,6 +6,11 @@ struct ContentView: View {
     @Query private var profiles: [Profile]
     @AppStorage(Appearance.storageKey) private var appearance = Appearance.system
 
+    init() {
+        // Not in the app's own init, where it is early enough to lose the accent colour.
+        NavigationTitleStyle.apply()
+    }
+
     var body: some View {
         Group {
             if let profile = profiles.first {

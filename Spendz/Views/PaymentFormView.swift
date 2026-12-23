@@ -152,6 +152,7 @@ struct PaymentFormView: View {
                 flagsSection
                 ReminderSection(isOn: $hasReminder)
             }
+            .screenBackground()
             .navigationTitle(payment == nil ? "New payment" : "Edit payment")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

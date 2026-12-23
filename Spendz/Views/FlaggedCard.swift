@@ -27,6 +27,6 @@ struct FlaggedCard: View {
             }
             .card()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.card)
     }
 }

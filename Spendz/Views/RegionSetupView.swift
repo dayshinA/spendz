@@ -17,6 +17,7 @@ struct RegionSetupView: View {
             .listRowBackground(Color.clear)
             RegionPickers(country: $country, currency: $currency)
         }
+        .screenBackground()
         .navigationTitle("Country and currency")
         .safeAreaInset(edge: .bottom) {
             SetupButton(title: "Next") { isChoosingAccounts = true }

@@ -3,24 +3,27 @@ import SwiftUI
 /// A goal's name, how much is saved and what it still needs each month.
 struct SavingsGoalRow: View {
     @Environment(\.currency) private var currency
+    @ScaledMetric private var ringSize = 56
     let goal: SavingsGoal
     let today: Date
 
     var body: some View {
         let progress = SavingsProgress(goal: goal, from: today)
 
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
+        HStack(spacing: 14) {
+            ProgressRing(value: progress.share, lineWidth: 6) {
+                Text(progress.share, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
+                    .font(.caption.bold())
+                    .minimumScaleFactor(0.6)
+                    .padding(6)
+            }
+            .frame(width: ringSize, height: ringSize)
+            // VoiceOver reads the goal's name before its percentage.
+            .accessibilitySortPriority(-1)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(goal.name)
                     .font(.headline)
-                Spacer()
-                Text(progress.share, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
-                    .font(.headline)
-            }
-            ProgressView(value: progress.share)
-                .tint(.green)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+                    .foregroundStyle(Color.primary)
                 Text("\(goal.saved, format: .money(in: currency)) of \(goal.target, format: .money(in: currency))")
                 status(progress)
             }
@@ -29,6 +32,8 @@ struct SavingsGoalRow: View {
         }
         .monospacedDigit()
         .padding(.vertical, 4)
+        // Lines up with the name rather than the percentage in the ring.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in ringSize + 14 }
         .accessibilityElement(children: .combine)
     }
 

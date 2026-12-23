@@ -48,7 +48,13 @@ struct PaymentFlagsView: View {
                 .foregroundStyle(.orange)
                 .accessibilityHidden(true)
             title
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
-        .font(.subheadline)
+        .font(.caption.weight(.medium))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(.orange.opacity(0.15), in: .capsule)
+        .padding(.top, 2)
     }
 }

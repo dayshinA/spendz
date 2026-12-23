@@ -31,6 +31,7 @@ struct CategoryPaymentsView: View {
                 ContentUnavailableView("No payments in this category", systemImage: category.systemImage)
             }
         }
+        .screenBackground()
         .navigationTitle(Text(category.title))
         .navigationBarTitleDisplayMode(.inline)
     }

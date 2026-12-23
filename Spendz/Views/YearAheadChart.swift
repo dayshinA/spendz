@@ -13,8 +13,8 @@ struct YearAheadChart: View {
                 y: .value("Cost", month.total),
                 width: .fixed(14)
             )
-            .cornerRadius(4)
-            .foregroundStyle(month.isExpensive ? AnyShapeStyle(.orange) : AnyShapeStyle(.tint))
+            .cornerRadius(7)
+            .foregroundStyle(month.isExpensive ? AnyShapeStyle(.orange.gradient) : AnyShapeStyle(Color.accentColor.gradient))
             .accessibilityLabel(Text(month.start, format: .dateTime.month(.wide).year()))
             .accessibilityValue(Text(month.total, format: .money(in: currency)))
         }

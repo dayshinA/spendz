@@ -43,6 +43,8 @@ struct SavingsGoalDetailView: View {
             }
         }
         .monospacedDigit()
+        .headerProminence(.increased)
+        .screenBackground()
         .navigationTitle("Goal")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -72,18 +74,24 @@ struct SavingsGoalDetailView: View {
 
     private func header(_ goal: SavingsGoal, _ progress: SavingsProgress) -> some View {
         Section {
-            VStack(spacing: 8) {
-                IconTile(systemImage: "target", color: .green)
+            VStack(spacing: 16) {
                 Text(goal.name)
                     .font(.title2.bold())
                     .multilineTextAlignment(.center)
-                Text(goal.saved, format: .money(in: currency))
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                Text("saved of \(goal.target, format: .money(in: currency))")
-                    .foregroundStyle(.secondary)
-                ProgressView(value: progress.share)
-                    .tint(.green)
-                    .accessibilityHidden(true)
+                ProgressRing(value: progress.share, lineWidth: 16) {
+                    VStack(spacing: 2) {
+                        AmountText(goal.saved)
+                        Text("saved of \(goal.target, format: .money(in: currency))")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                    }
+                    // The ring stays the same size, so larger text would run over it.
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .padding(28)
+                }
+                .frame(width: 220, height: 220)
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)

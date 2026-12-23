@@ -19,7 +19,7 @@ struct HomeView: View {
 
         NavigationStack {
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: 20) {
                     BalanceCard(
                         income: incomes.first,
                         totals: totals,
@@ -27,6 +27,9 @@ struct HomeView: View {
                         today: today,
                         onEdit: { isEditingIncome = true }
                     )
+                    if !payments.isEmpty {
+                        TotalsRow(totals: totals)
+                    }
                     if let ableToSave = AbleToSave(
                         income: incomes.first, payments: payments, goals: goals, from: today
                     ) {
@@ -44,7 +47,6 @@ struct HomeView: View {
                             Text("Tap + to add your subscriptions, direct debits, standing orders and bills.")
                         }
                     } else {
-                        TotalsRow(totals: totals)
                         if !flagged.payments.isEmpty {
                             FlaggedCard(flagged: flagged, today: today)
                         }
@@ -56,7 +58,7 @@ struct HomeView: View {
                 }
                 .padding()
             }
-            .background(Color(.systemGroupedBackground))
+            .background(.canvas)
             .navigationTitle(profiles.first.map { "Welcome, \($0.name)" } ?? "Home")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -77,21 +79,27 @@ struct HomeView: View {
     }
 
     private var nextUp: some View {
-        let items = UpcomingPayments(payments: payments, in: .month, from: today).items.prefix(3)
+        let items = UpcomingPayments(payments: payments, in: .month, from: today).items.prefix(6)
         return DashboardSection("Next up this month", seeAll: { selectedTab = .upcoming }) {
             if items.isEmpty {
                 Label("Nothing left to pay", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.secondary)
-            }
-            ForEach(items) { item in
-                NavigationLink(value: item.payment.id) {
-                    PaymentRow(
-                        payment: item.payment,
-                        today: today,
-                        subtitle: Text(DueDay.title(for: item.date, today: today))
-                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .card()
+            } else {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 12) {
+                        ForEach(items) { item in
+                            NavigationLink(value: item.payment.id) {
+                                NextUpCard(item: item, today: today)
+                            }
+                            .buttonStyle(.card)
+                        }
+                    }
                 }
-                .buttonStyle(.plain)
+                .scrollIndicators(.hidden)
+                // Lets the cards and their shadows reach the edges of the screen.
+                .scrollClipDisabled()
             }
         }
     }
@@ -99,12 +107,15 @@ struct HomeView: View {
     private var topCategories: some View {
         let items = CategoryBreakdown(payments: payments, on: today).items
         return DashboardSection("Where it goes", seeAll: { selectedTab = .insights }) {
-            ForEach(items.prefix(3)) { item in
-                NavigationLink(value: item.category) {
-                    CategoryRow(item: item, highestCost: items.first?.monthlyCost ?? 0)
+            VStack(spacing: 18) {
+                ForEach(items.prefix(3)) { item in
+                    NavigationLink(value: item.category) {
+                        CategoryRow(item: item, highestCost: items.first?.monthlyCost ?? 0)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
+            .card()
         }
     }
 }

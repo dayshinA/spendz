@@ -106,6 +106,7 @@ struct SavingsGoalFormView: View {
                 }
             }
             .monospacedDigit()
+            .screenBackground()
             .navigationTitle(goal == nil ? "New goal" : "Edit goal")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

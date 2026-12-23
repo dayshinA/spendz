@@ -39,6 +39,8 @@ struct PaymentListView: View {
                     }
                 }
             }
+            .headerProminence(.increased)
+            .screenBackground()
             .overlay {
                 if payments.isEmpty {
                     ContentUnavailableView {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A titled card on the dashboard, with a button that opens the tab holding the full version.
+/// A titled part of the dashboard, with a button that opens the tab holding the full version.
 struct DashboardSection<Content: View>: View {
     private let title: LocalizedStringKey
     private let seeAll: () -> Void
@@ -22,11 +22,7 @@ struct DashboardSection<Content: View>: View {
                 Button("See all", action: seeAll)
                     .font(.subheadline.weight(.semibold))
             }
-            VStack(alignment: .leading, spacing: 16) {
-                content
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .card()
+            content
         }
     }
 }

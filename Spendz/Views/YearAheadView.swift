@@ -13,16 +13,11 @@ struct YearAheadView: View {
 
         List {
             Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Average month")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    Text(year.monthlyAverage, format: .money(in: currency))
-                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    Text("\(year.total, format: .money(in: currency)) over 12 months")
-                        .foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
+                HeadlineFigure(
+                    title: "Average month",
+                    amount: year.monthlyAverage,
+                    detail: Text("\(year.total, format: .money(in: currency)) over 12 months")
+                )
                 .listRowBackground(Color.clear)
             }
             Section {
@@ -54,6 +49,8 @@ struct YearAheadView: View {
             }
         }
         .monospacedDigit()
+        .headerProminence(.increased)
+        .screenBackground()
         .navigationTitle("Year ahead")
         .navigationBarTitleDisplayMode(.inline)
     }

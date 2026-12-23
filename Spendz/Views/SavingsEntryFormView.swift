@@ -46,6 +46,7 @@ struct SavingsEntryFormView: View {
                 }
             }
             .monospacedDigit()
+            .screenBackground()
             .navigationTitle(direction == .add ? "Add money" : "Take money out")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

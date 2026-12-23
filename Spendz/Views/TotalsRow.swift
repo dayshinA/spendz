@@ -23,7 +23,7 @@ struct TotalsRow: View {
     private func tile(_ title: LocalizedStringKey, _ value: Text) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.caption)
+                .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
             value
                 .font(.subheadline.bold())

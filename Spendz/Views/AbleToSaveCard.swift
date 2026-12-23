@@ -10,13 +10,13 @@ struct AbleToSaveCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                IconTile(systemImage: "banknote.fill", color: .accentColor)
+                IconTile(systemImage: "banknote.fill", color: .balanceTop)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Able to save each month")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Text(ableToSave.monthly, format: .money(in: currency))
-                        .font(.title3.bold())
+                        .font(.title2.bold())
                 }
             }
             .accessibilityElement(children: .combine)
