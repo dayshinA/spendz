@@ -115,6 +115,11 @@ struct PaymentFormView: View {
                         } label: {
                             Label("Choose a common payment", systemImage: "text.badge.plus")
                         }
+                        NavigationLink {
+                            ImportStatementView { dismiss() }
+                        } label: {
+                            Label("Import a bank statement", systemImage: "doc.text.magnifyingglass")
+                        }
                     } footer: {
                         Text("Or fill in the details yourself.")
                     }

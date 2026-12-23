@@ -6,7 +6,7 @@ Built for the owner's girlfriend first, then friends via TestFlight. It is also 
 
 ## Phase 1 (current): on-device only
 
-Everything lives on the phone with SwiftData. No backend, no network calls, no iCloud. All data is typed in by the user.
+Everything lives on the phone with SwiftData. No backend, no network calls, no iCloud. All data is typed in by the user, or read from a statement file they choose.
 
 The app records direct debits; it cannot create or cancel them. Only the company or the bank can. Offer a link to the bank or the company's cancel page instead.
 
@@ -15,7 +15,7 @@ The app records direct debits; it cannot create or cancel them. Only the company
 Build one feature at a time, in this order. Each one ends with a working app, passing tests and its box ticked here. Tick the box as part of the feature's own work, as soon as its "Done when" line is met. Don't build ahead: a field, model or screen arrives with the feature that first needs it.
 
 - [x] **1. Add and list payments**: replace the template `Item` with a `Payment` model: name, amount, frequency (weekly, fortnightly, monthly, quarterly, yearly), payment date, type (subscription, direct debit, standing order, bill), category, paying account or card, notes. One list of every payment, an add form, and swipe to delete.
-  - Needs: nothing. Unlocks: 2, 3, 5, 12, 16, 17.
+  - Needs: nothing. Unlocks: 2, 3, 5, 12, 16, 17, 21.
   - Done when: a payment added in the form is still listed after relaunching the app.
 - [x] **2. Edit a payment**: tap a payment to open it in the same form.
   - Needs: 1. Unlocks: 8, 9.
@@ -60,7 +60,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
   - Needs: 3, 5, 8, 10. Unlocks: nothing further.
   - Done when: tests cover a cancelled payment and one past its end date leaving the totals, upcoming payments and reminders, and the amount saved since cancelling.
 - [x] **16. Quick add**: pick a common payment from a list built into the app, which fills in the name, type, category and cancel link. The user types the price and date.
-  - Needs: 1, 8. Unlocks: nothing further.
+  - Needs: 1, 8. Unlocks: 21.
   - Done when: picking one fills in the add form, every field can still be changed, and a payment can still be added from scratch.
 - [ ] **17. Backup and restore**: save all data to a file the user keeps, and restore from it.
   - Needs: 1, 12. Unlocks: nothing further.
@@ -74,6 +74,12 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **20. Year ahead**: what leaves in each of the next 12 months as bars, pointing out the expensive months, and how much to set aside each month for yearly bills.
   - Needs: 5. Unlocks: nothing further.
   - Done when: tests cover a yearly payment landing in the right month, and the bars adding up to the year's payments.
+- [x] **21. Import a CSV statement**: open a bank statement saved as CSV, find the payments that repeat, and tick the ones to add. It works for any bank: the layout (separator, columns, date format, money in and out) is worked out from the file, with no code for specific banks, and the user is asked when it isn't clear. The file is read on the phone and not kept.
+  - Needs: 1, 16. Unlocks: 22.
+  - Done when: tests cover made-up UK, Ghana and US statements in different layouts, an unclear date order asking the user, and a file that isn't a statement; and nothing is saved until the user confirms.
+- [ ] **22. Import a PDF statement**: the same import from a PDF, for banks that don't offer CSV. Only the reading of the file is new; finding and confirming payments is shared with 21.
+  - Needs: 21. Unlocks: nothing further.
+  - Done when: tests cover made-up PDF statements in different layouts finding the same payments as their CSV versions, and a PDF with no readable text explaining why it can't be imported.
 
 **Milestones**: after 4 the app answers its three main questions (how many, what they cost, what's left), so it goes on the owner's girlfriend's phone for feedback. After 10 it is ready for friends; TestFlight also needs the paid account.
 
@@ -98,6 +104,7 @@ Storing friends' financial data means GDPR, a privacy policy, encrypted backups 
 - An income keeps the `amount` of one pay and its `schedule`. Monthly figures use `monthlyAmount`, the monthly equivalent; left until payday uses the one pay. A year counts as 52 weeks, for pay and payments alike.
 - The year ahead counts real payment dates over 12 calendar months, starting with all of the current one, so its total can differ slightly from the yearly cost. A month is expensive when it costs at least a fifth more than the average.
 - Calculations live in plain types under `Logic/`, separate from views, and are covered by Swift Testing tests.
+- A statement import has no code for specific banks. `StatementFinder` works out the layout from the cells, then the headings, then whether the balance adds up, and records a `StatementDoubt` for anything the user has to settle. The file stays in memory only. The CSV reader is our own because Apple's TabularData rejects files whose rows differ in length.
 - Minimum iOS is 18.0, so friends on older iOS can install it.
 - Signing uses a free Personal Team: capabilities that need the paid Apple Developer Program (iCloud, push notifications, App Groups) fail to sign. A widget sharing data with the app needs App Groups, so it waits for the paid account.
 - Bundle ID prefix: `com.dayshinandan`.
@@ -119,11 +126,11 @@ docs/          architecture notes and decisions
 
 ## App layout
 
-Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, able to save, savings goals, totals, flags, what's next, top categories), **Payments** (every active payment by type, then the cancelled and ended ones), **Upcoming** (this week or month, by day) and **Insights** (the year ahead, cost by category, savings by month, and whether each goal is on track). Rows open a detail screen with a back button; adding and editing happen in sheets. The colours (accent, balance card, screen background, cards) are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`. Give new lists and forms `.screenBackground()`, panels `.card()`, and headline amounts `AmountText`, so every screen keeps one look.
+Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, able to save, savings goals, totals, flags, what's next, top categories), **Payments** (every active payment by type, then the cancelled and ended ones), **Upcoming** (this week or month, by day) and **Insights** (the year ahead, cost by category, savings by month, and whether each goal is on track). Rows open a detail screen with a back button; adding and editing happen in sheets. The add form also leads to the common payments and the statement import. The colours (accent, balance card, screen background, cards) are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`. Give new lists and forms `.screenBackground()`, panels `.card()`, and headline amounts `AmountText`, so every screen keeps one look.
 
 The app opens on a short splash screen that starts the same as the system launch screen (`Spendz-Info.plist`), so keep the two matching. While there is no `Profile`, on first start or after deleting the Spendz account, three introduction pages come next, then the setup. It asks for a name, a country and currency, and the accounts payments leave from. All of them can be changed later in Settings, opened from Home, along with light or dark mode. Settings can also delete the user's Spendz account, which erases all their data and returns to the introduction. A payment's account is optional, and deleting an account keeps its payments.
 
-UI tests launch the app with `-testStore <name>`, which gives each test its own empty store (debug builds only).
+UI tests launch the app with `-testStore <name>`, which gives each test its own empty store, and `-testStatement <base64>` to import a file without the system's file picker (debug builds only).
 
 ## How to write code here
 

@@ -264,6 +264,44 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testImportingAStatementAddsOnlyTheTickedPayments() throws {
+        // No day is above the 12th, so the date order has to be asked.
+        let rows = ["05/01/2026", "05/02/2026", "05/03/2026"].flatMap {
+            ["\($0),NETFLIX.COM 866579,-9.99", "\($0),ACME GYM,-20.00"]
+        }
+        let file = Data((["Date,Description,Amount"] + rows).joined(separator: "\n").utf8)
+        // Encoded, as line breaks don't survive in a launch argument.
+        app.launchArguments += ["-testStatement", file.base64EncodedString()]
+        launchPastSetup()
+        app.buttons["Add payment"].tap()
+        XCTAssertTrue(app.buttons["Import a bank statement"].appears())
+        app.buttons["Import a bank statement"].tap()
+        // The button only responds once the screen has finished sliding in.
+        XCTAssertTrue(app.navigationBars["Import a statement"].appears())
+        XCTAssertTrue(app.buttons["Choose a file"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        app.buttons["Choose a file"].tap()
+
+        XCTAssertTrue(app.navigationBars["Check the statement"].appears())
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "5 January 2026")).firstMatch.exists)
+        tapWhenVisible("Find payments")
+        XCTAssertTrue(app.buttons["Add 2"].appears())
+        app.switches["Add Acme Gym"].tap()
+        XCTAssertTrue(app.buttons["Add 1"].appears())
+        picker("Netflix").tap()
+        XCTAssertTrue(app.navigationBars["Correct payment"].appears())
+        type(" Family", into: "Name")
+        goBack()
+        XCTAssertTrue(app.buttons["Add 1"].appears())
+        app.buttons["Add 1"].tap()
+
+        XCTAssertTrue(app.navigationBars[homeTitle].appears())
+        open(tab: "Payments")
+        XCTAssertTrue(picker("Netflix Family").appears())
+        XCTAssertTrue(picker("Netflix Family").label.contains("9.99"))
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Acme Gym")).firstMatch.exists)
+        app.terminate()
+    }
+
     private func tapWhenVisible(_ name: String) {
         let button = app.buttons[name]
         for _ in 0..<5 where !button.isHittable { app.swipeUp() }
