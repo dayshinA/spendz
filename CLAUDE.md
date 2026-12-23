@@ -71,7 +71,7 @@ Build one feature at a time, in this order. Each one ends with a working app, pa
 - [x] **19. More pay schedules**: income paid weekly, fortnightly, every four weeks or monthly, converted to a monthly equivalent.
   - Needs: 6, 13. Unlocks: nothing further.
   - Done when: tests cover the next payday and the monthly income for each schedule.
-- [ ] **20. Year ahead**: what leaves in each of the next 12 months as bars, pointing out the expensive months, and how much to set aside each month for yearly bills.
+- [x] **20. Year ahead**: what leaves in each of the next 12 months as bars, pointing out the expensive months, and how much to set aside each month for yearly bills.
   - Needs: 5. Unlocks: nothing further.
   - Done when: tests cover a yearly payment landing in the right month, and the bars adding up to the year's payments.
 
@@ -96,6 +96,7 @@ Storing friends' financial data means GDPR, a privacy policy, encrypted backups 
 - A cancelled payment, or one past its end date, is kept as history. Calculations take the day they are for and leave these out with `isActive(on:)`; only what already left the account before then still counts until payday.
 - A shared payment keeps its full `amount` and the user's `ownShare`. Calculations use `ownCost`, which is the share when there is one. Changing the share doesn't add to the price history.
 - An income keeps the `amount` of one pay and its `schedule`. Monthly figures use `monthlyAmount`, the monthly equivalent; left until payday uses the one pay. A year counts as 52 weeks, for pay and payments alike.
+- The year ahead counts real payment dates over 12 calendar months, starting with all of the current one, so its total can differ slightly from the yearly cost. A month is expensive when it costs at least a fifth more than the average.
 - Calculations live in plain types under `Logic/`, separate from views, and are covered by Swift Testing tests.
 - Minimum iOS is 18.0, so friends on older iOS can install it.
 - Signing uses a free Personal Team: capabilities that need the paid Apple Developer Program (iCloud, push notifications, App Groups) fail to sign. A widget sharing data with the app needs App Groups, so it waits for the paid account.
@@ -118,7 +119,7 @@ docs/          architecture notes and decisions
 
 ## App layout
 
-Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, able to save, savings goals, totals, flags, what's next, top categories), **Payments** (every active payment by type, then the cancelled and ended ones), **Upcoming** (this week or month, by day) and **Insights** (cost by category, savings by month, and whether each goal is on track). Rows open a detail screen with a back button; adding and editing happen in sheets. The accent colour and the balance card's colours are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`.
+Four tabs, each with its own navigation stack: **Home** (dashboard: what's left, able to save, savings goals, totals, flags, what's next, top categories), **Payments** (every active payment by type, then the cancelled and ended ones), **Upcoming** (this week or month, by day) and **Insights** (the year ahead, cost by category, savings by month, and whether each goal is on track). Rows open a detail screen with a back button; adding and editing happen in sheets. The accent colour and the balance card's colours are in the asset catalogue, and each category's icon and colour is in `PaymentCategory+Style.swift`.
 
 On first start, before there is a `Profile`, the setup asks for a name, a country and currency, and the accounts payments leave from. All of them can be changed later in Settings, opened from Home, along with light or dark mode. Settings can also delete the user's Spendz account, which erases all their data and returns to the setup. A payment's account is optional, and deleting an account keeps its payments.
 

@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// The monthly cost of each category as bars, then how saving towards the goals is going.
+/// The monthly cost of each category as bars, a link to the year ahead, then how saving towards the goals is going.
 struct InsightsView: View {
     @Environment(\.currency) private var currency
     let today: Date
@@ -27,6 +27,14 @@ struct InsightsView: View {
                     }
                     .accessibilityElement(children: .combine)
                     .listRowBackground(Color.clear)
+
+                    Section {
+                        NavigationLink {
+                            YearAheadView(today: today)
+                        } label: {
+                            Label("Year ahead", systemImage: "calendar")
+                        }
+                    }
 
                     Section("By category") {
                         ForEach(items) { item in
