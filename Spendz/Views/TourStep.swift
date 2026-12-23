@@ -40,7 +40,7 @@ enum TourStep: CaseIterable {
         case .savings: "Set a goal, like a holiday, and see how much to save each month. Spendz keeps track but never moves your money."
         case .payments: "Every payment you add is listed here. Tap one to change it, set a reminder or mark it as cancelled."
         case .upcoming: "See what will leave your account this week and this month."
-        case .insights: "See what you spend the most on, and which months will cost more."
+        case .insights: "Switch between your spending, income and savings, and see which months will cost more."
         case .settings: "Change your name, currency and accounts here. You can also take this tour again."
         }
     }

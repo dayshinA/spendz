@@ -271,6 +271,11 @@ final class PaymentUITests: XCTestCase {
         open(tab: "Insights")
         // New payments start in the Other category.
         XCTAssertTrue(picker("Other, ").appears())
+        app.buttons["Income"].tap()
+        XCTAssertTrue(app.staticTexts["No income to show"].appears())
+        app.buttons["Savings"].tap()
+        XCTAssertTrue(app.staticTexts["No savings yet"].appears())
+        XCTAssertTrue(picker("Year ahead").exists)
         app.terminate()
     }
 

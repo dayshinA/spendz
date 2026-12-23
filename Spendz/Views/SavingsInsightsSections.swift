@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Insights tab's savings: what was saved each month, and how each goal is going.
+/// The Insights screen's savings: what was saved each month, how each goal is going, and what cancelling has saved.
 struct SavingsInsightsSections: View {
     @Environment(\.currency) private var currency
     let goals: [SavingsGoal]
@@ -9,14 +9,39 @@ struct SavingsInsightsSections: View {
 
     var body: some View {
         let entries = goals.flatMap(\.entries)
-        let extraMonthly = FlaggedPayments(payments: payments, on: today).monthlyForGoals
+        let cancelled = CancelledSavings(payments: payments, on: today).amount
 
+        if goals.isEmpty && cancelled == 0 {
+            ContentUnavailableView(
+                "No savings yet",
+                systemImage: "target",
+                description: Text("Add a savings goal on Home, or cancel a payment, to see what you save.")
+            )
+            .listRowBackground(Color.clear)
+        }
         if !entries.isEmpty {
             Section("Saved each month") {
                 MonthlySavingsChart(months: MonthlySavings(entries: entries, monthCount: 6, from: today).months)
             }
         }
-        Section {
+        if !goals.isEmpty {
+            goalProgress
+        }
+        if cancelled > 0 {
+            Section {
+                HeadlineFigure(title: "Saved so far", amount: cancelled)
+            } header: {
+                Text("Saved by cancelling")
+            } footer: {
+                Text("What your cancelled payments would have cost you by now.")
+            }
+        }
+    }
+
+    private var goalProgress: some View {
+        let extraMonthly = FlaggedPayments(payments: payments, on: today).monthlyForGoals
+
+        return Section {
             ForEach(goals) { goal in
                 NavigationLink {
                     SavingsGoalDetailView(goalID: goal.id, today: today)
