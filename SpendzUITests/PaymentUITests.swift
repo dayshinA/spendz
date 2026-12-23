@@ -539,6 +539,34 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testASharedPaymentCountsOnlyTheUsersShare() throws {
+        launchPastSetup()
+        try addPayment()
+
+        try openPayment()
+        turnOn("Shared with someone")
+        // Half of 12.50 is filled in. A share has to be less than the amount.
+        XCTAssertEqual(app.textFields["Your share"].value as? String, "6.25")
+        let share = app.textFields["Your share"]
+        let delete = XCUIKeyboardKey.delete.rawValue
+        type(String(repeating: delete, count: 4) + "13", into: "Your share")
+        XCTAssertEqual(share.value as? String, "13")
+        XCTAssertTrue(app.buttons["Save"].wait(for: \.isEnabled, toEqual: false, timeout: 5))
+        share.typeText(String(repeating: delete, count: 2) + "4")
+        XCTAssertEqual(share.value as? String, "4")
+        XCTAssertTrue(app.buttons["Save"].wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        try closeForm(with: "Save")
+
+        try relaunch()
+        XCTAssertTrue(row.label.contains("£4.00"))
+        XCTAssertTrue(row.label.contains("of £12.50"))
+        open(tab: "Home")
+        XCTAssertTrue(savingRow("Monthly cost", "4.00").waitForExistence(timeout: 5))
+        try openDetails()
+        XCTAssertTrue(savingRow("Your share", "4.00").exists)
+        app.terminate()
+    }
+
     private func tapWhenVisible(_ name: String) {
         let button = app.buttons[name]
         for _ in 0..<5 where !button.isHittable { app.swipeUp() }
@@ -696,7 +724,11 @@ final class PaymentUITests: XCTestCase {
         if !element.isHittable || (keyboard.exists && element.frame.maxY > keyboard.frame.minY) {
             app.swipeUp()
             // A swipe can carry the field past the top of a long form.
-            if !element.wait(for: \.isHittable, toEqual: true, timeout: 2) { app.swipeDown(velocity: .slow) }
+            // One behind the navigation bar still counts as hittable, but the tap would land on the bar.
+            let isInView = element.wait(for: \.isHittable, toEqual: true, timeout: 2)
+            if !isInView || element.frame.minY < app.navigationBars.firstMatch.frame.maxY {
+                app.swipeDown(velocity: .slow)
+            }
         }
         XCTAssertTrue(element.wait(for: \.isHittable, toEqual: true, timeout: 5))
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()

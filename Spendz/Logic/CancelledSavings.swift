@@ -19,7 +19,7 @@ struct CancelledSavings {
                 lastDate: payment.endDate,
                 calendar: calendar
             ).dates(from: start, to: end)
-            return saved + payment.amount * Decimal(missed.count)
+            return saved + payment.ownCost * Decimal(missed.count)
         }
     }
 }

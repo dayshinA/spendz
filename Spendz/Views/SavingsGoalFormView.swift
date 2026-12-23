@@ -89,7 +89,7 @@ struct SavingsGoalFormView: View {
                         Picker("Paid in by", selection: $fundedBy) {
                             Text("Not set").tag(nil as Payment?)
                             ForEach(choices) { payment in
-                                Text("\(payment.name), \(payment.amount, format: .money(in: currency))")
+                                Text("\(payment.name), \(payment.ownCost, format: .money(in: currency))")
                                     .tag(payment as Payment?)
                             }
                         }

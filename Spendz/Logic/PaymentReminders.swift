@@ -12,6 +12,8 @@ struct PaymentReminders: Equatable {
         let kind: Kind
         let name: String
         let amount: Decimal
+        /// Nil when the payment isn't shared.
+        let ownShare: Decimal?
         /// The day the payment leaves, the trial ends or the payment ends.
         let dueDate: Date
         let remindAt: Date
@@ -53,6 +55,7 @@ struct PaymentReminders: Equatable {
                         kind: kind,
                         name: payment.name,
                         amount: payment.amount,
+                        ownShare: payment.ownShare,
                         dueDate: dueDate,
                         remindAt: remindAt
                     )

@@ -104,13 +104,16 @@ struct PaymentDetailView: View {
 
     private func details(_ payment: Payment) -> some View {
         Section {
+            if let ownShare = payment.ownShare {
+                LabeledContent("Your share", value: ownShare, format: .money(in: currency))
+            }
             if payment.isActive(on: today), let next = payment.schedule().nextDate(from: today) {
                 LabeledContent("Next payment", value: DueDay.title(for: next, today: today))
             }
             if payment.frequency != .monthly {
                 LabeledContent(
                     "Monthly cost",
-                    value: PaymentTotals(amount: payment.amount, frequency: payment.frequency).monthlyCost,
+                    value: PaymentTotals(amount: payment.ownCost, frequency: payment.frequency).monthlyCost,
                     format: .money(in: currency)
                 )
             }

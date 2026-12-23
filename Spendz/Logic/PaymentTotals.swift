@@ -10,7 +10,7 @@ struct PaymentTotals {
     init(payments: [Payment], on now: Date, calendar: Calendar = .current) {
         let payments = payments.active(on: now, calendar: calendar)
         count = payments.count
-        yearlyCost = payments.reduce(0) { $0 + $1.amount * $1.frequency.paymentsPerYear }
+        yearlyCost = payments.reduce(0) { $0 + $1.ownCost * $1.frequency.paymentsPerYear }
     }
 
     /// The cost of a single payment that may not be saved yet.

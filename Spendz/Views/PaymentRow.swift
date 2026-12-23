@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A payment with its category's icon, a line of detail, any flags and its price.
+/// A payment with its category's icon, a line of detail, any flags and what it costs the user.
 struct PaymentRow: View {
     @Environment(\.currency) private var currency
     let payment: Payment
@@ -21,9 +21,16 @@ struct PaymentRow: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(payment.amount, format: .money(in: currency))
+                // The user's share, so the rows add up to the totals.
+                Text(payment.ownCost, format: .money(in: currency))
                     .font(.headline)
                     .monospacedDigit()
+                if payment.ownShare != nil {
+                    Text("of \(payment.amount, format: .money(in: currency))")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
                 Text(payment.frequency.title)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

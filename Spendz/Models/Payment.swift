@@ -9,6 +9,8 @@ final class Payment {
     var name: String = ""
     /// Set through `changePrice`, so an old price is never lost.
     private(set) var amount: Decimal = Decimal.zero
+    /// The user's part of a payment they split with someone. Nil when they pay all of it.
+    var ownShare: Decimal? = nil
     var paymentDate: Date = Date.now
     /// The account it leaves from. Nil until the user picks one.
     var paidFrom: Account? = nil
@@ -52,6 +54,9 @@ final class Payment {
         set { categoryRaw = newValue.rawValue }
     }
 
+    /// What it costs the user each time, which is what every total counts.
+    var ownCost: Decimal { ownShare ?? amount }
+
     var isFlagged: Bool { isCancelSoon || trialEndDate != nil }
 
     /// The old prices, newest first. SwiftData doesn't keep a relationship in order.
@@ -62,6 +67,7 @@ final class Payment {
     init(
         name: String,
         amount: Decimal,
+        ownShare: Decimal? = nil,
         frequency: PaymentFrequency,
         paymentDate: Date,
         type: PaymentType,
@@ -75,6 +81,7 @@ final class Payment {
     ) {
         self.name = name
         self.amount = amount
+        self.ownShare = ownShare
         self.paymentDate = paymentDate
         self.notes = notes
         self.isCancelSoon = isCancelSoon

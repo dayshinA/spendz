@@ -32,7 +32,7 @@ struct UpcomingPayments {
             .sorted { $0.date < $1.date }
     }
 
-    var total: Decimal { items.reduce(0) { $0 + $1.payment.amount } }
+    var total: Decimal { items.reduce(0) { $0 + $1.payment.ownCost } }
 
     init(payments: [Payment], in period: UpcomingPeriod, from now: Date, calendar: Calendar = .current) {
         let today = calendar.startOfDay(for: now)

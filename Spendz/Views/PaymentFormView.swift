@@ -14,6 +14,8 @@ struct PaymentFormView: View {
     @State private var name: String
     // Kept as text: a value-bound field only updates on commit, and the decimal pad has no Return key.
     @State private var amountText: String
+    /// Nil when the payment isn't shared.
+    @State private var shareText: String?
     @State private var frequency: PaymentFrequency
     @State private var paymentDate: Date
     @State private var type: PaymentType
@@ -32,6 +34,7 @@ struct PaymentFormView: View {
         self.payment = payment
         _name = State(initialValue: payment?.name ?? "")
         _amountText = State(initialValue: payment.map { AmountParser.text(for: $0.amount) } ?? "")
+        _shareText = State(initialValue: payment?.ownShare.map { AmountParser.text(for: $0) })
         _frequency = State(initialValue: payment?.frequency ?? .monthly)
         _paymentDate = State(initialValue: payment?.paymentDate ?? .now)
         _type = State(initialValue: payment?.type ?? .subscription)
@@ -51,6 +54,22 @@ struct PaymentFormView: View {
 
     private var amount: Decimal? {
         AmountParser.parse(amountText)
+    }
+
+    /// Nil when it isn't shared, or when the typed share isn't less than the amount.
+    private var ownShare: Decimal? {
+        guard let amount, let shareText, let share = AmountParser.parse(shareText), share < amount else { return nil }
+        return share
+    }
+
+    private var isShareInvalid: Bool { shareText != nil && ownShare == nil }
+
+    private var isShared: Binding<Bool> {
+        // Most shared bills are split in two, so half is the likeliest share.
+        Binding { shareText != nil } set: {
+            let half = amount.map { AmountParser.text(for: ($0 / 2).rounded(scale: 2, .plain)) }
+            shareText = $0 ? half ?? "" : nil
+        }
     }
 
     private var isFlagged: Bool { isCancelSoon || trialEndDate != nil }
@@ -109,6 +128,7 @@ struct PaymentFormView: View {
                     }
                     DatePicker("Payment date", selection: $paymentDate, displayedComponents: .date)
                 }
+                sharedSection
                 Section {
                     Picker("Type", selection: $type) {
                         ForEach(PaymentType.allCases) { Text($0.title) }
@@ -140,7 +160,10 @@ struct PaymentFormView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
-                        .disabled(trimmedName.isEmpty || amount == nil || isCancelLinkInvalid || isEndDateInvalid)
+                        .disabled(
+                            trimmedName.isEmpty || amount == nil || isShareInvalid
+                                || isCancelLinkInvalid || isEndDateInvalid
+                        )
                 }
             }
             .alert("Couldn't save the payment", isPresented: $saveFailed) {
@@ -155,6 +178,23 @@ struct PaymentFormView: View {
         LabeledContent(title) {
             TextField(title, text: text)
                 .multilineTextAlignment(.trailing)
+        }
+    }
+
+    private var sharedSection: some View {
+        Section {
+            Toggle("Shared with someone", isOn: isShared)
+            if let shareText {
+                labeledField("Your share", text: Binding { shareText } set: { self.shareText = $0 })
+                    .keyboardType(.decimalPad)
+            }
+        } footer: {
+            if isShareInvalid, amount != nil, shareText?.isEmpty == false {
+                Text("Enter a share that is less than the amount.")
+                    .foregroundStyle(.red)
+            } else if shareText != nil {
+                Text("The amount above is the full price. Spendz only counts your share in your totals.")
+            }
         }
     }
 
@@ -194,7 +234,7 @@ struct PaymentFormView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
             if isFlagged, let amount {
-                let saving = PaymentTotals(amount: amount, frequency: frequency)
+                let saving = PaymentTotals(amount: ownShare ?? amount, frequency: frequency)
                 LabeledContent("Monthly saving", value: saving.monthlyCost, format: .money(in: currency))
                 LabeledContent("Yearly saving", value: saving.yearlyCost, format: .money(in: currency))
             }
@@ -226,6 +266,7 @@ struct PaymentFormView: View {
         if let payment {
             payment.name = trimmedName
             payment.changePrice(to: amount, frequency: frequency)
+            payment.ownShare = ownShare
             payment.paymentDate = paymentDate
             payment.type = type
             payment.category = category
@@ -241,6 +282,7 @@ struct PaymentFormView: View {
             let payment = Payment(
                 name: trimmedName,
                 amount: amount,
+                ownShare: ownShare,
                 frequency: frequency,
                 paymentDate: paymentDate,
                 type: type,

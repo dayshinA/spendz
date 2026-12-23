@@ -44,10 +44,17 @@ enum ReminderScheduler {
 
     private static func body(for item: PaymentReminders.Item, currency: Currency) -> String {
         let amount = item.amount.formatted(.money(in: currency))
+        let share = item.ownShare?.formatted(.money(in: currency))
         let day = item.dueDate.formatted(.dateTime.weekday(.wide).day().month(.wide))
         return switch item.kind {
-        case .payment: String(localized: "\(amount) leaves your account on \(day).")
-        case .trialEnd: String(localized: "Your free trial ends on \(day). Cancel before then to avoid paying \(amount).")
+        case .payment:
+            if let share {
+                // Someone else's account may pay the rest, so this doesn't say which account it leaves.
+                String(localized: "\(amount) is due on \(day). Your share is \(share).")
+            } else {
+                String(localized: "\(amount) leaves your account on \(day).")
+            }
+        case .trialEnd: String(localized: "Your free trial ends on \(day). Cancel before then to avoid paying \(share ?? amount).")
         case .end: String(localized: "This payment ends on \(day).")
         }
     }
