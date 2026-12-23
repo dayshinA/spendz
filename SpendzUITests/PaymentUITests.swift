@@ -251,6 +251,37 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testTheBalanceIsFollowedUntilPaydayAndNotKept() throws {
+        launchPastSetup()
+        tapWhenVisible("Will I make it to payday?, Check today's balance")
+        XCTAssertTrue(app.staticTexts["When's payday?"].appears())
+        goBack()
+        scrollUp(to: app.buttons["Add income"])
+        app.buttons["Add income"].tap()
+        XCTAssertTrue(app.textFields["Amount"].appears())
+        type("2000", into: "Amount")
+        pick("Day 1", from: "Payday")
+        app.buttons["Save"].tap()
+        // Due today, so it is always before payday.
+        try addPayment()
+        open(tab: "Home")
+
+        tapWhenVisible("Will I make it to payday?, Check today's balance")
+        XCTAssertTrue(app.textFields["Balance today"].appears())
+        type("10", into: "Balance today")
+        XCTAssertTrue(savingRow("Lowest point", "-£2.50").appears())
+        XCTAssertTrue(savingRow("You'd be up to", "£2.50 short").appears())
+        turnOn("Today's payments have left")
+        XCTAssertTrue(savingRow("Lowest point", "£10.00").appears())
+        XCTAssertTrue(app.staticTexts["You'd make it to payday"].appears())
+
+        goBack()
+        tapWhenVisible("Will I make it to payday?, Check today's balance")
+        XCTAssertTrue(app.textFields["Balance today"].appears())
+        XCTAssertEqual(app.textFields["Balance today"].value as? String, "Balance today")
+        app.terminate()
+    }
+
     func testTheCalculatorTriesNumbersAndCanStartAGoal() throws {
         launchPastSetup()
         app.buttons["Add income"].tap()

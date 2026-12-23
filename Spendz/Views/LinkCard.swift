@@ -1,19 +1,23 @@
 import SwiftUI
 
-/// Opens the calculator from Home.
-struct CalculatorCard: View {
-    let today: Date
+/// A card on Home that opens another screen.
+struct LinkCard<Destination: View>: View {
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
+    let systemImage: String
+    let color: Color
+    @ViewBuilder let destination: Destination
 
     var body: some View {
         NavigationLink {
-            CalculatorView(today: today)
+            destination
         } label: {
             HStack(spacing: 12) {
-                IconTile(systemImage: "plus.forwardslash.minus", color: .orange)
+                IconTile(systemImage: systemImage, color: color)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Calculator")
+                    Text(title)
                         .font(.headline)
-                    Text("Can I afford this?")
+                    Text(subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

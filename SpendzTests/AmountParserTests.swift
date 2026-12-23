@@ -21,6 +21,11 @@ struct AmountParserTests {
         #expect(AmountParser.parse(text, locale: uk) == nil)
     }
 
+    @Test func readsZeroOnlyWhereAllowed() {
+        #expect(AmountParser.parse("0", allowsZero: true, locale: uk) == 0)
+        #expect(AmountParser.parse("-5", allowsZero: true, locale: uk) == nil)
+    }
+
     @Test func writesEditableText() throws {
         let amount = try #require(Decimal(string: "1250.5"))
         #expect(AmountParser.text(for: amount, locale: uk) == "1250.50")

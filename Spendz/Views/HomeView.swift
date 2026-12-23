@@ -65,7 +65,18 @@ struct HomeView: View {
                         }
                         SavingsCard(goals: goals, today: today)
                             .tourTarget(.savings)
-                        CalculatorCard(today: today)
+                        LinkCard(
+                            title: "Will I make it to payday?", subtitle: "Check today's balance",
+                            systemImage: "chart.line.downtrend.xyaxis", color: .blue
+                        ) {
+                            PaydayForecastView(today: today)
+                        }
+                        LinkCard(
+                            title: "Calculator", subtitle: "Can I afford this?",
+                            systemImage: "plus.forwardslash.minus", color: .orange
+                        ) {
+                            CalculatorView(today: today)
+                        }
                         if payments.isEmpty {
                             ContentUnavailableView {
                                 Label("No payments yet", systemImage: "calendar.badge.plus")
