@@ -17,6 +17,12 @@ final class PaymentUITests: XCTestCase {
 
     func testSetupAsksForANameAndAccountsOnlyOnce() throws {
         app.launch()
+        XCTAssertTrue(app.staticTexts["Every payment in one place"].appears())
+        app.buttons["Next"].tap()
+        XCTAssertTrue(app.staticTexts["Know what's left"].appears())
+        app.buttons["Next"].tap()
+        XCTAssertTrue(app.buttons["Get started"].appears())
+        app.buttons["Get started"].tap()
         XCTAssertTrue(app.buttons["Continue"].appears())
         XCTAssertFalse(app.buttons["Continue"].isEnabled)
         enterDetails()
@@ -41,7 +47,7 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
-    func testDeletingTheAccountWarnsThenReturnsToTheSetup() throws {
+    func testDeletingTheAccountWarnsThenReturnsToTheIntroduction() throws {
         launchPastSetup()
         try addPayment()
         open(tab: "Home")
@@ -57,7 +63,7 @@ final class PaymentUITests: XCTestCase {
 
         delete.tap()
         app.alerts.buttons["Delete everything"].tap()
-        XCTAssertTrue(app.buttons["Continue"].appears())
+        XCTAssertTrue(app.buttons["Skip"].appears())
         app.terminate()
 
         launchPastSetup()
@@ -274,6 +280,8 @@ final class PaymentUITests: XCTestCase {
 
     private func launchPastSetup() {
         app.launch()
+        XCTAssertTrue(app.buttons["Skip"].appears())
+        app.buttons["Skip"].tap()
         enterDetails()
         app.buttons["Finish"].tap()
         XCTAssertTrue(app.navigationBars[homeTitle].appears())

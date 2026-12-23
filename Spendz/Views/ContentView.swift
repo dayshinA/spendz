@@ -1,10 +1,11 @@
 import SwiftData
 import SwiftUI
 
-/// The first-start setup until there is a profile, then the app.
+/// The splash screen, then the introduction and setup until there is a profile, or the app once there is one.
 struct ContentView: View {
     @Query private var profiles: [Profile]
     @AppStorage(Appearance.storageKey) private var appearance = Appearance.system
+    @State private var isShowingSplash = true
 
     init() {
         // Not in the app's own init, where it is early enough to lose the accent colour.
@@ -17,10 +18,18 @@ struct ContentView: View {
                 RootView()
                     .environment(\.currency, profile.currency)
             } else {
-                WelcomeView()
+                OnboardingView()
             }
         }
         .fontDesign(.rounded)
+        .overlay {
+            if isShowingSplash {
+                SplashView { isShowingSplash = false }
+                    .transition(.opacity)
+                    // The app below is ready, so taps go straight to it.
+                    .allowsHitTesting(false)
+            }
+        }
         .onChange(of: appearance, initial: true) { applyAppearance() }
     }
 
