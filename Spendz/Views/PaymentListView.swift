@@ -16,6 +16,14 @@ struct PaymentListView: View {
 
         NavigationStack {
             List {
+                if !payments.isEmpty {
+                    Section {
+                        TotalsRow(totals: PaymentTotals(payments: payments, on: today))
+                            // Room above and below, so that the row doesn't cut off the tiles' shadows.
+                            .listRowInsets(.init(top: 12, leading: 0, bottom: 12, trailing: 0))
+                            .listRowBackground(Color.clear)
+                    }
+                }
                 ForEach(PaymentType.allCases) { type in
                     let group = active.filter { $0.type == type }
                     if !group.isEmpty {

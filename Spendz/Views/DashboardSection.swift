@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// A titled part of the dashboard, with a button that opens the tab holding the full version.
+/// A titled part of the dashboard, with a button for the tab holding the full version, if there is one.
 struct DashboardSection<Content: View>: View {
     private let title: LocalizedStringKey
-    private let seeAll: () -> Void
+    private let seeAll: (() -> Void)?
     private let content: Content
 
-    init(_ title: LocalizedStringKey, seeAll: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+    init(_ title: LocalizedStringKey, seeAll: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
         self.title = title
         self.seeAll = seeAll
         self.content = content()
@@ -19,8 +19,10 @@ struct DashboardSection<Content: View>: View {
                     .font(.title3.bold())
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("See all", action: seeAll)
-                    .font(.subheadline.weight(.semibold))
+                if let seeAll {
+                    Button("See all", action: seeAll)
+                        .font(.subheadline.weight(.semibold))
+                }
             }
             content
         }

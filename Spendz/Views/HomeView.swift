@@ -1,21 +1,22 @@
 import SwiftData
 import SwiftUI
 
-/// The dashboard: what's left, what can be saved, what it all costs, what's due next and where the money goes.
+/// The dashboard: what's left on a purple top, what can be saved, what's due next and the tools.
 struct HomeView: View {
     let today: Date
     @Binding var selectedTab: AppTab
 
+    @Environment(\.self) private var environment
     @Environment(\.modelContext) private var modelContext
     @Environment(GuidedTour.self) private var tour: GuidedTour?
     @Query(sort: \Payment.name) private var payments: [Payment]
     @Query private var incomes: [Income]
     @Query private var profiles: [Profile]
     @Query private var goals: [SavingsGoal]
+    @State private var isAddingPayment = false
     @State private var isShowingIncomes = false
     @State private var isAddingIncome = false
     @State private var openIncome: Income?
-    @State private var isEditingSpending = false
     @State private var openOffer: SavingsOffer?
     @State private var offerFailed = false
     @State private var isShowingSettings = false
@@ -24,7 +25,6 @@ struct HomeView: View {
     var body: some View {
         let totals = PaymentTotals(payments: payments, on: today)
         let income = IncomeTotals(incomes: incomes, on: today)
-        let everydaySpending = profiles.first?.everydaySpending
         let offer = SavingsOffer(incomes: incomes, goals: goals, on: today)
         let flagged = FlaggedPayments(payments: payments, on: today)
 
@@ -32,7 +32,7 @@ struct HomeView: View {
             ScrollViewReader { scroll in
                 ScrollView {
                     VStack(spacing: 20) {
-                        BalanceCard(
+                        HomeHeader(
                             income: income,
                             mainPay: incomes.mainPay,
                             totals: totals,
@@ -43,67 +43,41 @@ struct HomeView: View {
                             onEdit: { isShowingIncomes = true },
                             onAddPayday: { openIncome = $0 }
                         )
-                        .tourTarget(.whatsLeft)
-                        if let offer {
-                            SavingsOfferCard(
-                                income: offer.income,
-                                onAccept: { openOffer = offer },
-                                onDecline: { decline(offer) }
-                            )
-                        }
-                        if !payments.isEmpty {
-                            TotalsRow(totals: totals)
-                        }
-                        if let ableToSave = AbleToSave(
-                            monthlyIncome: income.monthly, everydaySpending: everydaySpending,
-                            payments: payments, goals: goals, from: today
-                        ) {
-                            AbleToSaveCard(
-                                ableToSave: ableToSave,
-                                everydaySpending: everydaySpending,
-                                onEdit: { isEditingSpending = true }
-                            )
-                        }
-                        SavingsCard(goals: goals, today: today)
-                            .tourTarget(.savings)
-                        LinkCard(
-                            title: "Will I make it to payday?", subtitle: "Check today's balance",
-                            systemImage: "chart.line.downtrend.xyaxis", color: .blue
-                        ) {
-                            PaydayForecastView(today: today)
-                        }
-                        LinkCard(
-                            title: "Calculator", subtitle: "Can I afford this?",
-                            systemImage: "plus.forwardslash.minus", color: .orange
-                        ) {
-                            CalculatorView(today: today)
-                        }
-                        if !payments.isEmpty {
-                            Button { isCheckingStatement = true } label: {
-                                LinkCardLabel(
-                                    title: "Statement check-up", subtitle: "Has a price changed?",
-                                    systemImage: "doc.text.magnifyingglass", color: .teal
+                        .padding(.bottom, 10)
+                        .background { HomeHeaderBackground() }
+                        VStack(spacing: 20) {
+                            if let offer {
+                                SavingsOfferCard(
+                                    income: offer.income,
+                                    onAccept: { openOffer = offer },
+                                    onDecline: { decline(offer) }
                                 )
                             }
-                            .buttonStyle(.card)
-                        }
-                        if payments.isEmpty {
-                            ContentUnavailableView {
-                                Label("No payments yet", systemImage: "calendar.badge.plus")
-                            } description: {
-                                Text("Tap + to add your subscriptions, direct debits, standing orders and bills.")
-                            }
-                        } else {
                             if !flagged.payments.isEmpty {
                                 FlaggedCard(flagged: flagged, today: today)
                             }
-                            nextUp
-                            if totals.count > 0 {
-                                topCategories
+                            SavingsCard(
+                                ableToSave: AbleToSave(
+                                    monthlyIncome: income.monthly, everydaySpending: profiles.first?.everydaySpending,
+                                    payments: payments, goals: goals, from: today
+                                ),
+                                goals: goals,
+                                today: today
+                            )
+                            .tourTarget(.savings)
+                            if payments.isEmpty {
+                                ContentUnavailableView {
+                                    Label("No payments yet", systemImage: "calendar.badge.plus")
+                                } description: {
+                                    Text("Tap + to add your subscriptions, direct debits, standing orders and bills.")
+                                }
+                            } else {
+                                nextUp
                             }
+                            tools
                         }
+                        .padding([.horizontal, .bottom])
                     }
-                    .padding()
                 }
                 // Brings each step's target on screen, as the savings card can be below the fold.
                 .onChange(of: tour?.step) { _, step in
@@ -114,14 +88,30 @@ struct HomeView: View {
             .background(.canvas)
             .shrinksTabBar()
             .navigationTitle(profiles.first.map { "Welcome, \($0.name)" } ?? "Home")
+            .navigationBarTitleDisplayMode(.inline)
+            // Resolved here, as the bar's dark scheme would pick the dark mode purple and leave a seam.
+            .toolbarBackground(Color.balanceTop.resolve(in: environment), for: .navigationBar)
+            .toolbarBackgroundVisibility(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Settings", systemImage: "gearshape.fill") { isShowingSettings = true }
                 }
-                ToolbarItem(placement: .primaryAction) { AddPaymentButton() }
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Add payment", systemImage: "plus") { isAddingPayment = true }
+                        .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.circle)
+                        .tint(.white)
+                        .foregroundStyle(.balanceBottom)
+                }
             }
             .paymentDestinations(today: today)
             .navigationDestination(isPresented: $isShowingIncomes) { IncomesView() }
+            // Not on the button, as the form would take on the purple bar's white text.
+            .sheet(isPresented: $isAddingPayment) {
+                PaymentFormView()
+                    .fontDesign(.rounded)
+            }
             .sheet(isPresented: $isShowingSettings) {
                 SettingsView(name: profiles.first?.name ?? "")
                     .fontDesign(.rounded)
@@ -154,10 +144,6 @@ struct HomeView: View {
                 IncomeFormView(income: $0)
                     .fontDesign(.rounded)
             }
-            .sheet(isPresented: $isEditingSpending) {
-                EverydaySpendingFormView(spending: everydaySpending)
-                    .fontDesign(.rounded)
-            }
         }
     }
 
@@ -171,44 +157,62 @@ struct HomeView: View {
         }
     }
 
+    private var tools: some View {
+        DashboardSection("Tools") {
+            VStack(spacing: 0) {
+                NavigationLink {
+                    PaydayForecastView(today: today)
+                } label: {
+                    ToolRow(
+                        title: "Will I make it to payday?", subtitle: "Check today's balance",
+                        systemImage: "chart.line.downtrend.xyaxis"
+                    )
+                }
+                Divider()
+                NavigationLink {
+                    CalculatorView(today: today)
+                } label: {
+                    ToolRow(title: "Calculator", subtitle: "Can I afford this?", systemImage: "plus.forwardslash.minus")
+                }
+                if !payments.isEmpty {
+                    Divider()
+                    Button { isCheckingStatement = true } label: {
+                        ToolRow(
+                            title: "Statement check-up", subtitle: "Has a price changed?",
+                            systemImage: "doc.text.magnifyingglass"
+                        )
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 4)
+            .card(padding: 0)
+        }
+    }
+
     private var nextUp: some View {
-        let items = UpcomingPayments(payments: payments, in: .month, from: today).items.prefix(6)
-        return DashboardSection("Next up this month", seeAll: { selectedTab = .upcoming }) {
+        let items = UpcomingPayments(payments: payments, in: .month, from: today).items.prefix(3)
+        return DashboardSection("Next up", seeAll: { selectedTab = .upcoming }) {
             if items.isEmpty {
-                Label("Nothing left to pay", systemImage: "checkmark.circle.fill")
+                Label("Nothing left to pay this month", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .card()
             } else {
-                ScrollView(.horizontal) {
-                    HStack(spacing: 12) {
-                        ForEach(items) { item in
-                            NavigationLink(value: item.payment.id) {
-                                NextUpCard(item: item, today: today)
-                            }
-                            .buttonStyle(.card)
+                VStack(spacing: 0) {
+                    ForEach(items) { item in
+                        if item.id != items.first?.id { Divider() }
+                        NavigationLink(value: item.payment.id) {
+                            NextUpRow(item: item, today: today)
                         }
+                        .buttonStyle(.plain)
                     }
                 }
-                .scrollIndicators(.hidden)
-                // Lets the cards and their shadows reach the edges of the screen.
-                .scrollClipDisabled()
+                .padding(.horizontal, 18)
+                .padding(.vertical, 4)
+                .card(padding: 0)
             }
-        }
-    }
-
-    private var topCategories: some View {
-        let items = CategoryBreakdown(payments: payments, on: today).items
-        return DashboardSection("Where it goes", seeAll: { selectedTab = .insights }) {
-            VStack(spacing: 18) {
-                ForEach(items.prefix(3)) { item in
-                    NavigationLink(value: item.category) {
-                        CategoryRow(item: item, highestCost: items.first?.monthlyCost ?? 0)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .card()
         }
     }
 }

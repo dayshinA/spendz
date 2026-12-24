@@ -12,20 +12,16 @@ struct FlaggedCard: View {
         } label: {
             HStack(spacing: 12) {
                 IconTile(systemImage: "flag.fill", color: .orange)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Flagged payments")
-                        .font(.headline)
-                    Text("Cancel \(flagged.payments.count) to save \(flagged.saving.monthlyCost, format: .money(in: currency)) a month")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
+                Text("Cancel \(flagged.payments.count) to save \(flagged.saving.monthlyCost, format: .money(in: currency)) a month")
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
                 Spacer()
                 Image(systemName: "chevron.forward")
                     .font(.footnote.bold())
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
-            .card()
+            .card(padding: 14)
         }
         .buttonStyle(.card)
     }

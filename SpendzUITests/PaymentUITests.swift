@@ -146,9 +146,9 @@ final class PaymentUITests: XCTestCase {
         try addPayment()
         open(tab: "Home")
         for _ in 0..<3 { app.swipeUp() }
-        let lastRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Other")).firstMatch
-        XCTAssertTrue(lastRow.appears())
-        XCTAssertLessThan(lastRow.frame.maxY, barTop)
+        let lastTool = app.buttons["Statement check-up, Has a price changed?"]
+        XCTAssertTrue(lastTool.appears())
+        XCTAssertLessThan(lastTool.frame.maxY, barTop)
         app.terminate()
     }
 
@@ -333,7 +333,6 @@ final class PaymentUITests: XCTestCase {
         try relaunch()
         XCTAssertTrue(row.label.contains("Cancelled "))
         XCTAssertTrue(app.staticTexts["Cancelled and ended"].exists)
-        open(tab: "Home")
         XCTAssertTrue(savingRow("Payments", "0").appears())
         XCTAssertTrue(savingRow("Monthly cost", "0.00").exists)
         open(tab: "Upcoming")
@@ -344,7 +343,6 @@ final class PaymentUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Mark as cancelled"].appears())
         goBack()
         XCTAssertFalse(row.label.contains("Cancelled "))
-        open(tab: "Home")
         XCTAssertTrue(savingRow("Monthly cost", "12.50").appears())
         open(tab: "Upcoming")
         XCTAssertTrue(row.appears())
@@ -380,8 +378,7 @@ final class PaymentUITests: XCTestCase {
         try relaunch()
         XCTAssertTrue(row.label.contains("£4.00"))
         XCTAssertTrue(row.label.contains("of £12.50"))
-        open(tab: "Home")
-        XCTAssertTrue(savingRow("Monthly cost", "4.00").waitForExistence(timeout: 5))
+        XCTAssertTrue(savingRow("Monthly cost", "4.00").appears())
         try openDetails()
         XCTAssertTrue(savingRow("Your share", "4.00").exists)
         app.terminate()
@@ -583,13 +580,13 @@ final class PaymentUITests: XCTestCase {
         try figure("Left each month")
     }
 
-    /// Reads the amount at the end of a line on the Home tab's balance card.
+    /// Reads the amount at the end of a line at the top of the Home tab.
     private func figure(_ title: String) throws -> Decimal {
         open(tab: "Home")
         let figure = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
         scrollUp(to: figure)
         XCTAssertTrue(figure.appears())
-        // The payday row has a date before its amount.
+        // The payday line has a date before its amount.
         let amount = figure.label.split(separator: ", ").last ?? ""
         let digits = amount.filter { $0.isNumber || $0 == "." || $0 == "-" }
         return try XCTUnwrap(Decimal(string: digits))

@@ -3,11 +3,12 @@ import SwiftUI
 /// A large amount with fainter pence, so the pounds stand out.
 struct AmountText: View {
     @Environment(\.currency) private var currency
-    @ScaledMetric(relativeTo: .largeTitle) private var size = 44
+    @ScaledMetric private var size: CGFloat
     let amount: Decimal
 
-    init(_ amount: Decimal) {
+    init(_ amount: Decimal, size: CGFloat = 44) {
         self.amount = amount
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle)
     }
 
     var body: some View {
