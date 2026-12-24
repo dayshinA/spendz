@@ -27,7 +27,7 @@ enum BarItemFrame {
         for step: TourStep, in tabs: UITabBarController
     ) -> (any UIPopoverPresentationControllerSourceItem)? {
         switch step {
-        case .whatsLeft, .savings: nil
+        case .whatsLeft, .savings, .tools: nil
         case .settings: navigationItem(in: tabs)?.leadingItemGroups.first?.barButtonItems.first
         case .addPayment: navigationItem(in: tabs)?.trailingItemGroups.last?.barButtonItems.last
         case .payments, .upcoming, .insights: tabs.tabBar.selectedItem

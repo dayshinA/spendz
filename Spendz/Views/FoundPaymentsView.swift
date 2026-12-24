@@ -77,6 +77,7 @@ struct FoundPaymentsView: View {
         }
         .navigationTitle("Payments found")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.foundPayments)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Add \(selected.count)") { add(selected) }

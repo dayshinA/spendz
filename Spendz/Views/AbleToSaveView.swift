@@ -21,6 +21,10 @@ struct AbleToSaveView: View {
                 payments: payments, goals: goals, from: today
             ) {
                 HeadlineFigure(title: "Able to save each month", amount: ableToSave.monthly)
+                    .explained(by: .ableToSave(
+                        monthlyIncome: income, monthlyCost: PaymentTotals(payments: payments, on: today).monthlyCost,
+                        everydaySpending: everydaySpending
+                    ))
                     .listRowBackground(Color.clear)
                 Section("How it's worked out") {
                     LabeledContent("Income", value: income, format: .money(in: currency))
@@ -51,6 +55,7 @@ struct AbleToSaveView: View {
         .shrinksTabBar()
         .navigationTitle("Able to save")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.ableToSave)
         .sheet(isPresented: $isEditingSpending) {
             EverydaySpendingFormView(spending: everydaySpending)
                 .fontDesign(.rounded)
@@ -62,6 +67,7 @@ struct AbleToSaveView: View {
         Section {
             if ableToSave.shortfall > 0 {
                 warning("Your goals need \(ableToSave.goalsNeed, format: .money(in: currency)) a month, \(ableToSave.shortfall, format: .money(in: currency)) more than you can save.")
+                    .explained(by: .goalsNeed(ableToSave, goals: goals, payments: payments, from: today))
             } else if ableToSave.monthly < 0 {
                 warning("Your payments and everyday spending are higher than your income.")
             } else if ableToSave.goalsNeed > 0 {
@@ -70,6 +76,7 @@ struct AbleToSaveView: View {
                     systemImage: "checkmark.circle.fill"
                 )
                 .foregroundStyle(.green)
+                .explained(by: .goalsNeed(ableToSave, goals: goals, payments: payments, from: today))
             }
             if ableToSave.alreadyFunded > 0 {
                 Text("Payments linked to your goals already put aside \(ableToSave.alreadyFunded, format: .money(in: currency)) a month.")

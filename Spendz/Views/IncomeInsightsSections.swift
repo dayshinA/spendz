@@ -49,6 +49,7 @@ struct IncomeInsightsSections: View {
             ForEach(breakdown.items) { IncomeTagRow(item: $0) }
         } header: {
             Text("Income by source")
+                .explained(by: .incomeThisMonth(incomes: incomes, breakdown: breakdown, on: today, currency: currency))
         } footer: {
             if let left = breakdown.workPayLeft {
                 if left >= 0 {
@@ -84,6 +85,7 @@ struct IncomeInsightsSections: View {
             .accessibilityElement(children: .combine)
         } header: {
             Text("Already spoken for")
+                .explained(by: .shareOfIncome(monthlyIncome: monthlyIncome, monthlyCost: costs.monthlyCost))
         } footer: {
             Text("Counts your regular income, not one-off money.")
         }

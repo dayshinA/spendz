@@ -3,6 +3,7 @@ import SwiftUI
 
 /// What is still to leave the account this week or this month, day by day.
 struct UpcomingView: View {
+    @Environment(\.currency) private var currency
     let today: Date
 
     @Query private var payments: [Payment]
@@ -20,6 +21,7 @@ struct UpcomingView: View {
                     .pickerStyle(.segmented)
                     .listRowInsets(.init())
                     HeadlineFigure(title: "Still to leave", amount: upcoming.total)
+                        .explained(by: .upcoming(upcoming, currency: currency))
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)

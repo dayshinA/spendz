@@ -20,8 +20,12 @@ struct SavingsInsightsSections: View {
             .listRowBackground(Color.clear)
         }
         if !entries.isEmpty {
-            Section("Saved each month") {
-                MonthlySavingsChart(months: MonthlySavings(entries: entries, monthCount: 6, from: today).months)
+            let months = MonthlySavings(entries: entries, monthCount: 6, from: today).months
+            Section {
+                MonthlySavingsChart(months: months)
+            } header: {
+                Text("Saved each month")
+                    .explained(by: .savedEachMonth(months))
             }
         }
         if !goals.isEmpty {
@@ -30,6 +34,7 @@ struct SavingsInsightsSections: View {
         if cancelled > 0 {
             Section {
                 HeadlineFigure(title: "Saved so far", amount: cancelled)
+                    .explained(by: .cancelled(payments, on: today, currency: currency))
             } header: {
                 Text("Saved by cancelling")
             } footer: {
@@ -54,6 +59,7 @@ struct SavingsInsightsSections: View {
             }
         } header: {
             Text("Savings goals")
+                .explained(by: .finishDates(of: goals, extraMonthly: extraMonthly, from: today, currency: currency))
         } footer: {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Dates go by what you logged in the last three full months. A goal's first month isn't counted.")

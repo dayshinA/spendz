@@ -31,6 +31,7 @@ struct CommonPaymentsView: View {
         .screenBackground()
         .navigationTitle("Common payments")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.commonPayments)
     }
 
     private func row(_ payment: CommonPayment) -> some View {

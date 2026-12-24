@@ -57,6 +57,7 @@ struct FoundPaymentFormView: View {
         .screenBackground()
         .navigationTitle("Correct payment")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.correctPayment)
         .navigationBarBackButtonHidden(isNameEmpty || AmountParser.parse(amountText) == nil)
         .onChange(of: amountText) {
             if let amount = AmountParser.parse(amountText) { payment.amount = amount }

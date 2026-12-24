@@ -4,6 +4,14 @@ import Foundation
 struct SpendingSplit {
     enum Part: CaseIterable {
         case essentials, subscriptions, other
+
+        var title: LocalizedStringResource {
+            switch self {
+            case .essentials: "Essentials"
+            case .subscriptions: "Subscriptions"
+            case .other: "Everything else"
+            }
+        }
     }
 
     struct Item: Identifiable {

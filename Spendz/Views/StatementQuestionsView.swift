@@ -68,6 +68,7 @@ struct StatementQuestionsView: View {
         .screenBackground()
         .navigationTitle("Check the statement")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.statementQuestions)
     }
 
     private func row(_ transaction: Statement.Transaction) -> some View {

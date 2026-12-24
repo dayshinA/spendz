@@ -49,6 +49,7 @@ struct SavingsEntryFormView: View {
             .screenBackground()
             .navigationTitle(direction == .add ? "Add money" : "Take money out")
             .navigationBarTitleDisplayMode(.inline)
+            .screenGuide(.logMoney)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

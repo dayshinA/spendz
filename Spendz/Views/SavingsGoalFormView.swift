@@ -117,6 +117,7 @@ struct SavingsGoalFormView: View {
             .screenBackground()
             .navigationTitle(goal == nil ? "New goal" : "Edit goal")
             .navigationBarTitleDisplayMode(.inline)
+            .screenGuide(.goalForm)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

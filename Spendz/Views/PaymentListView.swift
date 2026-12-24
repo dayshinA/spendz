@@ -18,7 +18,11 @@ struct PaymentListView: View {
             List {
                 if !payments.isEmpty {
                     Section {
-                        TotalsRow(totals: PaymentTotals(payments: payments, on: today))
+                        VStack(alignment: .leading, spacing: 12) {
+                            TotalsRow(totals: PaymentTotals(payments: payments, on: today))
+                            CalculationButton(showsTitle: true) { .cost(of: payments, on: today, currency: currency) }
+                                .padding(.leading, 14)
+                        }
                             // Room above and below, so that the row doesn't cut off the tiles' shadows.
                             .listRowInsets(.init(top: 12, leading: 0, bottom: 12, trailing: 0))
                             .listRowBackground(Color.clear)
@@ -43,6 +47,7 @@ struct PaymentListView: View {
                     } footer: {
                         if saved > 0 {
                             Text("Cancelling has saved you \(saved, format: .money(in: currency)) so far.")
+                                .explained(by: .cancelled(stopped, on: today, currency: currency))
                         }
                     }
                 }

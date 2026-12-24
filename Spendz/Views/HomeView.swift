@@ -34,10 +34,9 @@ struct HomeView: View {
                     VStack(spacing: 20) {
                         HomeHeader(
                             income: income,
-                            mainPay: incomes.mainPay,
+                            incomes: incomes,
                             totals: totals,
                             payments: payments,
-                            hasOneOffIncome: incomes.contains { !$0.isRegular },
                             today: today,
                             onAdd: { isAddingIncome = true },
                             onEdit: { isShowingIncomes = true },
@@ -81,8 +80,9 @@ struct HomeView: View {
                 }
                 // Brings each step's target on screen, as the savings card can be below the fold.
                 .onChange(of: tour?.step) { _, step in
-                    guard let step, step.pointsAtCard else { return }
-                    withAnimation { scroll.scrollTo(step, anchor: step == .savings ? .bottom : .top) }
+                    let isLowDown = step == .savings || step == .tools
+                    // Back at the top for the other steps, and once the tour is over.
+                    withAnimation { scroll.scrollTo(isLowDown ? step : .whatsLeft, anchor: isLowDown ? .bottom : .top) }
                 }
             }
             .background(.canvas)
@@ -188,6 +188,7 @@ struct HomeView: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 4)
             .card(padding: 0)
+            .tourTarget(.tools)
         }
     }
 

@@ -25,6 +25,7 @@ struct CancelPaymentView: View {
             .screenBackground()
             .navigationTitle("Mark as cancelled")
             .navigationBarTitleDisplayMode(.inline)
+            .screenGuide(.cancelPayment)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

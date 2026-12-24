@@ -36,5 +36,6 @@ struct FlaggedPaymentsView: View {
         .shrinksTabBar()
         .navigationTitle("Flagged payments")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.flaggedPayments)
     }
 }

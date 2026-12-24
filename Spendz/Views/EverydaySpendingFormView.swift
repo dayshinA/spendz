@@ -25,6 +25,7 @@ struct EverydaySpendingFormView: View {
             .screenBackground()
             .navigationTitle("Everyday spending")
             .navigationBarTitleDisplayMode(.inline)
+            .screenGuide(.everydaySpending)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

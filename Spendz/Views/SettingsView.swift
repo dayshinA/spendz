@@ -49,9 +49,12 @@ struct SettingsView: View {
                     Section {
                         Button("Take the tour again") {
                             profile.needsTour = true
+                            profile.seenGuides = []
                             save()
                         }
                         .disabled(trimmedName.isEmpty)
+                    } footer: {
+                        Text("Also explains each screen again the next time you open it.")
                     }
                     deleteSection
                 }
@@ -59,6 +62,7 @@ struct SettingsView: View {
             .screenBackground()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            .screenGuide(.settings)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done", action: save)

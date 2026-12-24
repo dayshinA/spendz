@@ -9,6 +9,8 @@ final class Profile {
     var name: String = ""
     /// True until the guided tour is finished or skipped. False for profiles made before there was a tour.
     var needsTour: Bool = false
+    /// The screens already explained, as `ScreenGuide` raw values.
+    var seenGuides: [String] = []
     /// A month's food, travel and going out. Nil until the user sets it.
     var everydaySpending: Decimal? = nil
 

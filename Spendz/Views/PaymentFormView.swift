@@ -177,6 +177,7 @@ struct PaymentFormView: View {
             .screenBackground()
             .navigationTitle(payment == nil ? "New payment" : "Edit payment")
             .navigationBarTitleDisplayMode(.inline)
+            .screenGuide(.paymentForm)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -259,6 +260,10 @@ struct PaymentFormView: View {
             if isFlagged, let amount {
                 let saving = PaymentTotals(amount: ownShare ?? amount, frequency: frequency)
                 LabeledContent("Monthly saving", value: saving.monthlyCost, format: .money(in: currency))
+                    .explained(by: .cost(
+                        name: trimmedName.isEmpty ? String(localized: "This payment") : trimmedName,
+                        amount: ownShare ?? amount, frequency: frequency, currency: currency
+                    ))
                 LabeledContent("Yearly saving", value: saving.yearlyCost, format: .money(in: currency))
             }
         } header: {

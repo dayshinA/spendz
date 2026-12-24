@@ -85,6 +85,7 @@ struct IncomeFormView: View {
             .screenBackground()
             .navigationTitle("Income")
             .navigationBarTitleDisplayMode(.inline)
+            .screenGuide(.incomeForm)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -119,6 +120,7 @@ struct IncomeFormView: View {
                     format: .money(in: currency)
                 )
                 .monospacedDigit()
+                .explained(by: .monthlyPay(amount, schedule: schedule, currency: currency))
             }
             Toggle("The amount varies", isOn: $isUsualAmount)
         } footer: {

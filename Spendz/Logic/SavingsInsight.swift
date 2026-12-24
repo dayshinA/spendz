@@ -11,6 +11,8 @@ struct SavingsInsight {
     let status: Status
     /// The average of up to three full months. Nil until there is one.
     let monthlyPace: Decimal?
+    /// What the finish date counts on being saved each month: the pace, or the plan until there is one.
+    let monthlyRate: Decimal
     /// At the current pace, or from the plan until there is one. Nil when it would never be reached.
     let expectedFinish: Date?
     /// When it would be reached if the money from the flagged payments went to this goal too.
@@ -37,6 +39,7 @@ struct SavingsInsight {
 
         // A goal past its date has no monthly amount to fall back on.
         let rate = pace ?? (progress.isPastDate ? 0 : progress.monthlyNeeded)
+        monthlyRate = rate
         let today = calendar.startOfDay(for: now)
         let months = SavingsProgress.months(toSave: progress.remaining, at: rate)
         let finish = months.flatMap { calendar.date(byAdding: .month, value: $0, to: today) }

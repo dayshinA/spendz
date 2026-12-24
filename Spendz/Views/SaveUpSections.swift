@@ -68,9 +68,11 @@ struct SaveUpSections: View {
                         systemImage: "exclamationmark.triangle.fill"
                     )
                     .foregroundStyle(.orange)
+                    .explained(by: .newGoal(needs: result.progress.monthlyNeeded, now: now.ableToSave))
                 } else {
                     Label("This fits what you can save", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)
+                        .explained(by: .newGoal(needs: result.progress.monthlyNeeded, now: now.ableToSave))
                 }
             }
             Button("Make this a savings goal", systemImage: "target") { isAddingGoal = true }

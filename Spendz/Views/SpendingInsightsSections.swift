@@ -28,12 +28,15 @@ struct SpendingInsightsSections: View {
             )
             .listRowBackground(Color.clear)
 
-            Section("By category") {
+            Section {
                 ForEach(categories) { item in
                     NavigationLink(value: item.category) {
                         CategoryRow(item: item, highestCost: categories.first?.monthlyCost ?? 0)
                     }
                 }
+            } header: {
+                Text("By category")
+                    .explained(by: .cost(of: payments, on: today, currency: currency))
             }
             split
             biggest
@@ -42,18 +45,21 @@ struct SpendingInsightsSections: View {
     }
 
     private var split: some View {
-        Section {
-            ForEach(SpendingSplit(payments: payments, on: today).items) { SpendingSplitRow(item: $0) }
+        let items = SpendingSplit(payments: payments, on: today).items
+        return Section {
+            ForEach(items) { SpendingSplitRow(item: $0) }
         } header: {
             Text("Essentials and subscriptions")
+                .explained(by: .split(items))
         } footer: {
             Text("Essentials are housing, utilities, phone, insurance, transport and loans.")
         }
     }
 
     private var biggest: some View {
-        Section("Biggest over a year") {
-            ForEach(BiggestPayments(payments: payments, on: today).items) { item in
+        let items = BiggestPayments(payments: payments, on: today).items
+        return Section {
+            ForEach(items) { item in
                 NavigationLink(value: item.payment.id) {
                     YearlyAmountRow(
                         payment: item.payment,
@@ -62,6 +68,9 @@ struct SpendingInsightsSections: View {
                     )
                 }
             }
+        } header: {
+            Text("Biggest over a year")
+                .explained(by: .biggest(items, currency: currency))
         }
     }
 
@@ -81,6 +90,7 @@ struct SpendingInsightsSections: View {
                 }
             } header: {
                 Text("Price rises")
+                    .explained(by: .rises(rises, currency: currency))
             } footer: {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("You pay \(rises.yearlyTotal, format: .money(in: currency)) more a year than at the first prices you saved.")

@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Shows a month with a different amount for one of the regular incomes.
 struct NewPaySections: View {
+    @Environment(\.currency) private var currency
     let calculator: Calculator
 
     @State private var chosenID: UUID?
@@ -32,12 +33,17 @@ struct NewPaySections: View {
             }
             if let amount = AmountParser.parse(payText),
                let now = calculator.now, let after = calculator.changing(income, to: amount) {
-                Section("On the new pay") {
+                Section {
                     ChangeRow(
                         title: "Income used by payments",
                         now: percent(now.whatsLeft.committedShare), after: percent(after.whatsLeft.committedShare)
                     )
                     OutlookRows(now: now, after: after)
+                } header: {
+                    Text("On the new pay")
+                        .explained(by: .newPay(
+                            amount, for: income, calculator: calculator, after: after, currency: currency
+                        ))
                 }
             }
         }

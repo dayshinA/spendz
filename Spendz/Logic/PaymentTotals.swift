@@ -20,7 +20,7 @@ struct PaymentTotals {
     }
 }
 
-private extension PaymentFrequency {
+extension PaymentFrequency {
     /// Counts a year as 52 weeks.
     var paymentsPerYear: Decimal {
         switch self {

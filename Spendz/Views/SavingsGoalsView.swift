@@ -28,6 +28,7 @@ struct SavingsGoalsView: View {
         .shrinksTabBar()
         .navigationTitle("Savings goals")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.savingsGoals)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("Add goal", systemImage: "plus") { isAddingGoal = true }

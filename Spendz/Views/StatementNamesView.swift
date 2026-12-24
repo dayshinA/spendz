@@ -51,5 +51,6 @@ struct StatementNamesView: View {
         .screenBackground()
         .navigationTitle("Name on the statement")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.statementNames)
     }
 }

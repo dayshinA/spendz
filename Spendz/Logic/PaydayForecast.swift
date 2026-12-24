@@ -13,6 +13,8 @@ struct PaydayForecast {
         var id: Date { date }
     }
 
+    /// The balance it starts from.
+    let startBalance: Decimal
     /// From today to the day before payday.
     let days: [Day]
     let nextPayday: Date
@@ -40,6 +42,7 @@ struct PaydayForecast {
         let today = calendar.startOfDay(for: now)
         let payday = period.nextPayday
         nextPayday = payday
+        startBalance = balance
 
         // Spread over the whole pay period, so it matches what the calculator takes off.
         let periodLength = calendar.dateComponents([.day], from: period.lastPayday, to: payday).day ?? 1

@@ -51,6 +51,7 @@ struct PaydayForecastView: View {
         .shrinksTabBar()
         .navigationTitle("Until payday")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.paydayForecast)
     }
 
     private var hasPaymentsToday: Bool {
@@ -69,6 +70,7 @@ struct PaydayForecastView: View {
                 amount: forecast.lowest.balance,
                 detail: Text("\(lowestDay), with payday on \(forecast.nextPayday, format: .dateTime.weekday().day().month())")
             )
+            .explained(by: .lowestPoint(forecast, currency: currency))
             if let short = forecast.firstShort {
                 Label(
                     "You'd be up to \(forecast.shortfall, format: .money(in: currency)) short, starting \(DueDay.title(for: short.date, today: today)).",

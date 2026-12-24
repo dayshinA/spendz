@@ -58,6 +58,7 @@ struct PaymentDetailView: View {
         .shrinksTabBar()
         .navigationTitle("Payment")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.paymentDetail)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("Edit") { isEditing = true }
@@ -132,6 +133,7 @@ struct PaymentDetailView: View {
                     value: PaymentTotals(amount: payment.ownCost, frequency: payment.frequency).monthlyCost,
                     format: .money(in: currency)
                 )
+                .explained(by: cost(of: payment))
             }
             LabeledContent("Type") { Text(payment.type.title) }
             LabeledContent("Category") { Text(payment.category.title) }
@@ -151,6 +153,10 @@ struct PaymentDetailView: View {
         }
     }
 
+    private func cost(of payment: Payment) -> Calculation {
+        .cost(name: payment.name, amount: payment.ownCost, frequency: payment.frequency, currency: currency)
+    }
+
     private func savings(_ payment: Payment) -> some View {
         Section("If you cancel it") {
             SavingRows(payment: payment)
@@ -164,6 +170,7 @@ struct PaymentDetailView: View {
                 value: CancelledSavings(payments: [payment], on: today).amount,
                 format: .money(in: currency)
             )
+            .explained(by: .cancelled([payment], on: today, currency: currency))
             Button("Undo cancellation") { restore(payment) }
         }
     }

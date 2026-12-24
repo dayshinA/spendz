@@ -49,6 +49,7 @@ struct CalculatorView: View {
         .shrinksTabBar()
         .navigationTitle("Calculator")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.calculator)
     }
 }
 

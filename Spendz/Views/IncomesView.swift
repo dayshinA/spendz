@@ -39,6 +39,7 @@ struct IncomesView: View {
         .shrinksTabBar()
         .navigationTitle("Income")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.incomes)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("Add income", systemImage: "plus") { isAdding = true }

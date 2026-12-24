@@ -36,6 +36,7 @@ struct Calculator {
         return OneOffPrice(
             price: price,
             leftUntilPayday: left.map { $0.amount - spending },
+            everydaySpending: spending,
             nextPayday: left?.nextPayday,
             monthsToSave: now.flatMap { SavingsProgress.months(toSave: price, at: $0.ableToSave.monthly) }
         )
@@ -77,6 +78,8 @@ struct OneOffPrice {
     let price: Decimal
     /// After payments and everyday spending. Nil until the main pay has a payday.
     let leftUntilPayday: Decimal?
+    /// The part of a month's everyday spending that falls in one pay period.
+    let everydaySpending: Decimal
     let nextPayday: Date?
     /// How long it takes when everything the user can save goes towards it. Nil when they can't save.
     let monthsToSave: Int?

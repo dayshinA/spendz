@@ -13,6 +13,8 @@ final class PaymentUITests: XCTestCase {
         app.launchArguments = ["-testStore", "UITests-\(UUID().uuidString)"]
         // The setup then suggests the UK and pounds, so tests don't have to pick them.
         app.launchArguments += ["-AppleLocale", "en_GB"]
+        // The guides would cover the screens of every test but their own.
+        app.launchArguments += ["-skipGuides", "YES"]
     }
 
     func testSetupAsksForANameAndAccountsOnlyOnce() throws {
@@ -64,6 +66,51 @@ final class PaymentUITests: XCTestCase {
         app.buttons["Settings"].tap()
         tapWhenVisible("Take the tour again")
         followTour()
+        app.terminate()
+    }
+
+    func testScreensExplainThemselvesOnceAndFiguresSayHowTheyAreCalculated() throws {
+        app.launchArguments.removeLast(2)
+        launchPastSetup()
+        app.buttons["Add income"].tap()
+        // Opens by itself the first time, over a sheet.
+        XCTAssertTrue(app.staticTexts["Your income's details"].appears())
+        app.buttons["Got it"].tap()
+        XCTAssertTrue(app.buttons["Got it"].disappears())
+        type("2000", into: "Amount")
+        app.buttons["Save"].tap()
+        XCTAssertEqual(try whatsLeft(), 2000)
+
+        app.buttons["How is this calculated?"].firstMatch.tap()
+        XCTAssertTrue(savingRow("Work", "2,000.00").appears())
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Done"].disappears())
+
+        // Not a second time, unless asked for.
+        app.buttons["Edit income"].tap()
+        XCTAssertTrue(app.staticTexts["The money you get"].appears())
+        app.buttons["Got it"].tap()
+        XCTAssertTrue(app.buttons["Got it"].disappears())
+        app.buttons["Add income"].tap()
+        XCTAssertTrue(app.textFields["Amount"].appears())
+        XCTAssertFalse(app.buttons["Got it"].waitForExistence(timeout: 2))
+        // The list behind the form has one too, which can't be tapped.
+        let about = app.buttons.matching(identifier: "About this screen").allElementsBoundByIndex
+        try XCTUnwrap(about.first(where: \.isHittable)).tap()
+        XCTAssertTrue(app.staticTexts["Your income's details"].appears())
+        XCTAssertFalse(app.buttons["Stop explaining new screens"].exists)
+        app.buttons["Got it"].tap()
+        XCTAssertTrue(app.buttons["Got it"].disappears())
+        app.buttons["Cancel"].tap()
+        goBack()
+
+        picker("Savings goals").tap()
+        XCTAssertTrue(app.staticTexts["Things you're saving for"].appears())
+        app.buttons["Stop explaining new screens"].tap()
+        XCTAssertTrue(app.buttons["Got it"].disappears())
+        app.buttons["Add goal"].tap()
+        XCTAssertTrue(app.textFields["Name"].appears())
+        XCTAssertFalse(app.buttons["Got it"].waitForExistence(timeout: 2))
         app.terminate()
     }
 
@@ -502,7 +549,7 @@ final class PaymentUITests: XCTestCase {
 
     private func followTour() {
         let titles = [
-            "See what's left", "Add your payments", "Save for something", "All your payments",
+            "See what's left", "Add your payments", "Save for something", "Check before you spend", "All your payments",
             "What's coming up", "Where your money goes", "Change your details",
         ]
         var frames: [String: CGRect] = [:]

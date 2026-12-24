@@ -19,6 +19,7 @@ struct YearAheadView: View {
                     amount: year.monthlyAverage,
                     detail: Text("\(year.total, format: .money(in: currency)) over 12 months")
                 )
+                .explained(by: .averageMonth(year, currency: currency))
                 .listRowBackground(Color.clear)
             }
             Section {
@@ -34,6 +35,7 @@ struct YearAheadView: View {
             if !year.yearlyBills.isEmpty {
                 Section {
                     LabeledContent("Set aside each month", value: year.monthlySetAside, format: .money(in: currency))
+                        .explained(by: .setAside(year))
                         .font(.headline)
                     ForEach(year.yearlyBills) { bill in
                         NavigationLink(value: bill.payment.id) {
@@ -60,6 +62,7 @@ struct YearAheadView: View {
         .shrinksTabBar()
         .navigationTitle("Year ahead")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.yearAhead)
     }
 }
 

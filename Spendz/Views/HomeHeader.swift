@@ -4,10 +4,9 @@ import SwiftUI
 struct HomeHeader: View {
     @Environment(\.currency) private var currency
     let income: IncomeTotals
-    let mainPay: Income?
+    let incomes: [Income]
     let totals: PaymentTotals
     let payments: [Payment]
-    let hasOneOffIncome: Bool
     let today: Date
     let onAdd: () -> Void
     let onEdit: () -> Void
@@ -35,7 +34,7 @@ struct HomeHeader: View {
                 .foregroundStyle(.balanceBottom)
                 extra
                 // One-off money can be there before any regular income.
-                if hasOneOffIncome {
+                if incomes.contains(where: { !$0.isRegular }) {
                     Button("See your income", action: onEdit)
                         .font(.subheadline.weight(.semibold))
                 }
@@ -53,14 +52,22 @@ struct HomeHeader: View {
     @ViewBuilder
     private func figures(for monthlyIncome: Decimal) -> some View {
         let left = WhatsLeft(monthlyIncome: monthlyIncome, totals: totals)
+        let mainPay = incomes.mainPay
 
         VStack(spacing: 2) {
-            Text("Left each month")
-                .font(.subheadline.weight(.medium))
-                .opacity(0.85)
+            HStack(spacing: 8) {
+                Text("Left each month")
+                    .font(.subheadline.weight(.medium))
+                    // Read out with the amount instead.
+                    .accessibilityHidden(true)
+                CalculationButton {
+                    .leftEachMonth(incomes: incomes, payments: payments, on: today, currency: currency)
+                }
+            }
+            .opacity(0.85)
             AmountText(left.monthly, size: 56)
+                .accessibilityLabel("Left each month, \(left.monthly, format: .money(in: currency))")
         }
-        .accessibilityElement(children: .combine)
 
         VStack(spacing: 8) {
             ShareBar(share: left.committedShare, fill: .white)
@@ -79,13 +86,19 @@ struct HomeHeader: View {
         extra
 
         HStack(spacing: 10) {
-            if let untilPayday = mainPay.flatMap({ LeftUntilPayday(income: $0, payments: payments, from: today) }) {
+            if let mainPay, let untilPayday = LeftUntilPayday(income: mainPay, payments: payments, from: today) {
                 let amount = untilPayday.amount.formatted(.money(in: currency))
                 let day = untilPayday.nextPayday.formatted(.dateTime.weekday().day().month())
-                Text("**\(amount)** until payday, \(day)")
-                    .font(.subheadline)
-                    .pill()
-                    .accessibilityLabel("Left until payday, \(day), \(amount)")
+                HStack(spacing: 6) {
+                    // No weekday, so that it fits on one line beside the button.
+                    Text("**\(amount)** until payday, \(untilPayday.nextPayday, format: .dateTime.day().month())")
+                        .font(.subheadline)
+                        .accessibilityLabel("Left until payday, \(day), \(amount)")
+                    CalculationButton {
+                        .leftUntilPayday(income: mainPay, payments: payments, from: today, currency: currency)
+                    }
+                }
+                .pill()
             } else {
                 Button { mainPay.map(onAddPayday) ?? onEdit() } label: {
                     Label(mainPay == nil ? "Choose your main pay" : "Add payday", systemImage: "calendar.badge.plus")
@@ -153,10 +166,9 @@ struct HomeHeaderBackground: View {
 #Preview {
     HomeHeader(
         income: IncomeTotals(incomes: [Income(amount: 2400)], on: .now),
-        mainPay: Income(amount: 2400, paydayOfMonth: 28),
+        incomes: [Income(amount: 2400, paydayOfMonth: 28)],
         totals: PaymentTotals(amount: 940, frequency: .monthly),
         payments: [],
-        hasOneOffIncome: false,
         today: .now,
         onAdd: {},
         onEdit: {},

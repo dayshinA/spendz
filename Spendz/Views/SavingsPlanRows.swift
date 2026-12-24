@@ -18,13 +18,22 @@ struct SavingsPlanRows: View {
                 )
                 .foregroundStyle(.orange)
             } else {
-                LabeledContent("Each month", value: progress.monthlyNeeded, format: .money(in: currency))
-                LabeledContent("Reached by") {
+                // The button goes with the side that Spendz worked out.
+                let isByDate = if case .by = progress.plan { true } else { false }
+                let monthly = LabeledContent("Each month", value: progress.monthlyNeeded, format: .money(in: currency))
+                let finish = LabeledContent("Reached by") {
                     if let date = progress.finishDate {
                         Text(date, format: .dateTime.day().month().year())
                     } else {
                         Text("Over 100 years")
                     }
+                }
+                if isByDate {
+                    monthly.explained(by: .plan(progress, currency: currency))
+                    finish
+                } else {
+                    monthly
+                    finish.explained(by: .plan(progress, currency: currency))
                 }
             }
         }

@@ -38,6 +38,7 @@ struct InsightsView: View {
             .screenBackground()
             .shrinksTabBar()
             .navigationTitle("Insights")
+            .screenGuide(.insights)
             .paymentDestinations(today: today)
         }
     }

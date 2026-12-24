@@ -42,6 +42,7 @@ struct SavingsOfferFormView: View {
             .screenBackground()
             .navigationTitle("Add to a goal")
             .navigationBarTitleDisplayMode(.inline)
+            .screenGuide(.savingsOffer)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

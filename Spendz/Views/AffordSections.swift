@@ -27,7 +27,12 @@ struct AffordSections: View {
         if let price = AmountParser.parse(priceText) {
             if isRegular {
                 if let now = calculator.now, let after = calculator.adding(price, frequency) {
-                    Section("With this payment") { OutlookRows(now: now, after: after) }
+                    Section {
+                        OutlookRows(now: now, after: after)
+                    } header: {
+                        Text("With this payment")
+                            .explained(by: .newPayment(price, frequency, now: now, after: after, currency: currency))
+                    }
                 }
             } else {
                 oneOff(calculator.buying(price))
@@ -40,6 +45,7 @@ struct AffordSections: View {
         if let left = result.leftUntilPayday, let payday = result.nextPayday {
             Section {
                 LabeledContent("Left after everyday spending", value: left, format: .money(in: currency))
+                    .explained(by: .beforePayday(result))
                 if left >= result.price {
                     Label(
                         "It fits, with \(left - result.price, format: .money(in: currency)) to spare.",
@@ -63,14 +69,13 @@ struct AffordSections: View {
                 Text("Set the payday of your main pay on Home to compare this with what's left until then.")
             }
         }
-        if calculator.now != nil, result.fits != true {
+        if let now = calculator.now, result.fits != true {
             Section {
-                LabeledContent("Time to save for it") {
-                    if let months = result.monthsToSave {
-                        Text("^[\(months) month](inflect: true)")
-                    } else {
-                        Text("Nothing left to save")
-                    }
+                if let months = result.monthsToSave {
+                    LabeledContent("Time to save for it") { Text("^[\(months) month](inflect: true)") }
+                        .explained(by: .timeToSave(result.price, ableToSave: now.ableToSave.monthly, months: months))
+                } else {
+                    LabeledContent("Time to save for it") { Text("Nothing left to save") }
                 }
             } footer: {
                 Text("If everything you're able to save each month went towards it.")

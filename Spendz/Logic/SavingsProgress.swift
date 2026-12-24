@@ -2,11 +2,16 @@ import Foundation
 
 /// How far along a goal is, what it still needs each month and when it will be reached.
 struct SavingsProgress {
+    let target: Decimal
+    let saved: Decimal
+    let plan: SavingsPlan
     /// How much of the target is saved, from 0 to 1.
     let share: Double
     let remaining: Decimal
     /// Rounded up to the penny, so saving it every month always reaches the target.
     let monthlyNeeded: Decimal
+    /// The months left to save in, or how many the monthly amount takes. Nil when it takes over 100 years.
+    let months: Int?
     /// Nil once the target is reached, or when it is more than 100 years away.
     let finishDate: Date?
     /// Whether the chosen date has gone by without reaching the target.
@@ -17,6 +22,9 @@ struct SavingsProgress {
     init(target: Decimal, saved: Decimal, plan: SavingsPlan, from now: Date, calendar: Calendar = .current) {
         let today = calendar.startOfDay(for: now)
         let remaining = max(target - saved, 0)
+        self.target = target
+        self.saved = saved
+        self.plan = plan
         self.remaining = remaining
         share = target > 0 ? min(max(NSDecimalNumber(decimal: saved / target).doubleValue, 0), 1) : 1
 
@@ -24,13 +32,15 @@ struct SavingsProgress {
         case .by(let date):
             let day = calendar.startOfDay(for: date)
             let months = Self.months(from: today, to: day, calendar: calendar)
+            self.months = months
             monthlyNeeded = (remaining / Decimal(months)).rounded(scale: 2, .up)
             finishDate = remaining > 0 ? day : nil
             isPastDate = remaining > 0 && day < today
         case .monthly(let amount):
             monthlyNeeded = min(amount, remaining)
             isPastDate = false
-            finishDate = Self.months(toSave: remaining, at: amount)
+            months = Self.months(toSave: remaining, at: amount)
+            finishDate = months
                 .flatMap { calendar.date(byAdding: .month, value: $0, to: today) }
         }
     }

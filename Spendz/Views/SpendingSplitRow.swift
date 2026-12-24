@@ -28,14 +28,6 @@ struct SpendingSplitRow: View {
 }
 
 private extension SpendingSplit.Part {
-    var title: LocalizedStringResource {
-        switch self {
-        case .essentials: "Essentials"
-        case .subscriptions: "Subscriptions"
-        case .other: "Everything else"
-        }
-    }
-
     var systemImage: String {
         switch self {
         case .essentials: "house.fill"

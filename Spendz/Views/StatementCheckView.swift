@@ -52,6 +52,7 @@ struct StatementCheckView: View {
         .screenBackground()
         .navigationTitle("Check-up")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.statementCheck)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 if count == 0 {

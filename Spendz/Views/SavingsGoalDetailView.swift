@@ -48,6 +48,7 @@ struct SavingsGoalDetailView: View {
         .shrinksTabBar()
         .navigationTitle("Goal")
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.goalDetail)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("Edit") { isEditing = true }

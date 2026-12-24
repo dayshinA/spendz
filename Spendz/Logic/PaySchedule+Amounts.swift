@@ -21,7 +21,7 @@ extension PaySchedule {
     }
 
     /// Counts a year as 52 weeks, as payments do.
-    private var paydaysPerYear: Decimal {
+    var paydaysPerYear: Decimal {
         switch self {
         case .weekly: 52
         case .fortnightly: 26

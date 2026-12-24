@@ -17,6 +17,7 @@ struct CategoryPaymentsView: View {
                 LabeledContent("Monthly cost", value: PaymentTotals(payments: group, on: today).monthlyCost, format: .money(in: currency))
                     .font(.headline)
                     .monospacedDigit()
+                    .explained(by: .cost(of: group, on: today, currency: currency))
                 Section {
                     ForEach(group) { payment in
                         NavigationLink(value: payment.id) {
@@ -35,5 +36,6 @@ struct CategoryPaymentsView: View {
         .shrinksTabBar()
         .navigationTitle(Text(category.title))
         .navigationBarTitleDisplayMode(.inline)
+        .screenGuide(.categoryPayments)
     }
 }
