@@ -34,12 +34,14 @@ struct FoundPayment: Identifiable {
         )
     }
 
-    /// Whether the user already has it, under the same name or with the same amount on the same day.
+    /// Whether the user already has it, under the same name, one remembered from a statement, or with the same amount on the same day.
     static func isAdded(
-        name: String, amount: Decimal, frequency: PaymentFrequency?, date: Date?, in existing: [Payment], calendar: Calendar
+        name: String, amount: Decimal, frequency: PaymentFrequency?, date: Date?,
+        bankName: String? = nil, in existing: [Payment], calendar: Calendar
     ) -> Bool {
         existing.contains { payment in
             if AccountName.isSame(payment.name, name) { return true }
+            if let bankName, payment.bankName == bankName { return true }
             guard let frequency, let date else { return false }
             return payment.amount == amount && payment.frequency == frequency
                 && frequency.usualDay(of: payment.paymentDate, calendar: calendar) == frequency.usualDay(of: date, calendar: calendar)

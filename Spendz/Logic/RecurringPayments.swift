@@ -24,11 +24,10 @@ struct RecurringPayments {
         let latest = series.latest
         let description = PaymentDescription(latest.description)
         let common = description.commonPayment
-        // One with no cancel link is a kind of payment, such as Water, so the company's own name says more.
-        let name = common?.cancelURL == nil ? description.name : common?.name ?? description.name
+        let name = description.companyName
         let isAlreadyAdded = FoundPayment.isAdded(
             name: name, amount: latest.amountOut, frequency: series.frequency, date: series.usualDate,
-            in: existing, calendar: calendar
+            bankName: description.key, in: existing, calendar: calendar
         )
         return FoundPayment(
             name: name,
@@ -126,7 +125,7 @@ private struct SeriesFinder {
     }
 }
 
-private extension PaymentFrequency {
+extension PaymentFrequency {
     /// The days from one payment to the next, allowing for short months, weekends and bank holidays.
     var usualGap: ClosedRange<Int> {
         switch self {

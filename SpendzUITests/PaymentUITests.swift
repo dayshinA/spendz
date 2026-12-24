@@ -425,6 +425,41 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
+    func testAStatementCheckUpChangesOnlyWhatIsTicked() throws {
+        // Dated a month ago, when the test's payment was last due. The month's name leaves nothing to ask about.
+        let format = Date.FormatStyle(locale: Locale(identifier: "en_GB")).day(.twoDigits).month(.abbreviated).year()
+        let calendar = Calendar.current
+        let due = try XCTUnwrap(calendar.date(byAdding: .month, value: -1, to: .now))
+        let rows = try [(-10, "CAFE,-4.10"), (0, "\(paymentName),-15.00"), (10, "CAFE,-4.30")].map { days, row in
+            "\(try XCTUnwrap(calendar.date(byAdding: .day, value: days, to: due)).formatted(format)),\(row)"
+        }
+        let file = Data((["Date,Description,Amount"] + rows).joined(separator: "\n").utf8)
+        app.launchArguments += ["-testStatement", file.base64EncodedString()]
+        launchPastSetup()
+        try addPayment()
+
+        open(tab: "Home")
+        tapWhenVisible("Statement check-up, Has a price changed?")
+        XCTAssertTrue(app.navigationBars["Statement check-up"].appears())
+        XCTAssertTrue(app.buttons["Choose files"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        app.buttons["Choose files"].tap()
+        XCTAssertTrue(app.navigationBars["Check-up"].appears())
+        XCTAssertTrue(app.buttons["Save 1"].appears())
+        let tick = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", paymentName)).firstMatch
+        XCTAssertTrue(tick.label.contains("15.00"))
+        tick.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["Done"].appears())
+        tick.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["Save 1"].appears())
+        app.buttons["Save 1"].tap()
+
+        XCTAssertTrue(app.navigationBars[homeTitle].appears())
+        try openDetails()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "15.00")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "12.50")).firstMatch.exists)
+        app.terminate()
+    }
+
     func testImportingAScreenshotNeedsTheMissingDetails() throws {
         let size = CGSize(width: 390, height: 400)
         let format = UIGraphicsImageRendererFormat()

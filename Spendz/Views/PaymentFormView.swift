@@ -23,6 +23,8 @@ struct PaymentFormView: View {
     @State private var account: Account?
     @State private var isAddingAccount = false
     @State private var notes: String
+    /// Nil when no name has been matched on a statement.
+    @State private var bankName: String?
     @State private var isCancelSoon: Bool
     @State private var trialEndDate: Date?
     @State private var endDate: Date?
@@ -41,6 +43,7 @@ struct PaymentFormView: View {
         _category = State(initialValue: payment?.category ?? .other)
         _account = State(initialValue: payment?.paidFrom)
         _notes = State(initialValue: payment?.notes ?? "")
+        _bankName = State(initialValue: payment?.bankName)
         _isCancelSoon = State(initialValue: payment?.isCancelSoon ?? false)
         _trialEndDate = State(initialValue: payment?.trialEndDate)
         _endDate = State(initialValue: payment?.endDate)
@@ -116,7 +119,7 @@ struct PaymentFormView: View {
                             Label("Choose a common payment", systemImage: "text.badge.plus")
                         }
                         NavigationLink {
-                            ImportStatementView { dismiss() }
+                            ImportStatementView(purpose: .findPayments) { dismiss() }
                         } label: {
                             Label("Import a bank statement", systemImage: "doc.text.magnifyingglass")
                         }
@@ -154,6 +157,15 @@ struct PaymentFormView: View {
                     }
                     Button("Add account", systemImage: "plus") { isAddingAccount = true }
                         .accountNameAlert(isPresented: $isAddingAccount) { account = $0 }
+                }
+                if let bankName {
+                    Section {
+                        labeledField("Name on statements", text: Binding { bankName } set: { self.bankName = $0 })
+                            .textInputAutocapitalization(.characters)
+                            .autocorrectionDisabled()
+                    } footer: {
+                        Text("How your bank writes this company. Clear it if it's wrong.")
+                    }
                 }
                 Section {
                     TextField("Notes", text: $notes, axis: .vertical)
@@ -283,6 +295,8 @@ struct PaymentFormView: View {
             payment.category = category
             payment.paidFrom = account
             payment.notes = trimmedNotes
+            let bankKey = PaymentDescription(bankName ?? "").key
+            payment.bankName = bankKey.isEmpty ? nil : bankKey
             payment.isCancelSoon = isCancelSoon
             payment.trialEndDate = trialEndDate
             payment.endDate = endDate

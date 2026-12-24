@@ -7,12 +7,13 @@ struct PaymentSchedule {
     var lastDate: Date? = nil
     var calendar = Calendar.current
 
-    /// Every payment day from `start` up to, but not including, `end`. Nothing falls before the first date.
-    func dates(from start: Date, to end: Date) -> [Date] {
+    /// Every payment day from `start` up to, but not including, `end`. Nothing falls before the first date,
+    /// unless `includingEarlier` carries the pattern back past it.
+    func dates(from start: Date, to end: Date, includingEarlier: Bool = false) -> [Date] {
         let firstDay = calendar.startOfDay(for: firstDate)
         let step = frequency.step
         let elapsed = calendar.dateComponents([step.unit], from: firstDay, to: start).value(for: step.unit) ?? 0
-        var index = max(0, elapsed / step.count)
+        var index = includingEarlier ? elapsed / step.count - 1 : max(0, elapsed / step.count)
         var dates: [Date] = []
 
         // Counts from the first day each time, so the 31st returns to the 31st after a shorter month.

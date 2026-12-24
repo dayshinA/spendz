@@ -16,6 +16,8 @@ final class Payment {
     var paidFrom: Account? = nil
     /// The account's name as typed before accounts existed. `SpendzStore` empties it.
     @Attribute(originalName: "account") var typedAccount: String = ""
+    /// The company as the bank writes it, in the form `PaymentDescription.key` gives. Nil until the user matches one.
+    var bankName: String? = nil
     var notes: String = ""
     /// A flag for a payment the user means to cancel.
     var isCancelSoon: Bool = false

@@ -2,10 +2,11 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Finds repeating payments in the bank statements the user picks. Nothing is saved until they tap Add,
-/// and the files are read once and never kept.
+/// Reads the bank statements the user picks, to find new payments or to check the saved ones.
+/// Nothing is saved until they agree, and the files are read once and never kept.
 struct ImportStatementView: View {
-    /// Closes the import once the payments are added.
+    let purpose: StatementPurpose
+    /// Closes the import once the payments are added or checked.
     let onFinish: () -> Void
 
     @Query private var payments: [Payment]
@@ -21,17 +22,17 @@ struct ImportStatementView: View {
     var body: some View {
         ImportPage(
             systemImage: "doc.text.magnifyingglass",
-            heading: "Find your payments in your statements",
-            explanation: "Download your last three months or more from your bank's website or app, as CSV or PDF. **If each statement covers one month, choose them all at once.**",
+            heading: purpose.heading,
+            explanation: purpose.explanation,
             button: "Choose files",
             reading: isReading ? "Reading your statements" : nil,
             problem: problem?.message,
             action: chooseFiles
         ) {
-            Label("Spendz compares the months to see what repeats, so one month isn't enough. Choose files from one account, all CSV or all PDF. CSV is the most accurate.", systemImage: "calendar")
+            Label { Text(purpose.note) } icon: { Image(systemName: "calendar") }
             Label("The files are read on this phone. Spendz doesn't keep them or send them anywhere.", systemImage: "lock.fill")
         }
-        .navigationTitle("Import a statement")
+        .navigationTitle(Text(purpose.title))
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(
             isPresented: $isChoosingFiles,
@@ -63,9 +64,9 @@ struct ImportStatementView: View {
         }
         .navigationDestination(item: $statement) { statement in
             if statement.doubts.isEmpty {
-                FoundPaymentsView(statement: statement, existing: payments, onFinish: onFinish)
+                StatementResultsView(statement: statement, purpose: purpose, existing: payments, onFinish: onFinish)
             } else {
-                StatementQuestionsView(statement: statement, existing: payments, onFinish: onFinish)
+                StatementQuestionsView(statement: statement, purpose: purpose, existing: payments, onFinish: onFinish)
             }
         }
     }
@@ -138,7 +139,7 @@ private extension StatementProblem {
 
 #Preview {
     NavigationStack {
-        ImportStatementView {}
+        ImportStatementView(purpose: .findPayments) {}
     }
     .modelContainer(for: SpendzStore.models, inMemory: true)
 }

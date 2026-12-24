@@ -22,6 +22,13 @@ struct PaymentDescription {
         words.map { $0.count <= 2 ? $0 : $0.capitalized }.joined(separator: " ")
     }
 
+    /// The name to show for the company, using the built-in payment's when it is for one.
+    var companyName: String {
+        // One with no cancel link is a kind of payment, such as Water, so the company's own name says more.
+        guard let commonPayment, commonPayment.cancelURL != nil else { return name }
+        return commonPayment.name
+    }
+
     /// The built-in payment this is for, preferring the most specific.
     var commonPayment: CommonPayment? {
         CommonPayment.all

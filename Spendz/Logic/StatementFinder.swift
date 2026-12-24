@@ -29,7 +29,8 @@ struct StatementFinder {
         }
         guard tables.allSatisfy({ $0.contains { isTransaction($0) } }),
               let finder = StatementFinder(table: joined(tables), country: country, calendar: calendar),
-              let statement = finder.statement else { throw .notAStatement }
+              var statement = finder.statement else { throw .notAStatement }
+        statement.files = tables
         return statement
     }
 

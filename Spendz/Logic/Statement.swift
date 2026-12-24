@@ -17,6 +17,8 @@ struct Statement: Identifiable, Hashable {
     let rows: [[String]]
     let headings: [String]
     var layout: StatementLayout
+    /// Every file's own rows, for working out which days the statement covers.
+    var files: [[[String]]] = []
     /// What to ask the user before trusting the layout.
     let doubts: Set<StatementDoubt>
     var calendar = Calendar.current
@@ -24,6 +26,24 @@ struct Statement: Identifiable, Hashable {
     /// Every row that can be read, oldest first.
     var transactions: [Transaction] {
         rows.compactMap(transaction).sorted { $0.date < $1.date }
+    }
+
+    /// The days covered, from the first to the last row of each file. A month left out between two files isn't covered.
+    var periods: [ClosedRange<Date>] {
+        let ranges = files.compactMap { rows -> ClosedRange<Date>? in
+            let dates = rows.compactMap { transaction(from: $0)?.date }
+            guard let first = dates.min(), let last = dates.max() else { return nil }
+            return first...last
+        }
+        return ranges.sorted { $0.lowerBound < $1.lowerBound }.reduce(into: []) { periods, range in
+            // One month's last payment and the next month's first can be days apart.
+            if let last = periods.last,
+               let reach = calendar.date(byAdding: .day, value: 7, to: last.upperBound), range.lowerBound <= reach {
+                periods[periods.count - 1] = last.lowerBound...max(last.upperBound, range.upperBound)
+            } else {
+                periods.append(range)
+            }
+        }
     }
 
     /// Nil when the row can't be read, or the payment never went through.

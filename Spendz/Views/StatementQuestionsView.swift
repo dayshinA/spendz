@@ -3,6 +3,7 @@ import SwiftUI
 /// Asks about what the file doesn't settle, showing its first rows as Spendz reads them.
 struct StatementQuestionsView: View {
     @State var statement: Statement
+    let purpose: StatementPurpose
     let existing: [Payment]
     let onFinish: () -> Void
 
@@ -58,8 +59,8 @@ struct StatementQuestionsView: View {
                 Text("Check that these look right before you continue.")
             }
             Section {
-                NavigationLink("Find payments") {
-                    FoundPaymentsView(statement: statement, existing: existing, onFinish: onFinish)
+                NavigationLink(purpose == .findPayments ? "Find payments" : "Check payments") {
+                    StatementResultsView(statement: statement, purpose: purpose, existing: existing, onFinish: onFinish)
                 }
                 .disabled(sample.isEmpty)
             }

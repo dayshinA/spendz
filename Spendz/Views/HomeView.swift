@@ -19,6 +19,7 @@ struct HomeView: View {
     @State private var openOffer: SavingsOffer?
     @State private var offerFailed = false
     @State private var isShowingSettings = false
+    @State private var isCheckingStatement = false
 
     var body: some View {
         let totals = PaymentTotals(payments: payments, on: today)
@@ -77,6 +78,15 @@ struct HomeView: View {
                         ) {
                             CalculatorView(today: today)
                         }
+                        if !payments.isEmpty {
+                            Button { isCheckingStatement = true } label: {
+                                LinkCardLabel(
+                                    title: "Statement check-up", subtitle: "Has a price changed?",
+                                    systemImage: "doc.text.magnifyingglass", color: .teal
+                                )
+                            }
+                            .buttonStyle(.card)
+                        }
                         if payments.isEmpty {
                             ContentUnavailableView {
                                 Label("No payments yet", systemImage: "calendar.badge.plus")
@@ -115,6 +125,17 @@ struct HomeView: View {
             .sheet(isPresented: $isShowingSettings) {
                 SettingsView(name: profiles.first?.name ?? "")
                     .fontDesign(.rounded)
+            }
+            .sheet(isPresented: $isCheckingStatement) {
+                NavigationStack {
+                    ImportStatementView(purpose: .checkUp) { isCheckingStatement = false }
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button("Cancel") { isCheckingStatement = false }
+                            }
+                        }
+                }
+                .fontDesign(.rounded)
             }
             // Kept apart from the offer on the card, which is gone as soon as it is answered.
             .sheet(item: $openOffer) {
