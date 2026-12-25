@@ -140,6 +140,7 @@ Storing friends' financial data means GDPR, a privacy policy, encrypted backups 
 - A screenshot import reads the text with Vision (`ScreenshotReader`), and `ScreenshotPayments` works out from the gaps between lines which text belongs to each amount. A frequency or date the screen doesn't show stays empty in `FoundPayment` until the user fills it in, and is never guessed. Vision can return Russian letters for English names, so `ScreenshotReader` swaps them back.
 - The tab bar is our own (`SpendzTabBar`), because the system's can't be made smaller, and its shrinking (`tabBarMinimizeBehavior`) needs iOS 26 and leaves only the open tab's icon. It sits over a `TabView` whose own bar is hidden. Wide screens, such as an iPad's, keep the system's bar.
 - Minimum iOS is 18.0, so friends on older iOS can install it.
+- Version 1 is iPhone only (`TARGETED_DEVICE_FAMILY`). The iPad layout code stays for a later version.
 - Signing uses a free Personal Team: capabilities that need the paid Apple Developer Program (iCloud, push notifications, App Groups) fail to sign. A widget sharing data with the app needs App Groups, so it waits for the paid account.
 - Bundle ID prefix: `com.dayshinandan`.
 
