@@ -175,7 +175,9 @@ private struct ScreenWriter {
     func logo(_ letter: String) {
         UIColor.systemBlue.setFill()
         UIBezierPath(roundedRect: CGRect(x: 20, y: y + 5, width: 56, height: 56), cornerRadius: 12).fill()
-        letter.draw(at: CGPoint(x: 34, y: y + 10), withAttributes: [.font: UIFont.boldSystemFont(ofSize: 36), .foregroundColor: UIColor.white])
+        letter.draw(at: CGPoint(x: 34, y: y + 10), withAttributes: [
+            .font: UIFont.boldSystemFont(ofSize: 36), .foregroundColor: UIColor.white,
+        ])
     }
 
     mutating func space(_ height: CGFloat) { y += height }

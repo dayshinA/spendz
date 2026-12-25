@@ -11,12 +11,17 @@ extension Payment {
         return calendar.startOfDay(for: endDate) < calendar.startOfDay(for: now)
     }
 
+    /// The day it was cancelled or ends, whichever is first. Nil when it carries on.
+    func stopDay(calendar: Calendar = .current) -> Date? {
+        [cancelledAt, endDate].compactMap { $0 }.min().map { calendar.startOfDay(for: $0) }
+    }
+
     /// The dates it leaves the account, up to the day it was cancelled or ends.
     func schedule(calendar: Calendar = .current) -> PaymentSchedule {
         PaymentSchedule(
             firstDate: paymentDate,
             frequency: frequency,
-            lastDate: [cancelledAt, endDate].compactMap { $0 }.min(),
+            lastDate: stopDay(calendar: calendar),
             calendar: calendar
         )
     }

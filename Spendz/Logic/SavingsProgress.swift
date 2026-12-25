@@ -26,7 +26,7 @@ struct SavingsProgress {
         self.saved = saved
         self.plan = plan
         self.remaining = remaining
-        share = target > 0 ? min(max(NSDecimalNumber(decimal: saved / target).doubleValue, 0), 1) : 1
+        share = target > 0 ? min(max((saved / target).doubleValue, 0), 1) : 1
 
         switch plan {
         case .by(let date):

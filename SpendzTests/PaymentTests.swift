@@ -6,10 +6,7 @@ import Testing
 @MainActor
 struct PaymentTests {
     @Test func keepsEveryFieldWhenSaved() throws {
-        let container = try ModelContainer(
-            for: Payment.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        let container = try ModelContainer.inMemory()
         let amount = try #require(Decimal(string: "12.99"))
         let date = Date(timeIntervalSince1970: 1_800_000_000)
         container.mainContext.insert(Payment(

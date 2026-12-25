@@ -66,16 +66,14 @@ struct AbleToSaveView: View {
     private func goalNotes(_ ableToSave: AbleToSave) -> some View {
         Section {
             if ableToSave.shortfall > 0 {
-                warning("Your goals need \(ableToSave.goalsNeed, format: .money(in: currency)) a month, \(ableToSave.shortfall, format: .money(in: currency)) more than you can save.")
+                StatusLabel(.warning, "Your goals need \(ableToSave.goalsNeed, format: .money(in: currency)) a month, \(ableToSave.shortfall, format: .money(in: currency)) more than you can save.")
                     .explained(by: .goalsNeed(ableToSave, goals: goals, payments: payments, from: today))
             } else if ableToSave.monthly < 0 {
-                warning("Your payments and everyday spending are higher than your income.")
+                StatusLabel(.warning, "Your payments and everyday spending are higher than your income.")
             } else if ableToSave.goalsNeed > 0 {
-                Label(
-                    "Covers the \(ableToSave.goalsNeed, format: .money(in: currency)) a month your goals need",
-                    systemImage: "checkmark.circle.fill"
+                StatusLabel(
+                    .good, "Covers the \(ableToSave.goalsNeed, format: .money(in: currency)) a month your goals need"
                 )
-                .foregroundStyle(.green)
                 .explained(by: .goalsNeed(ableToSave, goals: goals, payments: payments, from: today))
             }
             if ableToSave.alreadyFunded > 0 {
@@ -85,11 +83,6 @@ struct AbleToSaveView: View {
                 Text("Goals past their date aren't counted.")
             }
         }
-    }
-
-    private func warning(_ text: LocalizedStringKey) -> some View {
-        Label(text, systemImage: "exclamationmark.triangle.fill")
-            .foregroundStyle(.orange)
     }
 }
 

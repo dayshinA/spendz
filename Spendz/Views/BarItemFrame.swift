@@ -1,7 +1,7 @@
 import UIKit
 
-/// Finds a tab of the system's bar or a toolbar button on the screen. SwiftUI gives no position for a tab, and a wrong one for a toolbar button.
-@MainActor
+/// Finds a tab of the system's bar or a toolbar button on the screen.
+/// SwiftUI gives no position for a tab, and a wrong one for a toolbar button.
 enum BarItemFrame {
     /// Waits briefly for the step's tab to open. Nil if the button can't be found.
     static func find(for step: TourStep) async -> CGRect? {
@@ -13,8 +13,7 @@ enum BarItemFrame {
     }
 
     private static func frame(for step: TourStep) -> CGRect? {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        for window in scenes.flatMap(\.windows) {
+        for window in UIApplication.shared.allWindows {
             guard let tabs: UITabBarController = window.rootViewController?.firstDescendant(),
                   tabs.selectedIndex == AppTab.allCases.firstIndex(of: step.tab)
             else { continue }

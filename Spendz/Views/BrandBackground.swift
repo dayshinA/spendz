@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The purple glow behind the balance card. Dark enough everywhere for white text.
+/// The purple glow behind the splash screen and the introduction. Dark enough everywhere for white text.
 struct BrandBackground: View {
     var body: some View {
         MeshGradient(

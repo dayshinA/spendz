@@ -34,10 +34,7 @@ struct CancelPaymentView: View {
                     Button("Save", action: save)
                 }
             }
-            .alert("Couldn't save the change", isPresented: $saveFailed) {
-            } message: {
-                Text("Please try again.")
-            }
+            .failureAlert("Couldn't save the change", isPresented: $saveFailed)
         }
     }
 
@@ -45,10 +42,9 @@ struct CancelPaymentView: View {
         payment.cancelledAt = date
         payment.updatedAt = .now
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
             dismiss()
         } catch {
-            modelContext.rollback()
             saveFailed = true
         }
     }

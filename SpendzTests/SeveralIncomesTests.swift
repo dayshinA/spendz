@@ -70,10 +70,7 @@ struct SeveralIncomesTests {
     }
 
     @Test func theSavedIncomeCarriesOverOnce() throws {
-        let container = try ModelContainer(
-            for: Schema(SpendzStore.models),
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        let container = try ModelContainer.inMemory()
         let context = container.mainContext
         let old = Income(amount: 2150, paydayOfMonth: 30)
         old.oldEverydaySpending = 400

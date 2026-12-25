@@ -13,7 +13,8 @@ struct PDFTable {
         let documents = documents.map { pages in pages.map { Self.lines(on: $0) } }
         let columns = Self.columns(in: documents.flatMap { pages in
             // Where only the last line of a payment has its amount, the lines with a date have none.
-            Self.amountIsOnLastLine(pages) ? pages.joined().filter { !Self.isSummary($0.text) } : pages.joined().filter { $0.date != nil }
+            let isOnLastLine = Self.amountIsOnLastLine(pages)
+            return pages.joined().filter { isOnLastLine ? !Self.isSummary($0.text) : $0.date != nil }
         })
         let found = documents.map { document in
             document.lazy.joined().compactMap { Self.headings(in: $0, columns: columns) }
@@ -285,11 +286,12 @@ private struct YearFinder {
     private let calendar: Calendar
 
     init(lines: [PDFLine], country: Country, calendar: Calendar, today: Date) {
-        let usual: DateOrder = country == .unitedStates ? .monthFirst : .dayFirst
-        let other: DateOrder = usual == .dayFirst ? .monthFirst : .dayFirst
         let short = lines.compactMap(\.date).filter { Self.isShortDate($0) }
-        let isPossible = short.allSatisfy { StatementDate("\($0) 2024")?.date(order: usual, calendar: calendar) != nil }
-        order = isPossible ? usual : other
+        let isUsual = short.allSatisfy {
+            StatementDate("\($0) 2024")?.date(order: country.dateOrder, calendar: calendar) != nil
+        }
+        let order = isUsual ? country.dateOrder : country.dateOrder.other
+        self.order = order
         self.calendar = calendar
 
         // A card's payment can be due a few weeks after the statement. Anything later isn't about this one.
@@ -298,7 +300,7 @@ private struct YearFinder {
             line.words.indices.compactMap { index in
                 (1...3).lazy.compactMap { count in
                     StatementDate(line.words[index...].prefix(count).map(\.text).joined(separator: " "))
-                }.first?.date(order: isPossible ? usual : other, calendar: calendar)
+                }.first?.date(order: order, calendar: calendar)
             }
         }
         lastDay = dates.filter { $0 <= limit }.max() ?? today

@@ -10,17 +10,17 @@ struct StoppedPaymentsTests {
 
     @Test func anEndDateIsTheLastActiveDay() throws {
         let payment = try payment(ends: "2026-01-14")
-        #expect(try payment.isActive(on: noon("2026-01-13"), calendar: calendar))
-        #expect(try payment.isActive(on: noon("2026-01-14"), calendar: calendar))
-        #expect(try !payment.isActive(on: noon("2026-01-15"), calendar: calendar))
+        #expect(try payment.isActive(on: calendar.noon("2026-01-13"), calendar: calendar))
+        #expect(try payment.isActive(on: calendar.noon("2026-01-14"), calendar: calendar))
+        #expect(try !payment.isActive(on: calendar.noon("2026-01-15"), calendar: calendar))
     }
 
     @Test func aCancelledPaymentIsNotActiveFromThatDay() throws {
-        #expect(try !payment(cancelled: "2026-01-14").isActive(on: noon("2026-01-14"), calendar: calendar))
+        #expect(try !payment(cancelled: "2026-01-14").isActive(on: calendar.noon("2026-01-14"), calendar: calendar))
     }
 
     @Test func leaveTheTotalsCategoriesAndFlags() throws {
-        let today = try noon("2026-01-14")
+        let today = try calendar.noon("2026-01-14")
         let payments = try [
             payment(amount: 1),
             payment(amount: 10, cancelled: "2026-01-10", isCancelSoon: true),
@@ -41,7 +41,7 @@ struct StoppedPaymentsTests {
             payment("Ending", due: "2026-01-01", .weekly, ends: "2026-01-22"),
         ]
         let items = UpcomingPayments(
-            payments: payments, in: .month, from: try noon("2026-01-14"), calendar: calendar
+            payments: payments, in: .month, from: try calendar.noon("2026-01-14"), calendar: calendar
         ).items
         #expect(items.filter { $0.payment.name == "Kept" }.map { calendar.text($0.date) }
             == ["2026-01-15", "2026-01-22", "2026-01-29"])
@@ -59,7 +59,7 @@ struct StoppedPaymentsTests {
         ]
         let left = LeftUntilPayday(
             income: Income(amount: 1000, paydayOfMonth: 28), payments: payments,
-            from: try noon("2026-01-14"), calendar: calendar
+            from: try calendar.noon("2026-01-14"), calendar: calendar
         )
         #expect(left?.amount == 999)
     }
@@ -70,7 +70,7 @@ struct StoppedPaymentsTests {
         goal.fundedBy = standingOrder
         let result = try #require(AbleToSave(
             monthlyIncome: 1000, everydaySpending: nil, payments: [standingOrder], goals: [goal],
-            from: noon("2026-01-14"), calendar: calendar
+            from: calendar.noon("2026-01-14"), calendar: calendar
         ))
         #expect(result.monthly == 1000)
         #expect(result.alreadyFunded == 0)
@@ -122,14 +122,12 @@ struct StoppedPaymentsTests {
 
     @Test func nextDateIsNilOnceThereAreNoneLeft() throws {
         let schedule = try payment(due: "2025-01-20", ends: "2026-02-19").schedule(calendar: calendar)
-        #expect(try schedule.nextDate(from: noon("2026-01-14")).map(calendar.text) == "2026-01-20")
-        #expect(try schedule.nextDate(from: noon("2026-01-21")) == nil)
+        #expect(try schedule.nextDate(from: calendar.noon("2026-01-14")).map(calendar.text) == "2026-01-20")
+        #expect(try schedule.nextDate(from: calendar.noon("2026-01-21")) == nil)
     }
 
     @Test func bothDatesAreSaved() throws {
-        let container = try ModelContainer(
-            for: Schema(SpendzStore.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        let container = try ModelContainer.inMemory()
         let payment = try payment(cancelled: "2026-01-10", ends: "2026-06-01")
         container.mainContext.insert(payment)
         try container.mainContext.save()
@@ -138,16 +136,12 @@ struct StoppedPaymentsTests {
         #expect(saved.endDate == payment.endDate)
     }
 
-    private func noon(_ day: String) throws -> Date {
-        try calendar.day(day).addingTimeInterval(12 * 3600)
-    }
-
     private func saved(_ payments: [Payment], on day: String) throws -> Decimal {
-        CancelledSavings(payments: payments, on: try noon(day), calendar: calendar).amount
+        CancelledSavings(payments: payments, on: try calendar.noon(day), calendar: calendar).amount
     }
 
     private func reminders(_ payment: Payment) throws -> [PaymentReminders.Item] {
-        PaymentReminders(payments: [payment], from: try noon("2026-01-14"), calendar: calendar).items
+        PaymentReminders(payments: [payment], from: try calendar.noon("2026-01-14"), calendar: calendar).items
     }
 
     /// Dates get a time of day, as the form saves one.

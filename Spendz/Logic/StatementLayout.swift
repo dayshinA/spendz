@@ -3,10 +3,8 @@ import Foundation
 /// Which column of a statement holds what, and how its dates and amounts are written.
 struct StatementLayout: Equatable {
     /// How a single amount column shows that money left the account.
-    enum MoneyOut: CaseIterable, Identifiable {
+    enum MoneyOut {
         case negative, positive
-
-        var id: Self { self }
     }
 
     var dateColumn: Int

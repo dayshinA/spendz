@@ -35,8 +35,7 @@ struct ContentView: View {
 
     /// Set on the window, as `preferredColorScheme(nil)` leaves an open sheet in its old mode.
     private func applyAppearance() {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        for window in scenes.flatMap(\.windows) {
+        for window in UIApplication.shared.allWindows {
             window.overrideUserInterfaceStyle = appearance.interfaceStyle
         }
     }

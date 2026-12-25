@@ -18,7 +18,7 @@ struct SettingsView: View {
     }
 
     private var trimmedName: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
+        name.trimmed
     }
 
     var body: some View {
@@ -50,6 +50,7 @@ struct SettingsView: View {
                         Button("Take the tour again") {
                             profile.needsTour = true
                             profile.seenGuides = []
+                            profile.updatedAt = .now
                             save()
                         }
                         .disabled(trimmedName.isEmpty)
@@ -71,14 +72,10 @@ struct SettingsView: View {
             }
             // A swipe down would lose a new name.
             .interactiveDismissDisabled(name != profiles.first?.name)
-            .alert("Couldn't save your settings", isPresented: $saveFailed) {
-            } message: {
-                Text("Please try again.")
-            }
-            .alert("Couldn't delete your account", isPresented: $deleteFailed) {
-            } message: {
-                Text("Nothing was deleted. Please try again.")
-            }
+            .failureAlert("Couldn't save your settings", isPresented: $saveFailed)
+            .failureAlert(
+                "Couldn't delete your account", isPresented: $deleteFailed, message: "Nothing was deleted. Please try again."
+            )
         }
     }
 
@@ -89,7 +86,7 @@ struct SettingsView: View {
                     Button("Cancel", role: .cancel) {}
                     Button("Delete everything", role: .destructive, action: deleteEverything)
                 } message: {
-                    Text("Your name, accounts, payments, price history and income will be permanently deleted from this phone. You can't get them back.")
+                    Text("Your name, accounts, payments, price history, income and savings goals will be permanently deleted from this phone. You can't get them back.")
                 }
         } footer: {
             Text("Deletes everything you've entered and starts again from the setup. It doesn't cancel any payments.")
@@ -102,10 +99,9 @@ struct SettingsView: View {
             profile.updatedAt = .now
         }
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
             dismiss()
         } catch {
-            modelContext.rollback()
             saveFailed = true
         }
     }

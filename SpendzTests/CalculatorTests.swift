@@ -109,10 +109,7 @@ struct CalculatorTests {
     }
 
     @Test func tryingNumbersChangesNothingSaved() throws {
-        let container = try ModelContainer(
-            for: Schema(SpendzStore.models),
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        let container = try ModelContainer.inMemory()
         let context = container.mainContext
         let calculator = try calculator()
         for income in calculator.incomes { context.insert(income) }

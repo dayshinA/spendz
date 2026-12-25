@@ -10,10 +10,8 @@ struct LeftUntilPayday {
     init?(income: Income, payments: [Payment], from now: Date, calendar: Calendar = .current) {
         guard let period = PayPeriod(income: income, on: now, calendar: calendar) else { return nil }
         nextPayday = period.nextPayday
-        amount = payments.reduce(income.amount) { left, payment in
-            // Keeps what a cancelled or ended payment already took since the last payday.
-            let dates = payment.schedule(calendar: calendar).dates(from: period.lastPayday, to: period.nextPayday)
-            return left - payment.ownCost * Decimal(dates.count)
-        }
+        // Not only the active ones, as a cancelled or ended payment may have left since the last payday.
+        let due = payments.due(from: period.lastPayday, to: period.nextPayday, calendar: calendar)
+        amount = income.amount - due.totalCost
     }
 }

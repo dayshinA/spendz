@@ -95,14 +95,8 @@ struct IncomeFormView: View {
                         .disabled(amount == nil)
                 }
             }
-            .alert("Couldn't save the income", isPresented: $saveFailed) {
-            } message: {
-                Text("Please try again.")
-            }
-            .alert("Couldn't delete the income", isPresented: $deleteFailed) {
-            } message: {
-                Text("Please try again.")
-            }
+            .failureAlert("Couldn't save the income", isPresented: $saveFailed)
+            .failureAlert("Couldn't delete the income", isPresented: $deleteFailed)
         }
     }
 
@@ -186,7 +180,7 @@ struct IncomeFormView: View {
         guard let amount else { return }
         let saved = income ?? Income(amount: amount)
         if income == nil { modelContext.insert(saved) }
-        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedName = name.trimmed
         saved.name = trimmedName.isEmpty ? String(localized: tag.title) : trimmedName
         saved.tag = tag
         saved.amount = amount
@@ -205,10 +199,9 @@ struct IncomeFormView: View {
             }
         }
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
             dismiss()
         } catch {
-            modelContext.rollback()
             saveFailed = true
         }
     }

@@ -108,7 +108,7 @@ struct YearAheadTests {
         YearAhead(
             payments: payments,
             incomes: incomes,
-            from: try calendar.day("2026-01-14").addingTimeInterval(12 * 3600),
+            from: try calendar.noon("2026-01-14"),
             calendar: calendar
         )
     }

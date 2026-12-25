@@ -245,9 +245,7 @@ struct StatementCheckTests {
     }
 
     @Test func aRememberedNameIsSaved() throws {
-        let container = try ModelContainer(
-            for: Schema(SpendzStore.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        let container = try ModelContainer.inMemory()
         container.mainContext.insert(try payment("Virgin Media", 40, due: "2026-08-14", bankName: "VIRGIN MED PYMTS"))
         try container.mainContext.save()
         let saved = try #require(try ModelContext(container).fetch(FetchDescriptor<Payment>()).first)

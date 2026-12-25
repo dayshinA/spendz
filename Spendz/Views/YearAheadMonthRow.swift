@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A month's cost, what it leaves of the income, whether it is a tight or expensive one, and the quarterly and yearly payments in it.
+/// A month's cost, what it leaves of the income, whether it is a tight or expensive one,
+/// and the quarterly and yearly payments in it.
 struct YearAheadMonthRow: View {
     @Environment(\.currency) private var currency
     let month: YearAhead.Month

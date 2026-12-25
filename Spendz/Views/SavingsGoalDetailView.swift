@@ -65,10 +65,7 @@ struct SavingsGoalDetailView: View {
                     .fontDesign(.rounded)
             }
         }
-        .alert("Couldn't delete it", isPresented: $deleteFailed) {
-        } message: {
-            Text("Please try again.")
-        }
+        .failureAlert("Couldn't delete it", isPresented: $deleteFailed)
         .onChange(of: matches.isEmpty) { _, isGone in
             if isGone { dismiss() }
         }

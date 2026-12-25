@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The logo on the brand colour while the app opens. Starts the same as the system's launch screen, so the two look like one.
+/// The logo on the brand colour while the app opens.
+/// Starts the same as the system's launch screen, so the two look like one.
 struct SplashView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isGlowing = false

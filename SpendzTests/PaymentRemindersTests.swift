@@ -74,7 +74,7 @@ struct PaymentRemindersTests {
 
     /// Reminders worked out at noon on 1 January 2026.
     private func reminders(_ payments: [Payment]) throws -> PaymentReminders {
-        let noon = try calendar.day("2026-01-01").addingTimeInterval(12 * 3600)
+        let noon = try calendar.noon("2026-01-01")
         return PaymentReminders(payments: payments, from: noon, calendar: calendar)
     }
 

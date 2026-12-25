@@ -19,7 +19,7 @@ struct ScreenshotPayments {
         for screen in screens {
             // Screenshots of one long list often overlap, but one screen can list two equal payments.
             let earlier = entries
-            for entry in Self.sections(in: screen).flatMap(Self.entries) where !entry.hasEnded {
+            for entry in Self.sections(in: screen).flatMap({ Self.entries(in: $0) }) where !entry.hasEnded {
                 if let match = earlier.firstIndex(where: { $0.name == entry.name && $0.amount == entry.amount }) {
                     entries[match].fillGaps(from: entry)
                 } else {
@@ -234,7 +234,7 @@ private struct ScreenshotLine {
             }
             // "Netflix • Monthly" is a name and a detail.
             for part in rest.split(whereSeparator: { ["•", "·", "|"].contains($0) }) {
-                let words = part.flatMap(Self.letters)
+                let words = part.flatMap { Self.letters(in: $0) }
                 if name == nil, words.contains(where: { !Self.detailWords.contains($0) }) {
                     name = part.joined(separator: " ").trimmingCharacters(in: Self.edges)
                 } else {
@@ -343,7 +343,7 @@ private struct ScreenshotDates {
                 .replacing(/(\d)(st|nd|rd|th)\b/) { "\($0.output.1)" }
                 .trimmingCharacters(in: CharacterSet(charactersIn: ",.;()"))
             let names = text.lowercased().split { !$0.isLetter }
-            guard names.count <= 1, names.allSatisfy(isMonth) else { continue }
+            guard names.count <= 1, names.allSatisfy({ isMonth($0) }) else { continue }
             if StatementDate(text) != nil { return (text, count) }
             // Two digits each, unlike 24/7.
             if !names.isEmpty || text.contains(/^\d\d[\/\-]\d\d$/), StatementDate("\(text) 2024") != nil { return (text, count) }
@@ -368,8 +368,7 @@ private struct ScreenshotDates {
     }
 
     private func day(_ date: StatementDate) -> Date? {
-        let usual: DateOrder = country == .unitedStates ? .monthFirst : .dayFirst
-        return date.date(order: usual, calendar: calendar)
-            ?? date.date(order: usual == .dayFirst ? .monthFirst : .dayFirst, calendar: calendar)
+        date.date(order: country.dateOrder, calendar: calendar)
+            ?? date.date(order: country.dateOrder.other, calendar: calendar)
     }
 }

@@ -12,11 +12,8 @@ struct PaymentRow: View {
 
     var body: some View {
         let isStacked = dynamicTypeSize.isAccessibilitySize
-        let layout = isStacked
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(spacing: 12))
 
-        layout {
+        dynamicTypeSize.rowLayout {
             IconTile(category: payment.category)
             VStack(alignment: .leading, spacing: 2) {
                 Text(payment.name)

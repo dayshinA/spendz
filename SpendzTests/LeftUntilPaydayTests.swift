@@ -59,7 +59,7 @@ struct LeftUntilPaydayTests {
         try #require(LeftUntilPayday(
             income: Income(amount: 1000, paydayOfMonth: payday),
             payments: payments,
-            from: calendar.day(day).addingTimeInterval(12 * 3600),
+            from: calendar.noon(day),
             calendar: calendar
         ))
     }

@@ -24,18 +24,14 @@ struct AccountSetupView: View {
         .safeAreaInset(edge: .bottom) {
             SetupButton(title: "Finish", action: finish)
         }
-        .alert("Couldn't save your details", isPresented: $saveFailed) {
-        } message: {
-            Text("Please try again.")
-        }
+        .failureAlert("Couldn't save your details", isPresented: $saveFailed)
     }
 
     private func finish() {
         modelContext.insert(Profile(name: name, country: country, currency: currency))
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
         } catch {
-            modelContext.rollback()
             saveFailed = true
         }
     }

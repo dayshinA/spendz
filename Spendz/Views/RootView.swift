@@ -1,7 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// The tab bar, and the guided tour over it for a new user. Also keeps today's date and the scheduled reminders up to date for every tab.
+/// The tab bar, and the guided tour over it for a new user.
+/// Also keeps today's date and the scheduled reminders up to date for every tab.
 struct RootView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
@@ -39,7 +40,7 @@ struct RootView: View {
                     selectedTab: $selectedTab,
                     // The tour scrolls Home by itself, and points at the tabs.
                     isShrunk: tabBar.isShrunk && tour.step == nil,
-                    onReselect: OpenTab.goToStart
+                    onReselect: { OpenTab.goToStart() }
                 )
                 .padding(.bottom, Self.barMargin)
                 .offset(y: barDrop)

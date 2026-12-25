@@ -50,10 +50,7 @@ struct FoundPaymentRow: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
+            Chevron()
         }
         .contentShape(.rect)
     }

@@ -11,7 +11,7 @@ struct SharedPaymentsTests {
     @Test func theTotalsCountTheShare() throws {
         let totals = PaymentTotals(
             payments: [try payment(1000, share: 400), try payment(12, share: 3, .weekly)],
-            on: try noon("2026-01-14"), calendar: calendar
+            on: try calendar.noon("2026-01-14"), calendar: calendar
         )
         #expect(totals.count == 2)
         #expect(totals.monthlyCost == 413)
@@ -22,14 +22,14 @@ struct SharedPaymentsTests {
         // The weekly one leaves on 20 and 27 January, and the monthly one on 20 January.
         let upcoming = UpcomingPayments(
             payments: [try payment(1000, share: 400), try payment(12, share: 3, .weekly)],
-            in: .month, from: try noon("2026-01-14"), calendar: calendar
+            in: .month, from: try calendar.noon("2026-01-14"), calendar: calendar
         )
         #expect(upcoming.items.count == 3)
         #expect(upcoming.total == 406)
     }
 
     @Test func theCategoryBreakdownCountsTheShareAndAddsUpToTheTotal() throws {
-        let today = try noon("2026-01-14")
+        let today = try calendar.noon("2026-01-14")
         let payments = try [
             payment(1000, share: 400, category: .housing),
             payment(50, category: .housing),
@@ -43,7 +43,7 @@ struct SharedPaymentsTests {
     }
 
     @Test func aPaymentThatIsNotSharedStaysTheSame() throws {
-        let today = try noon("2026-01-14")
+        let today = try calendar.noon("2026-01-14")
         let payments = [try payment(100)]
         #expect(PaymentTotals(payments: payments, on: today, calendar: calendar).monthlyCost == 100)
         #expect(UpcomingPayments(payments: payments, in: .month, from: today, calendar: calendar).total == 100)
@@ -53,13 +53,13 @@ struct SharedPaymentsTests {
     @Test func leftUntilPaydayTakesOffTheShare() throws {
         let left = LeftUntilPayday(
             income: Income(amount: 1000, paydayOfMonth: 28), payments: [try payment(100, share: 40)],
-            from: try noon("2026-01-14"), calendar: calendar
+            from: try calendar.noon("2026-01-14"), calendar: calendar
         )
         #expect(left?.amount == 960)
     }
 
     @Test func cancellingSavesTheShare() throws {
-        let today = try noon("2026-01-14")
+        let today = try calendar.noon("2026-01-14")
         let payment = try payment(100, share: 40)
         payment.isCancelSoon = true
         #expect(FlaggedPayments(payments: [payment], on: today, calendar: calendar).saving.monthlyCost == 40)
@@ -75,7 +75,7 @@ struct SharedPaymentsTests {
         goal.fundedBy = payment
         let result = try #require(AbleToSave(
             monthlyIncome: 1000, everydaySpending: nil, payments: [payment], goals: [goal],
-            from: noon("2026-01-14"), calendar: calendar
+            from: calendar.noon("2026-01-14"), calendar: calendar
         ))
         #expect(result.monthly == 960)
         #expect(result.alreadyFunded == 40)
@@ -85,16 +85,14 @@ struct SharedPaymentsTests {
     @Test func aReminderHasTheFullAmountAndTheShare() throws {
         let shared = try payment(100, share: 40)
         shared.hasReminder = true
-        let reminders = PaymentReminders(payments: [shared], from: try noon("2026-01-14"), calendar: calendar)
+        let reminders = PaymentReminders(payments: [shared], from: try calendar.noon("2026-01-14"), calendar: calendar)
         let item = try #require(reminders.items.first)
         #expect(item.amount == 100)
         #expect(item.ownShare == 40)
     }
 
     @Test func theFullAmountAndTheShareAreSaved() throws {
-        let container = try ModelContainer(
-            for: Schema(SpendzStore.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        let container = try ModelContainer.inMemory()
         container.mainContext.insert(try payment(100, share: 40))
         try container.mainContext.save()
 
@@ -103,10 +101,6 @@ struct SharedPaymentsTests {
         #expect(saved.amount == 100)
         #expect(saved.ownShare == 40)
         #expect(saved.priceHistory.isEmpty)
-    }
-
-    private func noon(_ day: String) throws -> Date {
-        try calendar.day(day).addingTimeInterval(12 * 3600)
     }
 
     /// First due on 20 January 2025 when monthly, or 6 January 2026 when weekly.

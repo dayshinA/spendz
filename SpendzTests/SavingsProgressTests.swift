@@ -101,7 +101,7 @@ struct SavingsProgressTests {
             target: 600,
             saved: saved,
             plan: plan,
-            from: try calendar.day("2026-01-14").addingTimeInterval(12 * 3600),
+            from: try calendar.noon("2026-01-14"),
             calendar: calendar
         )
     }

@@ -64,10 +64,7 @@ struct SavingsCard: View {
             VStack(alignment: .leading, spacing: 2) { text() }
                 .frame(maxWidth: .infinity, alignment: .leading)
             trailing()
-            Image(systemName: "chevron.forward")
-                .font(.footnote.bold())
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
+            Chevron()
         }
         .padding(.vertical, 14)
         // Makes the gap in the middle tappable in a plain button.

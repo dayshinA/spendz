@@ -13,6 +13,6 @@ struct WhatsLeft {
     init(monthlyIncome: Decimal, monthlyCost: Decimal) {
         monthly = monthlyIncome - monthlyCost
         let share = monthlyIncome > 0 ? monthlyCost / monthlyIncome : 1
-        committedShare = min(NSDecimalNumber(decimal: share).doubleValue, 1)
+        committedShare = min(share.doubleValue, 1)
     }
 }

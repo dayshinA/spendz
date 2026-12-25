@@ -24,10 +24,7 @@ struct ToolRow: View {
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.forward")
-                .font(.footnote.bold())
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
+            Chevron()
         }
         .padding(.vertical, 14)
         // Makes the gap in the middle tappable in a plain button.

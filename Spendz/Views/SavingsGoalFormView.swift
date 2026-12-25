@@ -3,10 +3,6 @@ import SwiftUI
 
 /// Adds a savings goal, or edits an existing one. Edits stay in the form until Save.
 struct SavingsGoalFormView: View {
-    private enum PlanKind: Hashable {
-        case date, monthly
-    }
-
     @Environment(\.currency) private var currency
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -19,9 +15,7 @@ struct SavingsGoalFormView: View {
 
     @State private var name: String
     @State private var targetText: String
-    @State private var planKind: PlanKind
-    @State private var date: Date
-    @State private var monthlyText: String
+    @State private var draft: SavingsPlanFields.Draft
     @State private var fundedBy: Payment?
     @State private var saveFailed = false
 
@@ -43,14 +37,15 @@ struct SavingsGoalFormView: View {
         earliestDate = min(tomorrow, date)
         _name = State(initialValue: goal?.name ?? "")
         _targetText = State(initialValue: (goal?.target ?? target).map { AmountParser.text(for: $0) } ?? "")
-        _planKind = State(initialValue: monthlyAmount == nil ? .date : .monthly)
-        _date = State(initialValue: date)
-        _monthlyText = State(initialValue: monthlyAmount.map { AmountParser.text(for: $0) } ?? "")
+        _draft = State(initialValue: .init(
+            kind: monthlyAmount == nil ? .date : .monthly, date: date,
+            monthlyText: monthlyAmount.map { AmountParser.text(for: $0) } ?? ""
+        ))
         _fundedBy = State(initialValue: goal?.fundedBy)
     }
 
     private var trimmedName: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
+        name.trimmed
     }
 
     /// Keeps the chosen payment in the list after it has been cancelled or has ended.
@@ -60,35 +55,15 @@ struct SavingsGoalFormView: View {
 
     private var target: Decimal? { AmountParser.parse(targetText) }
 
-    private var plan: SavingsPlan? {
-        switch planKind {
-        case .date: .by(date)
-        case .monthly: AmountParser.parse(monthlyText).map { .monthly($0) }
-        }
-    }
-
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Name") {
-                        TextField("Name", text: $name)
-                            .multilineTextAlignment(.trailing)
-                    }
-                    amountField("Target", text: $targetText)
+                    LabeledField("Name", text: $name)
+                    AmountField("Target", text: $targetText)
                 }
                 Section {
-                    Picker("Plan by", selection: $planKind) {
-                        Text("Date").tag(PlanKind.date)
-                        Text("Monthly amount").tag(PlanKind.monthly)
-                    }
-                    .pickerStyle(.segmented)
-                    switch planKind {
-                    case .date:
-                        DatePicker("Save it by", selection: $date, in: earliestDate..., displayedComponents: .date)
-                    case .monthly:
-                        amountField("Save each month", text: $monthlyText)
-                    }
+                    SavingsPlanFields(draft: $draft, earliestDate: earliestDate)
                 } footer: {
                     Text("Choose one and Spendz works out the other.")
                 }
@@ -105,7 +80,7 @@ struct SavingsGoalFormView: View {
                         Text("If one of your payments already goes towards this goal, such as a standing order into savings, choose it so the money isn't counted twice.")
                     }
                 }
-                if let target, let plan {
+                if let target, let plan = draft.plan {
                     Section("Your plan") {
                         SavingsPlanRows(progress: SavingsProgress(
                             target: target, saved: goal?.saved ?? 0, plan: plan, from: today
@@ -124,26 +99,15 @@ struct SavingsGoalFormView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
-                        .disabled(trimmedName.isEmpty || target == nil || plan == nil)
+                        .disabled(trimmedName.isEmpty || target == nil || draft.plan == nil)
                 }
             }
-            .alert("Couldn't save the goal", isPresented: $saveFailed) {
-            } message: {
-                Text("Please try again.")
-            }
-        }
-    }
-
-    private func amountField(_ title: LocalizedStringKey, text: Binding<String>) -> some View {
-        LabeledContent(title) {
-            TextField(title, text: text)
-                .multilineTextAlignment(.trailing)
-                .keyboardType(.decimalPad)
+            .failureAlert("Couldn't save the goal", isPresented: $saveFailed)
         }
     }
 
     private func save() {
-        guard let target, let plan else { return }
+        guard let target, let plan = draft.plan else { return }
         if let goal {
             goal.name = trimmedName
             goal.target = target
@@ -156,10 +120,9 @@ struct SavingsGoalFormView: View {
             goal.fundedBy = fundedBy
         }
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
             dismiss()
         } catch {
-            modelContext.rollback()
             saveFailed = true
         }
     }

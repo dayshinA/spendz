@@ -28,10 +28,7 @@ extension Calculation {
               let left = LeftUntilPayday(income: income, payments: payments, from: now, calendar: calendar)
         else { return nil }
         let day = Date.FormatStyle.dateTime.day().month(.wide)
-        let due = payments.flatMap { payment in
-            payment.schedule(calendar: calendar).dates(from: period.lastPayday, to: period.nextPayday)
-                .map { UpcomingPayments.Item(payment: payment, date: $0) }
-        }
+        let due = payments.due(from: period.lastPayday, to: period.nextPayday, calendar: calendar)
         return Calculation(
             title: "Left until payday",
             summary: "One main pay, minus every payment from your last payday, \(period.lastPayday, format: day), up to the next one, \(period.nextPayday, format: day).",
@@ -86,7 +83,7 @@ extension Calculation {
                 Line("Your regular income", .money(monthlyIncome)),
             ],
             results: [Line(
-                "Goes on payments", detail: "Payments ÷ income", .share(NSDecimalNumber(decimal: share).doubleValue)
+                "Goes on payments", detail: "Payments ÷ income", .share(share.doubleValue)
             )],
             notes: ["One-off money isn't counted, because you can't rely on it every month."]
         )
@@ -95,11 +92,11 @@ extension Calculation {
     static func lowestPoint(_ forecast: PaydayForecast, currency: Currency) -> Calculation {
         let days = forecast.days.prefix { $0.date <= forecast.lowest.date }
         let moneyIn = days.reduce(0) { $0 + $1.moneyIn }
-        let payments = lines(for: days.flatMap(\.payments), sign: -1, currency: currency)
-        let cost = days.flatMap(\.payments).reduce(0) { $0 + $1.payment.ownCost }
+        let due = days.flatMap(\.payments)
         // What is left over once the rest is known, so that rounding a day's spending can't stop the lines adding up.
-        let spending = forecast.startBalance + moneyIn - cost - forecast.lowest.balance
-        var lines = [Line("Balance today", .money(forecast.startBalance))] + payments
+        let spending = forecast.startBalance + moneyIn - due.totalCost - forecast.lowest.balance
+        var lines = [Line("Balance today", .money(forecast.startBalance))]
+            + self.lines(for: due, sign: -1, currency: currency)
         if moneyIn > 0 { lines.append(Line("Money in", .money(moneyIn))) }
         if spending > 0 {
             lines.append(Line("Everyday spending", detail: "^[\(days.count) day](inflect: true)", .money(-spending)))
@@ -115,11 +112,11 @@ extension Calculation {
             notes: [
                 "Everyday spending is spread evenly, so each day takes off the same amount.",
                 "Other income is added on the day it arrives. Money arriving today counts as already in your balance.",
-            ] + shareNotes(for: days.flatMap(\.payments).map(\.payment))
+            ] + shareNotes(for: due.map(\.payment))
         )
     }
 
-    static func monthlyLine(_ income: Income, _ currency: Currency) -> Line {
+    private static func monthlyLine(_ income: Income, _ currency: Currency) -> Line {
         Line(
             "\(income.name)",
             detail: income.schedule == .monthly ? nil

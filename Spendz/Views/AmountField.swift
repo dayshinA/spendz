@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// An amount to type in, with its name kept on screen once it is filled in.
+/// A `LabeledField` for an amount.
 struct AmountField: View {
     let title: LocalizedStringKey
     @Binding var text: String
@@ -11,10 +11,7 @@ struct AmountField: View {
     }
 
     var body: some View {
-        LabeledContent(title) {
-            TextField(title, text: $text)
-                .multilineTextAlignment(.trailing)
-                .keyboardType(.decimalPad)
-        }
+        LabeledField(title, text: $text)
+            .keyboardType(.decimalPad)
     }
 }

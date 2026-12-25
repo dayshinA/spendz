@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Logs money put towards a goal, or taken out of it.
 struct SavingsEntryFormView: View {
-    enum Direction: String, Identifiable {
+    enum Direction: Identifiable {
         case add, takeOut
 
         var id: Self { self }
@@ -30,11 +30,7 @@ struct SavingsEntryFormView: View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Amount") {
-                        TextField("Amount", text: $amountText)
-                            .multilineTextAlignment(.trailing)
-                            .keyboardType(.decimalPad)
-                    }
+                    AmountField("Amount", text: $amountText)
                     DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
                 } footer: {
                     if isTooMuch {
@@ -59,10 +55,7 @@ struct SavingsEntryFormView: View {
                         .disabled(amount == nil || isTooMuch)
                 }
             }
-            .alert("Couldn't save it", isPresented: $saveFailed) {
-            } message: {
-                Text("Please try again.")
-            }
+            .failureAlert("Couldn't save it", isPresented: $saveFailed)
         }
     }
 
@@ -70,10 +63,9 @@ struct SavingsEntryFormView: View {
         guard let amount else { return }
         goal.log(direction == .add ? amount : -amount, on: date)
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
             dismiss()
         } catch {
-            modelContext.rollback()
             saveFailed = true
         }
     }

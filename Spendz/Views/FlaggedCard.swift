@@ -16,10 +16,7 @@ struct FlaggedCard: View {
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                 Spacer()
-                Image(systemName: "chevron.forward")
-                    .font(.footnote.bold())
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
+                Chevron()
             }
             .card(padding: 14)
         }

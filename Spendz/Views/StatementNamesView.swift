@@ -11,7 +11,7 @@ struct StatementNamesView: View {
     @State private var searchText = ""
 
     var body: some View {
-        let text = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = searchText.trimmed
         let matches = charges
             .filter { text.isEmpty || $0.name.localizedStandardContains(text) }
             // The closest amount is the likeliest.

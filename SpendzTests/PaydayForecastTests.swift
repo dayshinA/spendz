@@ -92,7 +92,7 @@ struct PaydayForecastTests {
         let mainPay = Income(name: "Job", amount: 2000, paydayOfMonth: 28, isMainPay: true)
         return PaydayForecast(
             balance: balance, incomes: [mainPay] + others, payments: payments, everydaySpending: spending,
-            todayHasLeft: todayHasLeft, from: try calendar.day(day).addingTimeInterval(12 * 3600), calendar: calendar
+            todayHasLeft: todayHasLeft, from: try calendar.noon(day), calendar: calendar
         )
     }
 

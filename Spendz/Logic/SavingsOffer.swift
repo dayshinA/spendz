@@ -8,7 +8,8 @@ struct SavingsOffer: Identifiable {
 
     var id: UUID { income.id }
 
-    /// The newest one-off money from the last month that hasn't been answered yet. Nil when there is none, or no goal to put it towards.
+    /// The newest one-off money from the last month that hasn't been answered yet.
+    /// Nil when there is none, or no goal to put it towards.
     init?(incomes: [Income], goals: [SavingsGoal], on now: Date, calendar: Calendar = .current) {
         let today = calendar.startOfDay(for: now)
         guard let oldest = calendar.date(byAdding: .month, value: -1, to: today) else { return nil }

@@ -26,7 +26,7 @@ nonisolated enum CSVReader {
         var closedQuote = false
 
         func endCell() {
-            row.append(cell.trimmingCharacters(in: .whitespacesAndNewlines))
+            row.append(cell.trimmed)
             cell = ""
             closedQuote = false
         }

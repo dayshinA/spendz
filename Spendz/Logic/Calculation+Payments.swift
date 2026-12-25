@@ -182,15 +182,11 @@ extension Calculation {
             summary: "Spendz adds up your yearly bills and divides them by 12. Put that much away each month and the money is there when they're due.",
             lines: year.yearlyBills.map { Line("\($0.payment.name)", .money($0.payment.ownCost)) },
             results: [
-                Line("Yearly bills together", .money(year.yearlyBills.reduce(0) { $0 + $1.payment.ownCost })),
+                Line("Yearly bills together", .money(year.yearlyBills.totalCost)),
                 Line("Set aside each month", detail: "Yearly bills ÷ 12", .money(year.monthlySetAside)),
             ],
             notes: ["If a bill is due in less than a year, you need to put away more for it the first time."]
                 + shareNotes(for: year.yearlyBills.map(\.payment))
         )
     }
-}
-
-private extension PaymentFrequency {
-    var isInWeeks: Bool { self == .weekly || self == .fortnightly }
 }

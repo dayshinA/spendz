@@ -2,7 +2,7 @@ import Foundation
 
 /// What each sub screen and sheet is for. Shown the first time one opens, and from its ? button after that.
 /// The import screens have no guide, as they explain themselves.
-enum ScreenGuide: String, CaseIterable, Identifiable {
+enum ScreenGuide: String, CaseIterable {
     case paymentForm, commonPayments, statementQuestions, foundPayments, correctPayment
     case paymentDetail, cancelPayment, categoryPayments, flaggedPayments
     case incomes, incomeForm, everydaySpending, ableToSave
@@ -16,8 +16,6 @@ enum ScreenGuide: String, CaseIterable, Identifiable {
 
         var id: String { title.key }
     }
-
-    var id: Self { self }
 
     var title: LocalizedStringResource {
         switch self {

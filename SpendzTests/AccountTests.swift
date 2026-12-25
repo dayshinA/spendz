@@ -9,10 +9,7 @@ struct AccountTests {
     private var context: ModelContext { container.mainContext }
 
     init() throws {
-        container = try ModelContainer(
-            for: Schema(SpendzStore.models),
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        container = try ModelContainer.inMemory()
     }
 
     @Test func deletingAnAccountKeepsItsPayments() throws {

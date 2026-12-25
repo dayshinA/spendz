@@ -32,7 +32,7 @@ struct UpcomingPayments {
             .sorted { $0.date < $1.date }
     }
 
-    var total: Decimal { items.reduce(0) { $0 + $1.payment.ownCost } }
+    var total: Decimal { items.totalCost }
 
     init(payments: [Payment], in period: UpcomingPeriod, from now: Date, calendar: Calendar = .current) {
         let today = calendar.startOfDay(for: now)
@@ -42,11 +42,28 @@ struct UpcomingPayments {
         }
         items = payments
             .active(on: now, calendar: calendar)
-            .flatMap { payment in
-                payment.schedule(calendar: calendar)
-                    .dates(from: today, to: end)
-                    .map { Item(payment: payment, date: $0) }
-            }
-            .sorted { ($0.date, $0.payment.name) < ($1.date, $1.payment.name) }
+            .due(from: today, to: end, calendar: calendar)
+            .soonestFirst()
+    }
+}
+
+extension [Payment] {
+    /// Each date a payment leaves, from `start` up to, but not including, `end`. Goes payment by payment.
+    func due(from start: Date, to end: Date, calendar: Calendar) -> [UpcomingPayments.Item] {
+        flatMap { payment in
+            payment.schedule(calendar: calendar)
+                .dates(from: start, to: end)
+                .map { UpcomingPayments.Item(payment: payment, date: $0) }
+        }
+    }
+}
+
+extension [UpcomingPayments.Item] {
+    /// What they cost the user together.
+    var totalCost: Decimal { reduce(0) { $0 + $1.payment.ownCost } }
+
+    /// By date, then by name.
+    func soonestFirst() -> [UpcomingPayments.Item] {
+        sorted { ($0.date, $0.payment.name) < ($1.date, $1.payment.name) }
     }
 }

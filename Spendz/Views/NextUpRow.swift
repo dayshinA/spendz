@@ -9,11 +9,7 @@ struct NextUpRow: View {
     let today: Date
 
     var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(spacing: 12))
-
-        layout {
+        dynamicTypeSize.rowLayout {
             IconTile(category: item.payment.category)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.payment.name)

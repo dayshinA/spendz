@@ -75,14 +75,8 @@ struct PaymentDetailView: View {
                     .fontDesign(.rounded)
             }
         }
-        .alert("Couldn't save the change", isPresented: $restoreFailed) {
-        } message: {
-            Text("Please try again.")
-        }
-        .alert("Couldn't delete it", isPresented: $deleteFailed) {
-        } message: {
-            Text("Please try again.")
-        }
+        .failureAlert("Couldn't save the change", isPresented: $restoreFailed)
+        .failureAlert("Couldn't delete it", isPresented: $deleteFailed)
         .onChange(of: matches.isEmpty) { _, isGone in
             if isGone { dismiss() }
         }
@@ -179,9 +173,8 @@ struct PaymentDetailView: View {
         payment.cancelledAt = nil
         payment.updatedAt = .now
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
         } catch {
-            modelContext.rollback()
             restoreFailed = true
         }
     }

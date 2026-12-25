@@ -16,7 +16,7 @@ struct PaymentScheduleTests {
             firstDate: try calendar.day(firstDate), frequency: frequency, calendar: calendar
         )
         // Checks at midday, so a payment due today must still count.
-        let next = try #require(schedule.nextDate(from: calendar.day("2026-01-10").addingTimeInterval(12 * 3600)))
+        let next = try #require(schedule.nextDate(from: calendar.noon("2026-01-10")))
         #expect(calendar.text(next) == expected)
     }
 

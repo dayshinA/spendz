@@ -49,10 +49,7 @@ struct PaydayForecast {
         let dailySpending = mainPay.schedule.perPay(ofMonthly: everydaySpending ?? 0) / Decimal(max(periodLength, 1))
 
         let items = payments.active(on: now, calendar: calendar)
-            .flatMap { payment in
-                payment.schedule(calendar: calendar).dates(from: today, to: payday)
-                    .map { UpcomingPayments.Item(payment: payment, date: $0) }
-            }
+            .due(from: today, to: payday, calendar: calendar)
             .filter { !todayHasLeft || $0.date > today }
             .sorted { $0.payment.name < $1.payment.name }
         let due = Dictionary(grouping: items, by: \.date)
@@ -70,7 +67,7 @@ struct PaydayForecast {
         while date < payday {
             let payments = due[date] ?? []
             let moneyIn = arriving[date] ?? 0
-            left += moneyIn - dailySpending - payments.reduce(0) { $0 + $1.payment.ownCost }
+            left += moneyIn - dailySpending - payments.totalCost
             days.append(Day(
                 date: date, payments: payments, moneyIn: moneyIn, balance: left.rounded(scale: 2, .plain)
             ))

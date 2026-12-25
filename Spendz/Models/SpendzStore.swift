@@ -52,7 +52,7 @@ enum SpendzStore {
         var accounts = try context.fetch(FetchDescriptor<Account>())
         for payment in typed {
             let name = payment.typedAccount
-            let match = accounts.first { AccountName.isSame($0.name, name) }
+            let match = accounts.first { $0.name.isSameName(as: name) }
             let account = match ?? Account(name: name)
             if match == nil {
                 context.insert(account)

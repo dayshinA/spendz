@@ -7,16 +7,11 @@ struct SavingsPlanRows: View {
 
     var body: some View {
         if progress.isReached {
-            Label("Goal reached", systemImage: "checkmark.circle.fill")
-                .foregroundStyle(.green)
+            StatusLabel(.good, "Goal reached")
         } else {
             LabeledContent("Still to save", value: progress.remaining, format: .money(in: currency))
             if progress.isPastDate, let date = progress.finishDate {
-                Label(
-                    "Its date passed on \(date, format: .dateTime.day().month().year()).",
-                    systemImage: "exclamationmark.triangle.fill"
-                )
-                .foregroundStyle(.orange)
+                StatusLabel(.warning, "Its date passed on \(date, format: .dateTime.day().month().year()).")
             } else {
                 // The button goes with the side that Spendz worked out.
                 let isByDate = if case .by = progress.plan { true } else { false }

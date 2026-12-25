@@ -36,7 +36,7 @@ struct YearAhead {
 
     /// A twelfth of what the yearly bills cost together.
     var monthlySetAside: Decimal {
-        yearlyBills.reduce(0) { $0 + $1.payment.ownCost } / 12
+        yearlyBills.totalCost / 12
     }
 
     init(payments: [Payment], incomes: [Income] = [], from now: Date, calendar: Calendar = .current) {
@@ -45,20 +45,13 @@ struct YearAhead {
         let starts = (0...12).compactMap { calendar.date(byAdding: .month, value: $0, to: thisMonth) }
 
         let itemsByMonth = zip(starts, starts.dropFirst()).map { start, end in
-            let items = active
-                .flatMap { payment in
-                    payment.schedule(calendar: calendar)
-                        .dates(from: start, to: end)
-                        .map { UpcomingPayments.Item(payment: payment, date: $0) }
-                }
-                .sorted { ($0.date, $0.payment.name) < ($1.date, $1.payment.name) }
+            let items = active.due(from: start, to: end, calendar: calendar).soonestFirst()
             let income = incomes.reduce(Decimal.zero) {
                 $0 + $1.received(inMonthFrom: start, to: end, calendar: calendar)
             }
-            return (start: start, items: items, total: items.reduce(Decimal.zero) { $0 + $1.payment.ownCost }, income: income)
+            return (start: start, items: items, total: items.totalCost, income: income)
         }
         let total = itemsByMonth.reduce(Decimal.zero) { $0 + $1.total }
-
         let hasRegularIncome = incomes.contains(where: \.isRegular)
 
         self.total = total
@@ -76,6 +69,6 @@ struct YearAhead {
                 payment.schedule(calendar: calendar).nextDate(from: now)
                     .map { UpcomingPayments.Item(payment: payment, date: $0) }
             }
-            .sorted { ($0.date, $0.payment.name) < ($1.date, $1.payment.name) }
+            .soonestFirst()
     }
 }

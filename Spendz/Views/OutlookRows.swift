@@ -13,22 +13,16 @@ struct OutlookRows: View {
             now: money(now.ableToSave.monthly), after: money(after.ableToSave.monthly)
         )
         if after.ableToSave.monthly < 0 {
-            warning("You'd be \(money(-after.ableToSave.monthly)) a month short after your payments and everyday spending.")
+            StatusLabel(.warning, "You'd be \(money(-after.ableToSave.monthly)) a month short after your payments and everyday spending.")
         } else if after.ableToSave.shortfall > 0 {
-            warning("Your goals would be \(money(after.ableToSave.shortfall)) a month short.")
+            StatusLabel(.warning, "Your goals would be \(money(after.ableToSave.shortfall)) a month short.")
         } else if after.ableToSave.goalsNeed > 0 {
-            Label("Still covers your savings goals", systemImage: "checkmark.circle.fill")
-                .foregroundStyle(.green)
+            StatusLabel(.good, "Still covers your savings goals")
         }
     }
 
     private func money(_ amount: Decimal) -> String {
         amount.formatted(.money(in: currency))
-    }
-
-    private func warning(_ text: LocalizedStringKey) -> some View {
-        Label(text, systemImage: "exclamationmark.triangle.fill")
-            .foregroundStyle(.orange)
     }
 }
 

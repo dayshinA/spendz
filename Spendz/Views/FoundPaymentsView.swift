@@ -89,10 +89,9 @@ struct FoundPaymentsView: View {
                 FoundPaymentFormView(payment: $found[index])
             }
         }
-        .alert("Couldn't add the payments", isPresented: $saveFailed) {
-        } message: {
-            Text("Nothing was added. Please try again.")
-        }
+        .failureAlert(
+            "Couldn't add the payments", isPresented: $saveFailed, message: "Nothing was added. Please try again."
+        )
     }
 
     private func setMissing(_ frequency: PaymentFrequency) {
@@ -107,10 +106,9 @@ struct FoundPaymentsView: View {
             payment.paidFrom = account
         }
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
             onFinish()
         } catch {
-            modelContext.rollback()
             saveFailed = true
         }
     }

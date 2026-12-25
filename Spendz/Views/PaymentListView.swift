@@ -23,9 +23,9 @@ struct PaymentListView: View {
                             CalculationButton(showsTitle: true) { .cost(of: payments, on: today, currency: currency) }
                                 .padding(.leading, 14)
                         }
-                            // Room above and below, so that the row doesn't cut off the tiles' shadows.
-                            .listRowInsets(.init(top: 12, leading: 0, bottom: 12, trailing: 0))
-                            .listRowBackground(Color.clear)
+                        // Room above and below, so that the row doesn't cut off the tiles' shadows.
+                        .listRowInsets(.init(top: 12, leading: 0, bottom: 12, trailing: 0))
+                        .listRowBackground(Color.clear)
                     }
                 }
                 ForEach(PaymentType.allCases) { type in
@@ -69,10 +69,7 @@ struct PaymentListView: View {
                 ToolbarItem(placement: .primaryAction) { AddPaymentButton() }
             }
             .paymentDestinations(today: today)
-            .alert("Couldn't delete it", isPresented: $deleteFailed) {
-            } message: {
-                Text("Please try again.")
-            }
+            .failureAlert("Couldn't delete it", isPresented: $deleteFailed)
         }
     }
 

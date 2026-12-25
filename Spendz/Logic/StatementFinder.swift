@@ -21,7 +21,10 @@ struct StatementFinder {
         let tables: [[[String]]]
         if documents.isEmpty {
             tables = texts.map { table(in: $0) }
-            guard Set(tables.map { headings(of: $0, firstRow: $0.firstIndex { isTransaction($0) }) }).count <= 1 else { throw .differentLayouts }
+            let headings = tables.map { table in
+                headings(of: table, firstRow: table.firstIndex { isTransaction($0) })
+            }
+            guard Set(headings).count <= 1 else { throw .differentLayouts }
         } else {
             let pdf = PDFTable(documents: documents, country: country, calendar: calendar, today: today)
             guard !pdf.hasDifferentLayouts else { throw .differentLayouts }
@@ -128,7 +131,7 @@ struct StatementFinder {
         let months = monthFirst.count { $0 != nil }
         if days != months { return days > months ? .dayFirst : .monthFirst }
         doubts.insert(.dateOrder)
-        return country == .unitedStates ? .monthFirst : .dayFirst
+        return country.dateOrder
     }
 
     // MARK: - Money

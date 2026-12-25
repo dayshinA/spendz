@@ -51,10 +51,7 @@ struct PriceHistoryTests {
     }
 
     @Test func historyIsSavedAndDeletedWithItsPayment() throws {
-        let container = try ModelContainer(
-            for: Payment.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        let container = try ModelContainer.inMemory()
         let payment = payment()
         container.mainContext.insert(payment)
         payment.changePrice(to: 12, frequency: .monthly, on: firstChange)

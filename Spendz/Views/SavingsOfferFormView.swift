@@ -52,10 +52,7 @@ struct SavingsOfferFormView: View {
                         .disabled(amount == nil || isTooMuch)
                 }
             }
-            .alert("Couldn't save it", isPresented: $saveFailed) {
-            } message: {
-                Text("Please try again.")
-            }
+            .failureAlert("Couldn't save it", isPresented: $saveFailed)
         }
     }
 
@@ -63,10 +60,9 @@ struct SavingsOfferFormView: View {
         guard let amount, let goal = offer.goals.first(where: { $0.id == goalID }) else { return }
         offer.accept(amount, towards: goal)
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
             dismiss()
         } catch {
-            modelContext.rollback()
             saveFailed = true
         }
     }

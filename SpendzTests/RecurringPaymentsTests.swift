@@ -84,9 +84,14 @@ struct RecurringPaymentsTests {
         let rows = days.map { ($0, "NETFLIX.COM", Decimal(12)) } + days.map { ($0, "LANDLORD", Decimal(700)) }
             + days.map { ($0, "ACME GYM", Decimal(20)) }
         let existing = [
-            Payment(name: "netflix", amount: 9, frequency: .monthly, paymentDate: .now, type: .subscription, category: .other),
+            Payment(
+                name: "netflix", amount: 9, frequency: .monthly, paymentDate: .now, type: .subscription, category: .other
+            ),
             // Named differently, but the same amount on the same day.
-            Payment(name: "Flat", amount: 700, frequency: .monthly, paymentDate: try calendar.day("2025-06-10"), type: .bill, category: .housing),
+            Payment(
+                name: "Flat", amount: 700, frequency: .monthly, paymentDate: try calendar.day("2025-06-10"),
+                type: .bill, category: .housing
+            ),
         ]
         let items = try find(rows, existing: existing)
         #expect(items.filter(\.isAlreadyAdded).map(\.name) == ["Landlord", "Netflix"])

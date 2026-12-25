@@ -24,7 +24,7 @@ struct FoundPayment: Identifiable {
     func makePayment() -> Payment? {
         guard let frequency, let paymentDate else { return nil }
         return Payment(
-            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
+            name: name.trimmed,
             amount: amount,
             frequency: frequency,
             paymentDate: paymentDate,
@@ -34,13 +34,14 @@ struct FoundPayment: Identifiable {
         )
     }
 
-    /// Whether the user already has it, under the same name, one remembered from a statement, or with the same amount on the same day.
+    /// Whether the user already has it, under the same name, one remembered from a statement,
+    /// or with the same amount on the same day.
     static func isAdded(
         name: String, amount: Decimal, frequency: PaymentFrequency?, date: Date?,
         bankName: String? = nil, in existing: [Payment], calendar: Calendar
     ) -> Bool {
         existing.contains { payment in
-            if AccountName.isSame(payment.name, name) { return true }
+            if payment.name.isSameName(as: name) { return true }
             if let bankName, payment.bankName == bankName { return true }
             guard let frequency, let date else { return false }
             return payment.amount == amount && payment.frequency == frequency
@@ -52,9 +53,6 @@ struct FoundPayment: Identifiable {
 extension PaymentFrequency {
     /// The day of the week or month it leaves on.
     func usualDay(of date: Date, calendar: Calendar) -> Int {
-        switch self {
-        case .weekly, .fortnightly: calendar.component(.weekday, from: date)
-        case .monthly, .quarterly, .yearly: calendar.component(.day, from: date)
-        }
+        calendar.component(isInWeeks ? .weekday : .day, from: date)
     }
 }

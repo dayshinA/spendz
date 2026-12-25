@@ -29,10 +29,7 @@ private struct AccountNameAlert: ViewModifier {
             } message: {
                 Text("Use the bank's name, or something like Joint card.")
             }
-            .alert("Couldn't save the account", isPresented: $saveFailed) {
-            } message: {
-                Text("Please try again.")
-            }
+            .failureAlert("Couldn't save the account", isPresented: $saveFailed)
     }
 
     private func save() {
@@ -45,10 +42,9 @@ private struct AccountNameAlert: ViewModifier {
             account.updatedAt = .now
         }
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
             onSave(account)
         } catch {
-            modelContext.rollback()
             saveFailed = true
         }
     }

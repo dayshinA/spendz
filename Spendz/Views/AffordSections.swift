@@ -46,18 +46,12 @@ struct AffordSections: View {
             Section {
                 LabeledContent("Left after everyday spending", value: left, format: .money(in: currency))
                     .explained(by: .beforePayday(result))
-                if left >= result.price {
-                    Label(
-                        "It fits, with \(left - result.price, format: .money(in: currency)) to spare.",
-                        systemImage: "checkmark.circle.fill"
-                    )
-                    .foregroundStyle(.green)
+                if result.fits == true {
+                    StatusLabel(.good, "It fits, with \(left - result.price, format: .money(in: currency)) to spare.")
                 } else {
-                    Label(
-                        "It's \(result.price - left, format: .money(in: currency)) more than you have left.",
-                        systemImage: "exclamationmark.triangle.fill"
+                    StatusLabel(
+                        .warning, "It's \(result.price - left, format: .money(in: currency)) more than you have left."
                     )
-                    .foregroundStyle(.orange)
                 }
             } header: {
                 Text("Before payday")

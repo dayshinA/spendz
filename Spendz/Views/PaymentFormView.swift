@@ -52,7 +52,7 @@ struct PaymentFormView: View {
     }
 
     private var trimmedName: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
+        name.trimmed
     }
 
     private var amount: Decimal? {
@@ -78,7 +78,7 @@ struct PaymentFormView: View {
     private var isFlagged: Bool { isCancelSoon || trialEndDate != nil }
 
     private var trimmedCancelLink: String {
-        cancelLinkText.trimmingCharacters(in: .whitespacesAndNewlines)
+        cancelLinkText.trimmed
     }
 
     private var cancelURL: URL? { CancelLink.parse(trimmedCancelLink) }
@@ -133,9 +133,8 @@ struct PaymentFormView: View {
                     }
                 }
                 Section {
-                    labeledField("Name", text: $name)
-                    labeledField("Amount", text: $amountText)
-                        .keyboardType(.decimalPad)
+                    LabeledField("Name", text: $name)
+                    AmountField("Amount", text: $amountText)
                     Picker("Frequency", selection: $frequency) {
                         ForEach(PaymentFrequency.allCases) { Text($0.title) }
                     }
@@ -160,7 +159,7 @@ struct PaymentFormView: View {
                 }
                 if let bankName {
                     Section {
-                        labeledField("Name on statements", text: Binding { bankName } set: { self.bankName = $0 })
+                        LabeledField("Name on statements", text: Binding { bankName } set: { self.bankName = $0 })
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
                     } footer: {
@@ -190,18 +189,7 @@ struct PaymentFormView: View {
                         )
                 }
             }
-            .alert("Couldn't save the payment", isPresented: $saveFailed) {
-            } message: {
-                Text("Please try again.")
-            }
-        }
-    }
-
-    /// Keeps the field's name on screen once it is filled in.
-    private func labeledField(_ title: LocalizedStringKey, text: Binding<String>) -> some View {
-        LabeledContent(title) {
-            TextField(title, text: text)
-                .multilineTextAlignment(.trailing)
+            .failureAlert("Couldn't save the payment", isPresented: $saveFailed)
         }
     }
 
@@ -209,8 +197,7 @@ struct PaymentFormView: View {
         Section {
             Toggle("Shared with someone", isOn: isShared)
             if let shareText {
-                labeledField("Your share", text: Binding { shareText } set: { self.shareText = $0 })
-                    .keyboardType(.decimalPad)
+                AmountField("Your share", text: Binding { shareText } set: { self.shareText = $0 })
             }
         } footer: {
             if isShareInvalid, amount != nil, shareText?.isEmpty == false {
@@ -253,7 +240,7 @@ struct PaymentFormView: View {
                     displayedComponents: .date
                 )
             }
-            labeledField("Cancel page link", text: $cancelLinkText)
+            LabeledField("Cancel page link", text: $cancelLinkText)
                 .keyboardType(.URL)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -289,7 +276,7 @@ struct PaymentFormView: View {
 
     private func save() {
         guard let amount else { return }
-        let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedNotes = notes.trimmed
 
         if let payment {
             payment.name = trimmedName
@@ -328,10 +315,9 @@ struct PaymentFormView: View {
             payment.paidFrom = account
         }
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
             dismiss()
         } catch {
-            modelContext.rollback()
             saveFailed = true
         }
     }

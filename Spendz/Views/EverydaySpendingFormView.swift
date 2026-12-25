@@ -35,10 +35,7 @@ struct EverydaySpendingFormView: View {
                         .disabled(!text.isEmpty && AmountParser.parse(text) == nil)
                 }
             }
-            .alert("Couldn't save your everyday spending", isPresented: $saveFailed) {
-            } message: {
-                Text("Please try again.")
-            }
+            .failureAlert("Couldn't save your everyday spending", isPresented: $saveFailed)
         }
     }
 
@@ -47,10 +44,9 @@ struct EverydaySpendingFormView: View {
         profile.everydaySpending = AmountParser.parse(text)
         profile.updatedAt = .now
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
             dismiss()
         } catch {
-            modelContext.rollback()
             saveFailed = true
         }
     }

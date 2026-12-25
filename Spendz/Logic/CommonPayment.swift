@@ -19,7 +19,7 @@ struct CommonPayment: Identifiable {
 
     /// The payments whose name contains the search text, or all of them when it is empty.
     static func matching(_ searchText: String) -> [CommonPayment] {
-        let text = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = searchText.trimmed
         return text.isEmpty ? all : all.filter { $0.name.localizedStandardContains(text) }
     }
 

@@ -1,10 +1,15 @@
 import Foundation
 
 /// Which number comes first in a date such as 03/04/2026.
-enum DateOrder: CaseIterable, Identifiable {
+enum DateOrder: CaseIterable {
     case dayFirst, monthFirst
 
-    var id: Self { self }
+    var other: DateOrder { self == .dayFirst ? .monthFirst : .dayFirst }
+}
+
+extension Country {
+    /// How dates are usually written there.
+    var dateOrder: DateOrder { self == .unitedStates ? .monthFirst : .dayFirst }
 }
 
 /// A date as written in a statement, such as "03/04/2026", "3 Apr 26" or "2026-04-03T10:15:00".

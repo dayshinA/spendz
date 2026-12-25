@@ -2,7 +2,6 @@ import Foundation
 
 /// A bank statement's rows and how to read them. Lives in memory only, and is gone once the import closes.
 struct Statement: Identifiable, Hashable {
-    let id = UUID()
     /// One line of a statement.
     struct Transaction {
         let date: Date
@@ -13,6 +12,7 @@ struct Statement: Identifiable, Hashable {
         let type: PaymentType?
     }
 
+    let id = UUID()
     /// Those with a date and an amount, without the headings and account details around them.
     let rows: [[String]]
     let headings: [String]

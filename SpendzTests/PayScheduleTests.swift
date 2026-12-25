@@ -32,14 +32,14 @@ struct PayScheduleTests {
         schedule: PaySchedule, today: String, last: String, next: String
     ) throws {
         let income = Income(amount: 300, schedule: schedule, knownPayday: try calendar.day("2026-01-02"))
-        let period = try #require(PayPeriod(income: income, on: noon(today), calendar: calendar))
+        let period = try #require(PayPeriod(income: income, on: calendar.noon(today), calendar: calendar))
         #expect(calendar.text(period.lastPayday) == last)
         #expect(calendar.text(period.nextPayday) == next)
     }
 
     @Test func findsTheNextMonthlyPayday() throws {
         let period = try #require(PayPeriod(
-            income: Income(amount: 300, paydayOfMonth: 28), on: noon("2026-01-14"), calendar: calendar
+            income: Income(amount: 300, paydayOfMonth: 28), on: calendar.noon("2026-01-14"), calendar: calendar
         ))
         #expect(calendar.text(period.lastPayday) == "2025-12-28")
         #expect(calendar.text(period.nextPayday) == "2026-01-28")
@@ -59,12 +59,8 @@ struct PayScheduleTests {
         }
         let left = LeftUntilPayday(
             income: Income(amount: 300, schedule: .weekly, knownPayday: try calendar.day("2026-01-02")),
-            payments: payments, from: try noon("2026-01-14"), calendar: calendar
+            payments: payments, from: try calendar.noon("2026-01-14"), calendar: calendar
         )
         #expect(left?.amount == 280)
-    }
-
-    private func noon(_ day: String) throws -> Date {
-        try calendar.day(day).addingTimeInterval(12 * 3600)
     }
 }

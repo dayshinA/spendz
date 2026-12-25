@@ -11,6 +11,6 @@ struct SavingsTotals {
         saved = goals.reduce(0) { $0 + $1.saved }
         target = goals.reduce(0) { $0 + $1.target }
         let counted = goals.reduce(0) { $0 + min($1.saved, $1.target) }
-        share = target > 0 ? min(max(NSDecimalNumber(decimal: counted / target).doubleValue, 0), 1) : 0
+        share = target > 0 ? min(max((counted / target).doubleValue, 0), 1) : 0
     }
 }

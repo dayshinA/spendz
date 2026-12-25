@@ -68,10 +68,9 @@ struct StatementCheckView: View {
         .navigationDestination(item: $matchedPayment) { payment in
             StatementNamesView(payment: payment, charges: check.unmatched) { chosenNames[payment.id] = $0 }
         }
-        .alert("Couldn't save the changes", isPresented: $saveFailed) {
-        } message: {
-            Text("Nothing was changed. Please try again.")
-        }
+        .failureAlert(
+            "Couldn't save the changes", isPresented: $saveFailed, message: "Nothing was changed. Please try again."
+        )
     }
 
     // MARK: - Sections
@@ -222,10 +221,7 @@ struct StatementCheckView: View {
             HStack {
                 label(payment, detail: detail)
                 Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
+                Chevron()
             }
             .contentShape(.rect)
         }
@@ -272,10 +268,9 @@ struct StatementCheckView: View {
         check.stillCharging.filter(isTicked).forEach { $0.apply(on: today) }
         check.newNames.filter(isTicked).forEach { $0.apply() }
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
             onFinish()
         } catch {
-            modelContext.rollback()
             saveFailed = true
         }
     }

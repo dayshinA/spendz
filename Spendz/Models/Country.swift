@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where the user lives. Decides which banks are suggested, and nothing else.
+/// Where the user lives. Decides which banks are suggested, and how unclear dates in an import are read.
 enum Country: String, CaseIterable, Identifiable {
     case unitedKingdom = "GB", ghana = "GH", unitedStates = "US"
 

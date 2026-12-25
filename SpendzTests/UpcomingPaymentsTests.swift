@@ -54,7 +54,7 @@ struct UpcomingPaymentsTests {
         UpcomingPayments(
             payments: payments,
             in: period,
-            from: try calendar.day(day).addingTimeInterval(12 * 3600),
+            from: try calendar.noon(day),
             calendar: calendar
         )
     }

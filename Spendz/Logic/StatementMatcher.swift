@@ -15,9 +15,9 @@ struct StatementMatcher {
         let payment: Payment
         /// Every day it would leave around the statement's dates, even after it was cancelled.
         let dueDates: [Date]
-        fileprivate let isActive: Bool
+        let isActive: Bool
         /// Whether it leaves from an account other than the statement's.
-        fileprivate let isElsewhere: Bool
+        let isElsewhere: Bool
         fileprivate let names: Set<String>
         fileprivate(set) var chargesByDueDate: [Date: Charge] = [:]
         /// Charges under its name that aren't near a day it was due.
@@ -78,7 +78,7 @@ struct StatementMatcher {
         if let chosen { return name == chosen }
         if name == payment.bankName { return true }
         let company = PaymentDescription(name)
-        if AccountName.isSame(company.companyName, payment.name) { return true }
+        if company.companyName.isSameName(as: payment.name) { return true }
         // "Acme Gym" is also "ACME GYM LEEDS", but one word such as Apple could be anything that company sells.
         let words = PaymentDescription(payment.name).words
         return words == company.words || (words.count >= 2 && company.words.starts(with: words))
@@ -170,10 +170,8 @@ struct StatementMatcher {
 
 extension PaymentFrequency {
     /// How long after its day a payment can leave, because of weekends and bank holidays.
-    var daysLate: Int { isShort ? 3 : 5 }
+    var daysLate: Int { isInWeeks ? 3 : 5 }
 
     /// How long before its day a payment can leave. Some banks pay before a weekend, not after it.
-    var daysEarly: Int { isShort ? 1 : 3 }
-
-    private var isShort: Bool { self == .weekly || self == .fortnightly }
+    var daysEarly: Int { isInWeeks ? 1 : 3 }
 }

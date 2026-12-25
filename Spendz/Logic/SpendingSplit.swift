@@ -34,7 +34,7 @@ struct SpendingSplit {
             let totals = PaymentTotals(payments: group, on: now, calendar: calendar)
             let share = total > 0 ? totals.yearlyCost / total : 0
             return Item(
-                part: part, monthlyCost: totals.monthlyCost, share: NSDecimalNumber(decimal: share).doubleValue
+                part: part, monthlyCost: totals.monthlyCost, share: share.doubleValue
             )
         }
     }

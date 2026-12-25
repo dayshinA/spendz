@@ -13,11 +13,8 @@ struct SavingsOfferTests {
     private let now: Date
 
     init() throws {
-        container = try ModelContainer(
-            for: Schema(SpendzStore.models),
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
-        now = try calendar.day("2026-01-14").addingTimeInterval(12 * 3600)
+        container = try ModelContainer.inMemory()
+        now = try calendar.noon("2026-01-14")
         gift = Income(name: "Aunt", amount: 200, tag: .gift, receivedOn: try calendar.day("2026-01-14"))
         container.mainContext.insert(goal)
         container.mainContext.insert(gift)

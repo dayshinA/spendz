@@ -8,7 +8,7 @@ struct WelcomeView: View {
     @FocusState private var isNameFocused: Bool
 
     private var trimmedName: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
+        name.trimmed
     }
 
     var body: some View {

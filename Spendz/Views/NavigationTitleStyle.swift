@@ -1,7 +1,6 @@
 import UIKit
 
 /// Rounds the navigation titles to match the rest of the text, which `fontDesign` doesn't reach.
-@MainActor
 enum NavigationTitleStyle {
     static func apply() {
         let bar = UINavigationBar.appearance()

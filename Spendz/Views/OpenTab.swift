@@ -1,12 +1,10 @@
 import UIKit
 
 /// The tab on screen. SwiftUI can't go back or scroll to the top from outside a tab, so this finds its UIKit controllers.
-@MainActor
 enum OpenTab {
     /// What tapping the open tab again does in the system's bar: back to the tab's first screen, or to the top of it.
     static func goToStart() {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        for window in scenes.flatMap(\.windows) {
+        for window in UIApplication.shared.allWindows {
             guard let tabs: UITabBarController = window.rootViewController?.firstDescendant(),
                   let navigation: UINavigationController = tabs.selectedViewController?.firstDescendant()
             else { continue }
@@ -26,6 +24,12 @@ enum OpenTab {
     private static func verticalScroll(in view: UIView) -> UIScrollView? {
         if let scroll = view as? UIScrollView { return scroll }
         return view.subviews.lazy.compactMap { verticalScroll(in: $0) }.first
+    }
+}
+
+extension UIApplication {
+    var allWindows: [UIWindow] {
+        connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
     }
 }
 

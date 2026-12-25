@@ -1,6 +1,7 @@
 import Foundation
 
-/// What a statement says about the saved payments: new prices, cancelled payments still charging, and ones that didn't leave.
+/// What a statement says about the saved payments: new prices, cancelled payments still charging,
+/// and ones that didn't leave.
 /// Nothing is changed until `apply` is called on what the user agrees to.
 struct StatementCheck {
     typealias Charge = StatementMatcher.Charge
@@ -74,11 +75,12 @@ struct StatementCheck {
             let payment = match.payment
             // Late ones can fall outside the statement, so only days it fully covers count.
             let covered = match.dueDates.filter { day in
-                guard let latest = calendar.date(byAdding: .day, value: payment.frequency.daysLate, to: day) else { return false }
+                guard let latest = calendar.date(byAdding: .day, value: payment.frequency.daysLate, to: day)
+                else { return false }
                 return periods.contains { $0.contains(day) && $0.contains(latest) }
             }
 
-            if payment.isActive(on: today, calendar: calendar) {
+            if match.isActive {
                 if let charge = match.charges.last {
                     if let price = Self.newPrice(of: match, today: today, calendar: calendar) {
                         newPrices.append(price)
@@ -98,8 +100,7 @@ struct StatementCheck {
                 if let charge = Self.chargeSinceStopping(match, stopDay: stopDay, calendar: calendar) {
                     stillCharging.append(StillCharging(payment: payment, charge: charge))
                 } else {
-                    let isElsewhere = account != nil && payment.paidFrom != nil && payment.paidFrom?.id != account?.id
-                    if !isElsewhere, covered.contains(where: { $0 > stopDay }) { stopped.append(payment) }
+                    if !match.isElsewhere, covered.contains(where: { $0 > stopDay }) { stopped.append(payment) }
                     // Its name only matters while it is still charging.
                     if chosenNames[payment.id] == nil { continue }
                 }
@@ -118,9 +119,12 @@ struct StatementCheck {
         let payment = match.payment
         let charges = match.charges
         // Someone sending only their share of a bill hasn't seen its price change.
-        guard let latest = charges.last, latest.amount != payment.amount, latest.amount != payment.ownShare else { return nil }
+        guard let latest = charges.last, latest.amount != payment.amount, latest.amount != payment.ownShare
+        else { return nil }
         // An old statement shows an old price, which the user has changed since.
-        if let changedAt = payment.priceHistory.first?.changedAt, calendar.startOfDay(for: changedAt) > latest.date { return nil }
+        if let changedAt = payment.priceHistory.first?.changedAt, calendar.startOfDay(for: changedAt) > latest.date {
+            return nil
+        }
 
         let since = charges.reversed().prefix { $0.amount == latest.amount }.last?.date ?? latest.date
         let age = calendar.dateComponents([.day], from: latest.date, to: today).day ?? 0
@@ -176,12 +180,5 @@ extension StatementCheck.NewName {
     func apply() {
         payment.bankName = name
         payment.updatedAt = .now
-    }
-}
-
-private extension Payment {
-    /// The last day it could leave the account. Nil when it carries on.
-    func stopDay(calendar: Calendar) -> Date? {
-        [cancelledAt, endDate].compactMap { $0 }.min().map { calendar.startOfDay(for: $0) }
     }
 }

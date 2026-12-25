@@ -56,6 +56,7 @@ struct Calculator {
     }
 
     private func outlook(monthlyIncome: Decimal?, extraCost: Decimal = 0) -> MonthOutlook? {
+        // A price being tried out isn't a saved payment, so it comes off along with everyday spending.
         guard let monthlyIncome, let ableToSave = AbleToSave(
             monthlyIncome: monthlyIncome, everydaySpending: (everydaySpending ?? 0) + extraCost,
             payments: payments, goals: goals, from: today, calendar: calendar

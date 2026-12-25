@@ -132,10 +132,7 @@ struct HomeView: View {
                 SavingsOfferFormView(offer: $0)
                     .fontDesign(.rounded)
             }
-            .alert("Couldn't save your answer", isPresented: $offerFailed) {
-            } message: {
-                Text("Please try again.")
-            }
+            .failureAlert("Couldn't save your answer", isPresented: $offerFailed)
             .sheet(isPresented: $isAddingIncome) {
                 IncomeFormView(income: nil)
                     .fontDesign(.rounded)
@@ -150,9 +147,8 @@ struct HomeView: View {
     private func decline(_ offer: SavingsOffer) {
         offer.decline()
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
         } catch {
-            modelContext.rollback()
             offerFailed = true
         }
     }

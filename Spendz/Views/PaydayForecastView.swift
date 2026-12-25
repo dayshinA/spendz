@@ -72,14 +72,12 @@ struct PaydayForecastView: View {
             )
             .explained(by: .lowestPoint(forecast, currency: currency))
             if let short = forecast.firstShort {
-                Label(
-                    "You'd be up to \(forecast.shortfall, format: .money(in: currency)) short, starting \(DueDay.title(for: short.date, today: today)).",
-                    systemImage: "exclamationmark.triangle.fill"
+                let start = DueDay.title(for: short.date, today: today)
+                StatusLabel(
+                    .warning, "You'd be up to \(forecast.shortfall, format: .money(in: currency)) short, starting \(start)."
                 )
-                .foregroundStyle(.orange)
             } else {
-                Label("You'd make it to payday", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                StatusLabel(.good, "You'd make it to payday")
             }
             PaydayForecastChart(forecast: forecast)
         } footer: {

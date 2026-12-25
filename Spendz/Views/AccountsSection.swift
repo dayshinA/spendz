@@ -38,10 +38,7 @@ struct AccountsSection: View {
                 Text("Tap an account to rename it, or swipe left to delete it. Its payments stay in the app.")
             }
         }
-        .alert("Couldn't save the change", isPresented: $changeFailed) {
-        } message: {
-            Text("Please try again.")
-        }
+        .failureAlert("Couldn't save the change", isPresented: $changeFailed)
 
         if !suggestions.isEmpty {
             Section("Quick add") {
@@ -64,9 +61,8 @@ struct AccountsSection: View {
     private func add(_ name: String) {
         modelContext.insert(Account(name: name))
         do {
-            try modelContext.save()
+            try modelContext.saveOrRollback()
         } catch {
-            modelContext.rollback()
             changeFailed = true
         }
     }
