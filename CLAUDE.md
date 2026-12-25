@@ -155,6 +155,7 @@ Spendz/
   Views/       SwiftUI screens and components
 SpendzTests/   Swift Testing unit tests
 SpendzUITests/
+docs/          screenshots for the README, taken with made-up data
 ```
 
 ## App layout
