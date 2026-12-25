@@ -44,6 +44,8 @@ struct RootView: View {
                 )
                 .padding(.bottom, Self.barMargin)
                 .offset(y: barDrop)
+                // Fills the screen first, as a view as small as the bar still moves up with the keyboard.
+                .frame(maxHeight: .infinity, alignment: .bottom)
                 .ignoresSafeArea(.keyboard)
             }
         }
