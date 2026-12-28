@@ -2,7 +2,7 @@
 
 An iOS app for tracking recurring outgoings — subscriptions, direct debits, standing orders and bills — in one place, so the user always knows how many they have, what they cost, and what's left of their income.
 
-Built for the owner's girlfriend first, then friends via TestFlight. It is also a CV project aimed at full-stack roles, so code quality, tests and documented decisions matter as much as features.
+Built for anybody who would find it useful. It is also a CV project aimed at full-stack roles, so code quality, tests and documented decisions matter as much as features.
 
 ## Phase 1 (current): on-device only
 
@@ -14,7 +14,7 @@ The app records direct debits; it cannot create or cancel them. Only the company
 
 Build one feature at a time, in this order. Each one ends with a working app, passing tests and its box ticked here. Tick the box as part of the feature's own work, as soon as its "Done when" line is met. Don't build ahead: a field, model or screen arrives with the feature that first needs it.
 
-What's left to build: 17. Feature 11 waits for the paid account.
+What's left to build: 17, 30, 31, 32. Feature 11 waits for the paid account.
 
 - [x] **1. Add and list payments**: replace the template `Item` with a `Payment` model: name, amount, frequency (weekly, fortnightly, monthly, quarterly, yearly), payment date, type (subscription, direct debit, standing order, bill), category, paying account or card, notes. One list of every payment, an add form, and swipe to delete.
   - Needs: nothing. Unlocks: 2, 3, 5, 12, 16, 17, 21.
@@ -29,10 +29,10 @@ What's left to build: 17. Feature 11 waits for the paid account.
   - Needs: 3. Unlocks: 6, 11, 13.
   - Done when: adding, editing or deleting a payment updates the figure straight away.
 - [x] **5. Upcoming payments**: work out each payment's next dates from its payment date and frequency, then show what leaves the account this week and this month.
-  - Needs: 1. Unlocks: 6, 10, 15, 20.
+  - Needs: 1. Unlocks: 6, 10, 15, 20, 30.
   - Done when: tests cover month ends (a payment on the 31st), leap years and year boundaries.
 - [x] **6. Left until payday**: add a payday to income, and count only payments due before the next one.
-  - Needs: 4, 5. Unlocks: 19, 27, 28.
+  - Needs: 4, 5. Unlocks: 19, 27, 28, 31.
   - Done when: tests cover a payment due before, on and after payday.
 - [x] **7. Category breakdown**: monthly cost per category as simple bars (Swift Charts).
   - Needs: 3. Unlocks: nothing further.
@@ -44,7 +44,7 @@ What's left to build: 17. Feature 11 waits for the paid account.
   - Needs: 2. Unlocks: 29.
   - Done when: changing an amount adds an entry, and changing any other field doesn't.
 - [x] **10. Reminders**: local notifications for renewals and trial endings.
-  - Needs: 5, 8. Unlocks: 15.
+  - Needs: 5, 8. Unlocks: 15, 32.
   - Done when: editing or deleting a payment also updates or removes its reminder.
 - [ ] **11. Home screen widget**: shows what's left this month.
   - Needs: 4 and the paid Apple Developer account (App Groups). Unlocks: nothing further.
@@ -53,7 +53,7 @@ What's left to build: 17. Feature 11 waits for the paid account.
   - Needs: 1. Unlocks: 13, 14, 17, 25.
   - Done when: logging money updates the goal's progress and what it still needs each month, and deleting the Spendz account deletes goals too.
 - [x] **13. Able to save**: everyday spending added to income, compared with what all goals need. A goal can link to a payment that already funds it.
-  - Needs: 4, 12. Unlocks: 14, 19, 27, 28.
+  - Needs: 4, 12. Unlocks: 14, 19, 27, 28, 30.
   - Done when: tests cover no income, goals needing more than is available, and a linked payment not being counted twice.
 - [x] **14. Savings insights**: on track or behind, expected finish date, saved per month, and how much sooner cancelling flagged payments gets there.
   - Needs: 8, 12, 13. Unlocks: nothing further.
@@ -86,7 +86,7 @@ What's left to build: 17. Feature 11 waits for the paid account.
   - Needs: 16, 21. Unlocks: nothing further.
   - Done when: tests cover made-up screens in different layouts, a missing date or frequency having to be filled in before the payment can be added, and a picture with no payments; and nothing is saved until the user confirms.
 - [x] **24. Several incomes**: a list of incomes, each with a name, an amount and a tag (work, side job, family, benefits, gift, other). An income is either regular, with a pay schedule, or one-off, with a date. One that varies uses a usual amount the user can correct. One regular income is the main pay. The income already saved becomes the first entry, tagged work and set as the main pay, and everyday spending stays a single figure for the person, not one per income. Insights gets a ring of income by tag, and a line on whether work pay covers the bills.
-  - Needs: 19. Unlocks: 25, 27, 28.
+  - Needs: 19. Unlocks: 25, 27, 28, 30.
   - Done when: tests cover what's left and able to save adding up every regular income, one-off money shown on Home as this month's extra and left out of the monthly figures, left until payday following only the main pay, the breakdown by tag adding up to its total, and the saved income carrying over with nothing lost.
 - [x] **25. Income in savings and the year ahead**: when one-off money arrives, offer to put some of it towards a savings goal, which logs it like any other money in. The year ahead sets each month's income against its costs and points out the tight months.
   - Needs: 12, 20, 24. Unlocks: nothing further.
@@ -97,14 +97,23 @@ What's left to build: 17. Feature 11 waits for the paid account.
 - [x] **27. Calculator**: a card on Home opens one screen that tries out numbers against the user's own money, and saves nothing. It answers three questions. Can I afford it: a regular price shows the new monthly amount left and able to save, and how far short the goals would be; a one-off price is compared with what's left until payday after everyday spending, with how long it would take to save for. How long to save: a target and either a date or a monthly amount gives the other, compared with able to save, and one tap opens it as a new savings goal. What if my pay changes: a new amount for a regular income shows the share of income the payments take and what's left after everyday spending. A price or a pay change never moves a goal's date, because those come from its plan and the money logged. No plain number pad.
   - Needs: 6, 13, 24. Unlocks: nothing further.
   - Done when: tests cover a regular price, a one-off price that fits and one that doesn't, working out a date and a monthly amount, a pay cut, and no income; and trying numbers changes nothing saved.
-- [x] **28. Will I make it to payday?**: the user types today's balance, one total for all their accounts, and sees it day by day until the next main payday, with payments and everyday spending taken off, and the lowest point or how short they'd be. The balance is typed each time and never saved, because an old one gives a wrong answer.
-  - Needs: 6, 13, 24. Unlocks: nothing further.
+- [x] **28. Will I make it to payday?**: the user types today's balance, one total for all their accounts, and sees it day by day until the next main payday, with payments and everyday spending taken off, and the lowest point or how short they'd be. The balance typed here is never saved, because an old one gives a wrong answer. Feature 30 changes where it starts from.
+  - Needs: 6, 13, 24. Unlocks: 30.
   - Done when: tests cover a dip that recovers before payday, running short, a payment due today, other income arriving before payday, and no payday set.
 - [x] **29. Statement check-up**: import a statement from one account, even a single month, and compare it with the payments saved. It points out a price that changed, a cancelled payment still charging, and a payment that should have left that account but didn't. When a name doesn't match, the user picks the payment once, and Spendz remembers the company's name as the bank writes it. The statement still isn't kept. Working out everyday spending from a statement is left for later, because transfers, cash and card bills could make it wrong.
   - Needs: 9, 15, 17, 21, 22. Unlocks: nothing further.
   - Done when: tests cover each of the three findings, a shared payment compared by its full amount, a remembered name matching next time, and a payment from another account or outside the statement's dates not being called missing; and nothing changes until the user confirms.
+- [ ] **30. Account balances**: a balance for each current and savings account, which the user can type at setup or skip, and add or change later. Spendz can't see the bank, so it estimates today's balance from the last one typed, using the payments, income and everyday spending since then, and always labels it as an estimate with the day it was last updated. The user picks which account each income goes into and which one everyday spending leaves from. A quick update screen lists each account with its estimate, to confirm or correct in seconds. "Will I make it to payday?" then starts from the current accounts' estimated total instead of asking for it. The user can still type another balance there, which isn't saved, and types one as before when no balances are saved. Balances stay on the phone, and the rest of the app works without them. No credit cards yet, because their balance is money owed.
+  - Needs: 5, 13, 24, 28. Unlocks: 31, 32.
+  - Done when: tests cover an estimate after a payment, a payday and everyday spending, a correction replacing the estimate, an account with no balance staying without one, and the payday check starting from the saved balances or, without any, from a typed one; and the setup can be finished without typing a balance.
+- [ ] **31. Shortfall warnings and safe to spend**: warns when an account won't cover its own payments before the next main payday, with the day, how much it is short and which other account could cover it, such as "Barclays will be £40 short on Thursday. Move £40 from Revolut." Spendz only suggests the move; it never moves any money. Home also shows one safe to spend figure: the balance of the current accounts minus everything due before payday, marked as an estimate.
+  - Needs: 6, 30. Unlocks: 32.
+  - Done when: tests cover one account running short while the total is enough, no account able to cover it, pay arriving before the payment, a payment with no account, savings left out of safe to spend, and no balances or payday set.
+- [ ] **32. Balance notifications**: local notifications sent for a reason, never at random: 2 to 3 days before a bill ("Rent leaves Barclays on Thursday. Is there enough in there?"), on payday, and after about 10 days without a balance update. At most two a week, none when the balances were updated recently, and bills close together share one. Amounts stay off the lock screen unless the user turns them on, and these can be switched off separately from the reminders in 10. Tapping one opens the quick update screen, then shows where the user stands: covered until payday with what's safe to spend, or which account will be short.
+  - Needs: 10, 30, 31. Unlocks: nothing further.
+  - Done when: tests cover each of the three moments, the weekly limit, a recent update skipping one, bills close together sharing one, and amounts hidden by default; and switching these off leaves the other reminders on.
 
-**Milestones**: after 4 the app answers its three main questions (how many, what they cost, what's left), so it goes on the owner's girlfriend's phone for feedback. After 10 it is ready for friends; TestFlight also needs the paid account.
+**Milestones**: after 4 the app answers its three main questions (how many, what they cost, what's left), so it is ready for first feedback. After 10 it is ready for more people to try; TestFlight and the App Store also need the paid account.
 
 ## Later phases
 
@@ -114,7 +123,7 @@ Design today's code so these slot in without rewrites:
 - **Phase 3 — extras**: shared list for couples' joint bills, React web dashboard, CSV export, GitHub Actions CI.
 - **Maybe later**: Open Banking transaction import to detect recurring payments automatically.
 
-Storing friends' financial data means GDPR, a privacy policy, encrypted backups and account deletion — plan for these before phase 2 ships.
+Storing other people's financial data means GDPR, a privacy policy, encrypted backups and account deletion — plan for these before phase 2 ships.
 
 ## Decisions to keep
 
@@ -130,7 +139,7 @@ Storing friends' financial data means GDPR, a privacy policy, encrypted backups 
 - A price rise compares today's price with the oldest one kept, both as a yearly cost. The user's old share isn't recorded, so a shared payment counts the same part of the rise as it does of the price.
 - One-off money from the last month is offered to a savings goal once on Home (`SavingsOffer`). `hasAnsweredSavingsOffer` remembers either answer.
 - The calculator (`Calculator`) runs the same calculations with pretend numbers, and never creates or changes a model. A one-off price is compared with left until payday after a pay period's everyday spending, so that figure is lower than the one on Home.
-- `PaydayForecast` starts from a balance the user types each time, which is never saved. It spreads a pay period's everyday spending evenly over its days, counts payments due today unless the user says they have left, and takes money arriving today as already in the balance.
+- `PaydayForecast` starts from a balance the user types each time, which is never saved. From feature 30 it starts from the saved balances of the current accounts, as an estimate, and a balance typed in the check itself still isn't saved. It spreads a pay period's everyday spending evenly over its days, counts payments due today unless the user says they have left, and takes money arriving today as already in the balance.
 - Calculations live in plain types under `Logic/`, separate from views, and are covered by Swift Testing tests.
 - Every worked-out figure has a small ⓘ (`.explained(by:)`) that opens a `Calculation`: how the figure is reached, in the user's own numbers. A `Calculation` uses the same `Logic/` types as the screen, and `CalculationTests` check that its lines add up to the figure shown, so change them together.
 - A statement import has no code for specific banks. `StatementFinder` works out the layout from the cells, then the headings, then whether the balance adds up, and records a `StatementDoubt` for anything the user has to settle. The file stays in memory only. The CSV reader is our own because Apple's TabularData rejects files whose rows differ in length.
@@ -139,7 +148,7 @@ Storing friends' financial data means GDPR, a privacy policy, encrypted backups 
 - In the check-up, a new price is saved from the day it first left, and a shared payment's `ownShare` changes in proportion. A price starts off when it is more than double or half the old one, or the statement is old. Turning on a cancelled payment that is still charging makes it active again; Spendz never does that by itself.
 - A screenshot import reads the text with Vision (`ScreenshotReader`), and `ScreenshotPayments` works out from the gaps between lines which text belongs to each amount. A frequency or date the screen doesn't show stays empty in `FoundPayment` until the user fills it in, and is never guessed. Vision can return Russian letters for English names, so `ScreenshotReader` swaps them back.
 - The tab bar is our own (`SpendzTabBar`), because the system's can't be made smaller, and its shrinking (`tabBarMinimizeBehavior`) needs iOS 26 and leaves only the open tab's icon. It sits over a `TabView` whose own bar is hidden. Wide screens, such as an iPad's, keep the system's bar.
-- Minimum iOS is 18.0, so friends on older iOS can install it.
+- Minimum iOS is 18.0, so people on older iOS can install it.
 - Version 1 is iPhone only (`TARGETED_DEVICE_FAMILY`). The iPad layout code stays for a later version.
 - Signing uses a free Personal Team: capabilities that need the paid Apple Developer Program (iCloud, push notifications, App Groups) fail to sign. A widget sharing data with the app needs App Groups, so it waits for the paid account.
 - Bundle ID prefix: `com.dayshinandan`.
