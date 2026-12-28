@@ -21,6 +21,7 @@ The figures in the screenshots are made up.
 - **Statement check-up:** compares a statement with your saved payments, and points out changed prices, cancelled payments that are still charging, and payments that didn't leave.
 - **Savings goals:** shows what each goal needs a month, whether you can afford it, and how much sooner cancelling something would get you there.
 - **Account balances:** estimates what's in each account today from the last balance you typed, your payments, income and everyday spending. Confirming or correcting one takes a tap.
+- **Before payday:** shows what's safe to spend, and warns when an account won't cover its own payments, with which other account could.
 - **Planning:** a year-ahead chart, a day-by-day balance until payday, and a calculator for trying out a price, a savings target or a pay change.
 
 Spendz only records payments and savings. It can't move money or cancel anything for you.

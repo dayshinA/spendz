@@ -4,6 +4,9 @@ import SwiftUI
 struct BalanceRow: View {
     @Environment(\.currency) private var currency
     let item: AccountBalances.Item
+    /// Nil when it covers its payments until payday.
+    let shortfall: AccountShortfall?
+    let today: Date
     let onConfirm: (BalanceEstimate) -> Void
     let onChange: () -> Void
 
@@ -27,6 +30,17 @@ struct BalanceRow: View {
                     }
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                }
+            }
+            if let shortfall {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(.orange)
+                        .accessibilityHidden(true)
+                    ShortfallText(shortfall: shortfall, today: today)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .explained(by: .shortfall(shortfall, currency: currency))
                 }
             }
             HStack(spacing: 12) {

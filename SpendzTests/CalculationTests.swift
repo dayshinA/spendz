@@ -134,6 +134,31 @@ struct CalculationTests {
         #expect(result.results.first?.value == .money(estimate.amount))
     }
 
+    @Test func safeToSpendAndAShortfallAddUp() throws {
+        let today = try calendar.day("2026-01-14")
+        let account = Account(name: "Barclays")
+        account.setBalance(100, on: today, isAfterPayments: false)
+        let incomes = [Income(name: "Job", amount: 2000, paydayOfMonth: 28)]
+        let payments = try [payment("Gym", 10, .weekly), payment("Rent", 300, .monthly, on: "2026-01-20")]
+        let balances = AccountBalances(
+            accounts: [account], incomes: incomes, payments: payments, everydaySpending: 200, spendingFrom: nil,
+            on: today, calendar: calendar
+        )
+        let safe = try #require(SafeToSpend(
+            balances: balances, incomes: incomes, payments: payments, from: today, calendar: calendar
+        ))
+        let result = Calculation.safeToSpend(safe, currency: .pound)
+        #expect(result.lines.map(\.value) == [.money(100), .money(-20), .money(-300)])
+        #expect(addsUp(result))
+
+        let shortfall = try #require(
+            balances.shortfalls(until: incomes.mainPay, from: today, calendar: calendar).first
+        )
+        let short = Calculation.shortfall(shortfall, currency: .pound)
+        #expect(addsUp(short))
+        #expect(short.results.first?.value == .money(-shortfall.amount))
+    }
+
     @Test func cancelledAndUpcomingCountEachDate() throws {
         let today = try calendar.day("2026-01-14")
         let gym = try payment("Gym", 10, .weekly)

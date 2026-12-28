@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// The dashboard: what's left on a purple top, what can be saved, what's due next and the tools.
+/// The dashboard: what's left on a purple top, what's safe to spend, what can be saved, what's due next and the tools.
 struct HomeView: View {
     let today: Date
     @Binding var selectedTab: AppTab
@@ -13,6 +13,7 @@ struct HomeView: View {
     @Query private var incomes: [Income]
     @Query private var profiles: [Profile]
     @Query private var goals: [SavingsGoal]
+    @Query(sort: \Account.name) private var accounts: [Account]
     @State private var isAddingPayment = false
     @State private var isShowingIncomes = false
     @State private var isAddingIncome = false
@@ -45,6 +46,7 @@ struct HomeView: View {
                         .padding(.bottom, 10)
                         .background { HomeHeaderBackground() }
                         VStack(spacing: 20) {
+                            untilPayday
                             if let offer {
                                 SavingsOfferCard(
                                     income: offer.income,
@@ -150,6 +152,27 @@ struct HomeView: View {
             try modelContext.saveOrRollback()
         } catch {
             offerFailed = true
+        }
+    }
+
+    /// Nothing until a current account has a balance and the main pay a payday.
+    @ViewBuilder
+    private var untilPayday: some View {
+        let balances = AccountBalances(
+            accounts: accounts, incomes: incomes, payments: payments,
+            everydaySpending: profiles.first?.everydaySpending, spendingFrom: profiles.first?.everydaySpendingFrom,
+            on: today
+        )
+        let shortfalls = balances.shortfalls(until: incomes.mainPay, from: today)
+        if !shortfalls.isEmpty {
+            ShortfallCard(
+                shortfalls: shortfalls,
+                daysSinceUpdate: balances.items.compactMap { $0.estimate?.daysSinceUpdate }.max() ?? 0,
+                today: today
+            )
+        }
+        if let safe = SafeToSpend(balances: balances, incomes: incomes, payments: payments, from: today) {
+            SafeToSpendCard(safe: safe)
         }
     }
 

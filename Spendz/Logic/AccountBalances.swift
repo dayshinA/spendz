@@ -4,10 +4,17 @@ import Foundation
 struct AccountBalances {
     struct Item: Identifiable {
         let account: Account
+        /// The payments that leave from it, the incomes that arrive in it and the everyday spending it covers.
+        let payments: [Payment]
+        let incomes: [Income]
+        let monthlySpending: Decimal
         /// Nil until the user gives a balance.
         let estimate: BalanceEstimate?
 
         var id: UUID { account.id }
+
+        /// The payments whose cost is already off the estimate if they are due today, by id.
+        var leftToday: [UUID] { estimate?.isAfterTodaysPayments == true ? payments.map(\.id) : [] }
     }
 
     /// Every account but cards, in the order given.
@@ -45,13 +52,16 @@ struct AccountBalances {
         let only = accounts.onlyCurrentAccount
         let spendingAccount = spendingFrom ?? only
         items = accounts.filter { $0.kind != .card }.map { account in
-            Item(account: account, estimate: BalanceEstimate(
-                account: account,
-                payments: payments.leaving(account, among: accounts),
-                incomes: incomes.filter { ($0.paidInto ?? only)?.id == account.id },
-                monthlySpending: spendingAccount?.id == account.id ? everydaySpending ?? 0 : 0,
-                on: now, calendar: calendar
-            ))
+            let payments = payments.leaving(account, among: accounts)
+            let incomes = incomes.filter { ($0.paidInto ?? only)?.id == account.id }
+            let monthlySpending = spendingAccount?.id == account.id ? everydaySpending ?? 0 : 0
+            return Item(
+                account: account, payments: payments, incomes: incomes, monthlySpending: monthlySpending,
+                estimate: BalanceEstimate(
+                    account: account, payments: payments, incomes: incomes, monthlySpending: monthlySpending,
+                    on: now, calendar: calendar
+                )
+            )
         }
 
         let oldest = items.compactMap { $0.estimate?.updatedOn }.min()
@@ -100,15 +110,25 @@ extension PaydayForecast {
     ) {
         guard let total = balances.total else { return nil }
         let mainPay = incomes.mainPay
-        let settled = balances.counted.filter(\.isAfterTodaysPayments)
-        let accounts = balances.items.map(\.account)
         self.init(
             balance: total,
             // The main pay stays, as it sets the payday.
             incomes: incomes.filter { $0.id == mainPay?.id || $0.paidInto?.kind != .savings },
             payments: payments.filter { $0.paidFrom?.kind != .savings },
             everydaySpending: everydaySpending,
-            leftToday: Set(settled.flatMap { payments.leaving($0.account, among: accounts) }.map(\.id)),
+            leftToday: Set(balances.items.filter { $0.account.kind == .current }.flatMap(\.leftToday)),
+            from: now, calendar: calendar
+        )
+    }
+
+    /// Follows one account by itself. Nil when it has no balance, or without a payday.
+    init?(_ item: AccountBalances.Item, until mainPay: Income, from now: Date, calendar: Calendar = .current) {
+        guard let estimate = item.estimate else { return nil }
+        self.init(
+            balance: estimate.amount,
+            // The main pay sets the payday, whichever account it arrives in.
+            incomes: [mainPay] + item.incomes.filter { $0.id != mainPay.id },
+            payments: item.payments, everydaySpending: item.monthlySpending, leftToday: Set(item.leftToday),
             from: now, calendar: calendar
         )
     }

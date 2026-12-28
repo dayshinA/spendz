@@ -90,21 +90,10 @@ extension Calculation {
     }
 
     static func lowestPoint(_ forecast: PaydayForecast, currency: Currency) -> Calculation {
-        let days = forecast.days.prefix { $0.date <= forecast.lowest.date }
-        let moneyIn = days.reduce(0) { $0 + $1.moneyIn }
-        let due = days.flatMap(\.payments)
-        // What is left over once the rest is known, so that rounding a day's spending can't stop the lines adding up.
-        let spending = forecast.startBalance + moneyIn - due.totalCost - forecast.lowest.balance
-        var lines = [Line("Balance today", .money(forecast.startBalance))]
-            + self.lines(for: due, sign: -1, currency: currency)
-        if moneyIn > 0 { lines.append(Line("Money in", .money(moneyIn))) }
-        if spending > 0 {
-            lines.append(Line("Everyday spending", detail: "^[\(days.count) day](inflect: true)", .money(-spending)))
-        }
-        return Calculation(
+        Calculation(
             title: "Lowest point",
             summary: "Spendz starts with your balance and goes through each day until payday. This is what happens up to the day with the least money.",
-            lines: lines,
+            lines: lines(for: forecast, upTo: forecast.lowest, currency: currency),
             results: [Line(
                 "Lowest point", detail: "\(forecast.lowest.date, format: .dateTime.day().month(.wide))",
                 .money(forecast.lowest.balance)
@@ -112,8 +101,62 @@ extension Calculation {
             notes: [
                 "Everyday spending is spread evenly, so each day takes off the same amount.",
                 "Other income is added on the day it arrives. Money arriving today counts as already in your balance.",
-            ] + shareNotes(for: due.map(\.payment))
+            ] + shareNotes(for: forecast.payments(upTo: forecast.lowest).map(\.payment))
         )
+    }
+
+    /// What one account is short of, on the day a payment needs the most.
+    static func shortfall(_ shortfall: AccountShortfall, currency: Currency) -> Calculation {
+        let lowest = shortfall.lowest
+        return Calculation(
+            title: "Short before payday",
+            summary: "Spendz follows \(shortfall.account.name) by itself, starting with its estimated balance. This is what happens up to the day a payment leaves it the shortest.",
+            lines: lines(for: shortfall.forecast, upTo: lowest, currency: currency),
+            results: [Line(
+                "Left in \(shortfall.account.name)", detail: "\(lowest.date, format: .dateTime.day().month(.wide))",
+                .money(lowest.balance)
+            )],
+            notes: [
+                "Only payments, income and everyday spending that use this account are counted.",
+                "An account is only suggested if it can lend the whole amount and still cover its own costs until payday.",
+                "An overdraft isn't counted as money you have. Spendz never moves money, so do that in your bank's app.",
+            ] + shareNotes(for: shortfall.forecast.payments(upTo: lowest).map(\.payment))
+        )
+    }
+
+    static func safeToSpend(_ safe: SafeToSpend, currency: Currency) -> Calculation {
+        let day = Date.FormatStyle.dateTime.day().month(.wide)
+        return Calculation(
+            title: "Safe to spend",
+            summary: "What's in your current accounts today, minus every payment due before your next payday, \(safe.nextPayday, format: day).",
+            lines: safe.balances.map { Line("\($0.account.name)", detail: "Estimated balance", .money($0.amount)) }
+                + lines(for: safe.payments, sign: -1, currency: currency),
+            results: [Line("Safe to spend", .money(safe.amount))],
+            notes: [
+                "Everyday spending isn't taken off, so things like food come out of this amount.",
+                "Money arriving before payday isn't added until it's there.",
+                "Savings accounts, and payments that leave from them, aren't counted.",
+                "A payment is taken off even if you haven't chosen its account, or that account has no balance here.",
+            ] + shareNotes(for: safe.payments.map(\.payment))
+        )
+    }
+
+    /// From the starting balance to the end of a day.
+    private static func lines(
+        for forecast: PaydayForecast, upTo day: PaydayForecast.Day, currency: Currency
+    ) -> [Line] {
+        let days = forecast.days.prefix { $0.date <= day.date }
+        let moneyIn = days.reduce(0) { $0 + $1.moneyIn }
+        let due = forecast.payments(upTo: day)
+        // What is left over once the rest is known, so that rounding a day's spending can't stop the lines adding up.
+        let spending = forecast.startBalance + moneyIn - due.totalCost - day.balance
+        var lines = [Line("Balance today", .money(forecast.startBalance))]
+            + self.lines(for: due, sign: -1, currency: currency)
+        if moneyIn > 0 { lines.append(Line("Money in", .money(moneyIn))) }
+        if spending > 0 {
+            lines.append(Line("Everyday spending", detail: "^[\(days.count) day](inflect: true)", .money(-spending)))
+        }
+        return lines
     }
 
     static func balance(_ estimate: BalanceEstimate, currency: Currency) -> Calculation {

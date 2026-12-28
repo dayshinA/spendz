@@ -26,6 +26,11 @@ struct PaydayForecast {
     /// How much more the user needs to make it to payday. Zero when the money lasts.
     var shortfall: Decimal { max(-lowest.balance, 0) }
 
+    /// Everything that leaves from today to the end of a day.
+    func payments(upTo day: Day) -> [UpcomingPayments.Item] {
+        days.prefix { $0.date <= day.date }.flatMap(\.payments)
+    }
+
     /// Nil until the main pay has a payday. Payments due today count unless `todayHasLeft`,
     /// or unless they are in `leftToday`, by id.
     init?(

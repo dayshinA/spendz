@@ -344,6 +344,22 @@ final class PaymentUITests: XCTestCase {
         tapWhenVisible("Will I make it to payday?, Check today's balance")
         XCTAssertTrue(savingRow("Lowest point", "£87.50").appears())
         XCTAssertFalse(app.textFields["Balance today"].exists)
+        goBack()
+        XCTAssertEqual(try figure("Safe to spend"), 87.5)
+
+        // Less than the payment, so Home warns about the account.
+        tapWhenVisible("Account balances, What's in each account today")
+        app.buttons["Change, Barclays"].tap()
+        XCTAssertTrue(app.textFields["Balance today"].appears())
+        app.textFields["Balance today"].tap()
+        app.textFields["Balance today"].typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 10) + "10")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(savingRow("Barclays will be", "£2.50 short today").appears())
+        goBack()
+        XCTAssertEqual(try figure("Safe to spend"), -2.5)
+        XCTAssertTrue(app.buttons.matching(
+            NSPredicate(format: "label CONTAINS %@", "Barclays will be £2.50 short today")
+        ).firstMatch.exists)
         app.terminate()
     }
 

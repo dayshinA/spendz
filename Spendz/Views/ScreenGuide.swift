@@ -187,6 +187,7 @@ enum ScreenGuide: String, CaseIterable {
             .init(systemImage: "function", title: "These are estimates", text: "Spendz can't see your bank. It starts from the last balance you gave, then counts your payments, income and everyday spending since."),
             .init(systemImage: "checkmark", title: "That's right", text: "Tap it if the estimate matches your bank's app."),
             .init(systemImage: "pencil", title: "Change", text: "If it doesn't match, type the real balance. The estimate starts again from there."),
+            .init(systemImage: "exclamationmark.triangle.fill", title: "Short before payday", text: "Spendz warns you if an account won't cover its own payments, and which other one could. It never moves money, so do that in your bank's app."),
         ]
         case .accountForm: [
             .init(systemImage: "building.columns.fill", title: "Type", text: "Choose current, savings or credit card. Only current accounts count when Spendz checks if you'll make it to payday."),

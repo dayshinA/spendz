@@ -21,6 +21,7 @@ struct AccountBalancesView: View {
             everydaySpending: profiles.first?.everydaySpending, spendingFrom: profiles.first?.everydaySpendingFrom,
             on: today
         )
+        let shortfalls = balances.shortfalls(until: incomes.mainPay, from: today)
 
         List {
             if let total = balances.total {
@@ -35,8 +36,8 @@ struct AccountBalancesView: View {
                 }
                 .listRowBackground(Color.clear)
             }
-            section("Current accounts", .current, in: balances)
-            section("Savings accounts", .savings, in: balances)
+            section("Current accounts", .current, in: balances, shortfalls)
+            section("Savings accounts", .savings, in: balances, shortfalls)
             Section {
                 Button("Add account", systemImage: "plus") { isAddingAccount = true }
                     .accountNameAlert(isPresented: $isAddingAccount)
@@ -59,12 +60,16 @@ struct AccountBalancesView: View {
     }
 
     @ViewBuilder
-    private func section(_ title: LocalizedStringKey, _ kind: AccountKind, in balances: AccountBalances) -> some View {
+    private func section(
+        _ title: LocalizedStringKey, _ kind: AccountKind, in balances: AccountBalances, _ shortfalls: [AccountShortfall]
+    ) -> some View {
         let items = balances.items.filter { $0.account.kind == kind }
         if !items.isEmpty {
             Section(title) {
                 ForEach(items) { item in
-                    BalanceRow(item: item, onConfirm: confirm) { openAccount = item.account }
+                    BalanceRow(
+                        item: item, shortfall: shortfalls.first { $0.id == item.id }, today: today, onConfirm: confirm
+                    ) { openAccount = item.account }
                 }
             }
         }
