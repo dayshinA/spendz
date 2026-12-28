@@ -23,13 +23,14 @@ The figures in the screenshots are made up.
 - **Account balances:** estimates what's in each account today from the last balance you typed, your payments, income and everyday spending. Confirming or correcting one takes a tap.
 - **Before payday:** shows what's safe to spend, and warns when an account won't cover its own payments, with which other account could.
 - **Balance notifications:** ask for a quick balance check before a bill, on payday or after 10 days without an update, at most twice a week. They are off until you turn them on, and hide amounts unless you ask for them.
+- **Home screen widgets:** what's safe to spend, what's left, and the next payments.
 - **Planning:** a year-ahead chart, a day-by-day balance until payday, and a calculator for trying out a price, a savings target or a pay change.
 
 Spendz only records payments and savings. It can't move money or cancel anything for you.
 
 ## How it's built
 
-Swift and SwiftUI, with SwiftData for storage, Swift Charts, PDFKit, Vision and UserNotifications. It has no third-party dependencies and supports iOS 18 and later.
+Swift and SwiftUI, with SwiftData for storage, Swift Charts, PDFKit, Vision, UserNotifications and WidgetKit. It has no third-party dependencies and supports iOS 18 and later.
 
 ```
 Spendz/
@@ -37,6 +38,7 @@ Spendz/
   Logic/          calculations, dates and statement reading
   Notifications/  payment reminders and balance notifications
   Views/          SwiftUI screens and components
+SpendzWidgets/    home screen widgets (WidgetKit)
 SpendzTests/      unit tests (Swift Testing)
 SpendzUITests/    interface tests (XCUITest)
 ```
@@ -71,5 +73,4 @@ xcodebuild test -project Spendz.xcodeproj -scheme Spendz \
 ## What's next
 
 - Backup and restore to a file you keep.
-- A home screen widget.
 - Later, optional sync through its own backend (TypeScript, Fastify and PostgreSQL). The app will stay fully usable offline.

@@ -14,7 +14,7 @@ The app records direct debits; it cannot create or cancel them. Only the company
 
 Build one feature at a time, in this order. Each one ends with a working app, passing tests and its box ticked here. Tick the box as part of the feature's own work, as soon as its "Done when" line is met. Don't build ahead: a field, model or screen arrives with the feature that first needs it.
 
-What's left to build: 17. Feature 11 waits for the paid account.
+What's left to build: 17.
 
 - [x] **1. Add and list payments**: replace the template `Item` with a `Payment` model: name, amount, frequency (weekly, fortnightly, monthly, quarterly, yearly), payment date, type (subscription, direct debit, standing order, bill), category, paying account or card, notes. One list of every payment, an add form, and swipe to delete.
   - Needs: nothing. Unlocks: 2, 3, 5, 12, 16, 17, 21.
@@ -46,9 +46,9 @@ What's left to build: 17. Feature 11 waits for the paid account.
 - [x] **10. Reminders**: local notifications for renewals and trial endings.
   - Needs: 5, 8. Unlocks: 15, 32.
   - Done when: editing or deleting a payment also updates or removes its reminder.
-- [ ] **11. Home screen widget**: shows what's left this month.
-  - Needs: 4 and the paid Apple Developer account (App Groups). Unlocks: nothing further.
-  - Done when: the widget matches the app after a change.
+- [x] **11. Home screen widgets**: safe to spend, with a warning when an account will be short; what's left each month and until payday; and the next payments, in three sizes. A tap opens the tab a widget is about.
+  - Needs: 4, 5, 6, 31. Unlocks: nothing further.
+  - Done when: the widgets match the app after a change, tests cover their figures on today and later days, and each says what to add when there is nothing to show yet.
 - [x] **12. Savings goals**: name, target, and a date or monthly amount (the app works out the other), with money logged in and out and progress shown on a Home card. Spendz only records the money; it never moves any.
   - Needs: 1. Unlocks: 13, 14, 17, 25.
   - Done when: logging money updates the goal's progress and what it still needs each month, and deleting the Spendz account deletes goals too.
@@ -156,7 +156,10 @@ Storing other people's financial data means GDPR, a privacy policy, encrypted ba
 - The tab bar is our own (`SpendzTabBar`), because the system's can't be made smaller, and its shrinking (`tabBarMinimizeBehavior`) needs iOS 26 and leaves only the open tab's icon. It sits over a `TabView` whose own bar is hidden. Wide screens, such as an iPad's, keep the system's bar.
 - Minimum iOS is 18.0, so people on older iOS can install it.
 - Version 1 is iPhone only (`TARGETED_DEVICE_FAMILY`). The iPad layout code stays for a later version.
-- Signing uses a free Personal Team: capabilities that need the paid Apple Developer Program (iCloud, push notifications, App Groups) fail to sign. A widget sharing data with the app needs App Groups, so it waits for the paid account.
+- Signing uses a free Personal Team: capabilities that need the paid Apple Developer Program (iCloud, push notifications) fail to sign. App Groups work with a free account.
+- The data is in the app group `group.com.dayshinandan.Spendz`, so that the widgets can read it. SwiftData copied it there by itself and left the old copy in place, which `SpendzStore.deleteEverything` removes too. A widget only reads, and never makes the store: an empty one made first would stop that copy.
+- The widgets share one `SummaryProvider`, which plans a week of days at a time from `WidgetSummary`. The app reloads them after every save (`ModelContext.didSave`). Amounts are `privacySensitive`, so iOS can hide them while the phone is locked. The next payments cover 30 days rather than the calendar month, which would leave the widget empty at the end of it.
+- The widgets are their own target, and use the app's files by target membership. A model, or a `Logic/` file the widgets come to need, must be ticked for `SpendzWidgets` too, or that target won't build.
 - Bundle ID prefix: `com.dayshinandan`.
 
 ## Project structure
@@ -169,6 +172,7 @@ Spendz/
   Logic/       pure calculation and date code
   Notifications/  scheduling with UserNotifications, what the balance notifications say, and taps on them
   Views/       SwiftUI screens and components
+SpendzWidgets/ the home screen widgets
 SpendzTests/   Swift Testing unit tests
 SpendzUITests/
 docs/          screenshots for the README, taken with made-up data

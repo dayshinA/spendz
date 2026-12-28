@@ -53,6 +53,21 @@ struct AccountTests {
         #expect(account.balanceUpdatedOn == nil)
     }
 
+    @Test func deletingEverythingRemovesTheCopyFromBeforeTheAppGroup() throws {
+        let name = "\(UUID().uuidString).store"
+        let store = URL.temporaryDirectory.appending(path: name)
+        let oldCopy = URL.applicationSupportDirectory.appending(path: name)
+        try Data("old".utf8).write(to: oldCopy)
+        let schema = Schema(SpendzStore.models)
+        let container = try ModelContainer(
+            for: schema, configurations: ModelConfiguration(schema: schema, url: store)
+        )
+
+        try SpendzStore.deleteEverything(in: container.mainContext)
+        #expect(!FileManager.default.fileExists(atPath: oldCopy.path))
+        #expect(FileManager.default.fileExists(atPath: store.path))
+    }
+
     @Test func deletingEverythingLeavesNothingBehind() throws {
         let account = Account(name: "GCB Bank")
         let payment = payment("Gym")

@@ -81,6 +81,11 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             today = .now
         }
+        .onOpenURL { url in
+            // The tour moves between the tabs by itself.
+            guard tour.step == nil, let link = WidgetLink(url) else { return }
+            selectedTab = link == .upcoming ? .upcoming : .home
+        }
         // Once on screen, as the tap may be what opened the app.
         .task(id: appDelegate?.wantsBalanceCheck) { openBalanceCheck() }
         // Runs after any payment or balance changes, and each time the app is opened, to schedule further ahead.

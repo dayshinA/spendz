@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Where the app keeps its data.
+/// Where the app keeps its data: in its app group, so that the widgets can read it.
 enum SpendzStore {
     static let models: [any PersistentModel.Type] = [
         Payment.self, Income.self, Account.self, Profile.self, SavingsGoal.self,
@@ -19,6 +19,15 @@ enum SpendzStore {
         return try ModelContainer(for: schema)
     }
 
+    /// For the widgets, which only read. Nil until the app has made the store: if a widget made it first,
+    /// SwiftData would no longer copy over what the app saved before it had an app group.
+    static func makeReadOnlyContainer() throws -> ModelContainer? {
+        let schema = Schema(models)
+        let configuration = ModelConfiguration(schema: schema, allowsSave: false)
+        guard FileManager.default.fileExists(atPath: configuration.url.path) else { return nil }
+        return try ModelContainer(for: schema, configurations: configuration)
+    }
+
     /// Deletes all the user's data, which returns the app to the first-start setup.
     static func deleteEverything(in context: ModelContext) throws {
         // Old prices are deleted with their payments, and logged savings with their goals.
@@ -29,6 +38,19 @@ enum SpendzStore {
         saved += try context.fetch(FetchDescriptor<Profile>())
         saved += try context.fetch(FetchDescriptor<SavingsGoal>())
         try context.deleteAndSave(saved)
+        for configuration in context.container.configurations {
+            try removeCopy(of: configuration.url)
+        }
+    }
+
+    /// Removes the copy from before the app had an app group. SwiftData leaves it in place when it moves the data.
+    private static func removeCopy(of store: URL) throws {
+        let old = URL.applicationSupportDirectory.appending(path: store.lastPathComponent)
+        guard old != store else { return }
+        // SQLite keeps two more files beside a store.
+        for path in ["", "-shm", "-wal"].map({ old.path + $0 }) where FileManager.default.fileExists(atPath: path) {
+            try FileManager.default.removeItem(atPath: path)
+        }
     }
 
     /// Brings over the one income the app kept before there could be several: it gets a name and becomes the main pay,

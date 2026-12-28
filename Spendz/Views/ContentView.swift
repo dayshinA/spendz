@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import WidgetKit
 
 /// The splash screen, then the introduction and setup until there is a profile, or the app once there is one.
 struct ContentView: View {
@@ -31,6 +32,10 @@ struct ContentView: View {
             }
         }
         .onChange(of: appearance, initial: true) { applyAppearance() }
+        // Here rather than in the app itself, so that deleting the Spendz account empties the widgets too.
+        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in
+            WidgetCenter.shared.reloadAllTimelines()
+        }
     }
 
     /// Set on the window, as `preferredColorScheme(nil)` leaves an open sheet in its old mode.

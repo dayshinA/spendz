@@ -5,7 +5,9 @@ struct LeftUntilPayday {
     let nextPayday: Date
     /// Negative when the payments are higher than the pay.
     let amount: Decimal
+}
 
+extension LeftUntilPayday {
     /// Nil until the income has a payday.
     init?(income: Income, payments: [Payment], from now: Date, calendar: Calendar = .current) {
         guard let period = PayPeriod(income: income, on: now, calendar: calendar) else { return nil }
