@@ -8,7 +8,11 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.currency) private var currency
     @Environment(\.modelContext) private var modelContext
+    /// Optional, as previews have no app delegate.
+    @Environment(AppDelegate.self) private var appDelegate: AppDelegate?
     @Query private var payments: [Payment]
+    @Query private var accounts: [Account]
+    @Query private var incomes: [Income]
     @Query private var profiles: [Profile]
     @State private var selectedTab = AppTab.home
     @State private var today = Date.now
@@ -17,7 +21,14 @@ struct RootView: View {
     @State private var bottomInset: CGFloat = 0
 
     var body: some View {
-        let reminders = PaymentReminders(payments: payments, from: today)
+        let nudges = nudges
+        let reminders = PaymentReminders(
+            payments: payments, limit: PaymentReminders.limit - nudges.items.count, from: today
+        )
+        let sync = ReminderSync(
+            reminders: reminders, nudges: nudges, nudgesShowAmounts: profiles.first?.nudgesShowAmounts ?? false,
+            currency: currency, today: today
+        )
 
         TabView(selection: $selectedTab) {
             tab(.home) {
@@ -70,9 +81,14 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             today = .now
         }
-        // Runs after any payment changes, and each time the app is opened, to schedule further ahead.
-        .task(id: ReminderSync(reminders: reminders, currency: currency, today: today)) {
-            await ReminderScheduler.sync(reminders, currency: currency)
+        // Once on screen, as the tap may be what opened the app.
+        .task(id: appDelegate?.wantsBalanceCheck) { openBalanceCheck() }
+        // Runs after any payment or balance changes, and each time the app is opened, to schedule further ahead.
+        .task(id: sync) {
+            let planned = await ReminderScheduler.sync(
+                reminders, nudges, nudgesShowAmounts: sync.nudgesShowAmounts, currency: currency
+            )
+            if let planned { keepNudgeDates(planned) }
         }
     }
 
@@ -93,6 +109,35 @@ struct RootView: View {
         }
     }
 
+    private var nudges: BalanceNudges {
+        guard let profile = profiles.first, profile.hasBalanceNudges else { return .none }
+        return BalanceNudges(
+            accounts: accounts, incomes: incomes, payments: payments, sent: profile.nudgeDates, from: today
+        )
+    }
+
+    private func keepNudgeDates(_ planned: [Date]) {
+        guard let profile = profiles.first else { return }
+        let dates = BalanceNudges.recent(profile.nudgeDates, on: today) + planned
+        guard dates != profile.nudgeDates else { return }
+        profile.nudgeDates = dates
+        // If this fails, the weekly limit may allow one too many.
+        try? modelContext.save()
+    }
+
+    /// Not a sheet of this view, as that would close any form already open and lose what was typed.
+    private func openBalanceCheck() {
+        guard let appDelegate, appDelegate.wantsBalanceCheck else { return }
+        appDelegate.wantsBalanceCheck = false
+        UIApplication.shared.presentOnTop(
+            BalanceCheckView(today: .now)
+                .fontDesign(.rounded)
+                .environment(tour)
+                .environment(\.currency, currency)
+                .modelContext(modelContext)
+        )
+    }
+
     private func finishTour() {
         withAnimation { tour.step = nil }
         guard let profile = profiles.first else { return }
@@ -105,6 +150,8 @@ struct RootView: View {
     /// Includes the time, so that reminders are scheduled again once notifications are allowed in Settings.
     private struct ReminderSync: Equatable {
         let reminders: PaymentReminders
+        let nudges: BalanceNudges
+        let nudgesShowAmounts: Bool
         let currency: Currency
         let today: Date
     }

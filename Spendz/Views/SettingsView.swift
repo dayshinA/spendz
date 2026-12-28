@@ -46,6 +46,7 @@ struct SettingsView: View {
                         .pickerStyle(.segmented)
                     }
                     AccountsSection(country: profile.country)
+                    BalanceNudgeSection(profile: profile)
                     Section {
                         Button("Take the tour again") {
                             profile.needsTour = true

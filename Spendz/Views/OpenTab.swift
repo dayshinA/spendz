@@ -1,4 +1,4 @@
-import UIKit
+import SwiftUI
 
 /// The tab on screen. SwiftUI can't go back or scroll to the top from outside a tab, so this finds its UIKit controllers.
 enum OpenTab {
@@ -28,6 +28,16 @@ enum OpenTab {
 }
 
 extension UIApplication {
+    /// Shows a view as a sheet over everything, including any sheet already open. Once at most.
+    func presentOnTop<Content: View>(_ content: Content) {
+        guard var top = allWindows.first(where: \.isKeyWindow)?.rootViewController else { return }
+        while let next = top.presentedViewController, !next.isBeingDismissed {
+            if next is UIHostingController<Content> { return }
+            top = next
+        }
+        top.present(UIHostingController(rootView: content), animated: true)
+    }
+
     var allWindows: [UIWindow] {
         connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
     }

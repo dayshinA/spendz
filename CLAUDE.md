@@ -14,7 +14,7 @@ The app records direct debits; it cannot create or cancel them. Only the company
 
 Build one feature at a time, in this order. Each one ends with a working app, passing tests and its box ticked here. Tick the box as part of the feature's own work, as soon as its "Done when" line is met. Don't build ahead: a field, model or screen arrives with the feature that first needs it.
 
-What's left to build: 17, 32. Feature 11 waits for the paid account.
+What's left to build: 17. Feature 11 waits for the paid account.
 
 - [x] **1. Add and list payments**: replace the template `Item` with a `Payment` model: name, amount, frequency (weekly, fortnightly, monthly, quarterly, yearly), payment date, type (subscription, direct debit, standing order, bill), category, paying account or card, notes. One list of every payment, an add form, and swipe to delete.
   - Needs: nothing. Unlocks: 2, 3, 5, 12, 16, 17, 21.
@@ -109,7 +109,7 @@ What's left to build: 17, 32. Feature 11 waits for the paid account.
 - [x] **31. Shortfall warnings and safe to spend**: warns when an account won't cover its own payments before the next main payday, with the day, how much it is short and which other account could cover it, such as "Barclays will be £40 short on Thursday. Move £40 from Revolut." Spendz only suggests the move; it never moves any money. Home also shows one safe to spend figure: the balance of the current accounts minus everything due before payday, marked as an estimate.
   - Needs: 6, 30. Unlocks: 32.
   - Done when: tests cover one account running short while the total is enough, no account able to cover it, pay arriving before the payment, a payment with no account, savings left out of safe to spend, and no balances or payday set.
-- [ ] **32. Balance notifications**: local notifications sent for a reason, never at random: 2 to 3 days before a bill ("Rent leaves Barclays on Thursday. Is there enough in there?"), on payday, and after about 10 days without a balance update. At most two a week, none when the balances were updated recently, and bills close together share one. Amounts stay off the lock screen unless the user turns them on, and these can be switched off separately from the reminders in 10. Tapping one opens the quick update screen, then shows where the user stands: covered until payday with what's safe to spend, or which account will be short.
+- [x] **32. Balance notifications**: local notifications sent for a reason, never at random: 2 to 3 days before a bill ("Rent leaves Barclays on Thursday. Is there enough in there?"), on payday, and after about 10 days without a balance update. At most two a week, none when the balances were updated recently, and bills close together share one. Amounts stay off the lock screen unless the user turns them on, and these can be switched off separately from the reminders in 10. Tapping one opens the quick update screen, then shows where the user stands: covered until payday with what's safe to spend, or which account will be short.
   - Needs: 10, 30, 31. Unlocks: nothing further.
   - Done when: tests cover each of the three moments, the weekly limit, a recent update skipping one, bills close together sharing one, and amounts hidden by default; and switching these off leaves the other reminders on.
 
@@ -143,6 +143,8 @@ Storing other people's financial data means GDPR, a privacy policy, encrypted ba
 - `BalanceEstimate` starts from the last balance the user gave an account. Payments due today are already off it, unless the balance was given today and the user didn't say they had left. Today's everyday spending is still to come, and money that arrived on the day of the update was already in it. `PaydayForecast` carries on from exactly there, so change the two together or something counts twice.
 - `SafeToSpend` takes the same payments as the payday check off the current accounts' estimates. Everyday spending isn't taken off, as it is what the money is for, and money still to arrive isn't added.
 - An `AccountShortfall` follows one account by itself, with its own payments, income and everyday spending. It only warns on a day a payment leaves, never because everyday spending empties the account. A covering account must be able to spare the whole amount until payday, savings are only suggested when no current account can, and the same spare money is never suggested twice.
+- `BalanceNudges` plans the balance notifications for the next five weeks, at 6 in the evening, once a current account has a balance. Bills due two and three days later share one. An account updated in the last three days needs none. The weekly limit is any seven days, with paydays kept first, then the dearest bills. `Profile.nudgeDates` remembers when they were sent or will be, so the limit holds when they are planned again. They are off until the user turns them on, and share iOS's limit of 64 with the payment reminders.
+- A tap on a balance notification opens `BalanceCheckView` through UIKit (`presentOnTop`), because a SwiftUI sheet from `RootView` closes any form already open and loses what was typed.
 - Money with no account chosen counts as the only current account's when there is no other current account or card (`onlyCurrentAccount`). Otherwise no estimate counts it, and the balances screen says so. The total and the payday check leave savings accounts out, and a credit card never has a balance.
 - Calculations live in plain types under `Logic/`, separate from views, and are covered by Swift Testing tests.
 - Every worked-out figure has a small ⓘ (`.explained(by:)`) that opens a `Calculation`: how the figure is reached, in the user's own numbers. A `Calculation` uses the same `Logic/` types as the screen, and `CalculationTests` check that its lines add up to the figure shown, so change them together.
@@ -165,7 +167,7 @@ Standard Xcode layout, one type per file, grouped by role:
 Spendz/
   Models/      SwiftData models and enums
   Logic/       pure calculation and date code
-  Notifications/  scheduling with UserNotifications
+  Notifications/  scheduling with UserNotifications, what the balance notifications say, and taps on them
   Views/       SwiftUI screens and components
 SpendzTests/   Swift Testing unit tests
 SpendzUITests/
@@ -178,7 +180,7 @@ Four tabs, each with its own navigation stack: **Home** (dashboard: what's left 
 
 The app opens on a short splash screen that starts the same as the system launch screen (`Spendz-Info.plist`), so keep the two matching. While there is no `Profile`, on first start or after deleting the Spendz account, three introduction pages come next, then the setup. It asks for a name, a country and currency, and the accounts payments leave from, each with a balance if the user wants to add one. All of them can be changed later in Settings, opened from Home, along with light or dark mode. Settings can also delete the user's Spendz account, which erases all their data and returns to the introduction. After the setup, a guided tour (`TourOverlay`) dims Home and points at one card or button at a time. `Profile.needsTour` keeps it to once per person, and Settings can start it again. Its words are in `TourStep`, so keep them true when a screen changes. The tour stays on the main screens: every other screen and sheet explains itself the first time it opens, with `.screenGuide(_:)`, and again from its ? button. Those words are in `ScreenGuide`, and `Profile.seenGuides` remembers which have been shown. The two import start pages have no guide, as the pages are explanations themselves. Give every new screen a guide. A payment's account is optional, and deleting an account keeps its payments.
 
-UI tests launch the app with `-testStore <name>`, which gives each test its own empty store, and `-testStatement <base64>` to import a file without the system's file picker, or `-testScreenshot <base64>` for a picture without the photo picker. `-skipGuides YES` stops the screen guides opening by themselves (all debug builds only).
+UI tests launch the app with `-testStore <name>`, which gives each test its own empty store, and `-testStatement <base64>` to import a file without the system's file picker, or `-testScreenshot <base64>` for a picture without the photo picker. `-skipGuides YES` stops the screen guides opening by themselves. `-nudgeDelay <seconds>` sends the next balance notification that soon, to try one by hand (all debug builds only).
 
 ## How to write code here
 

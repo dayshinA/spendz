@@ -3,6 +3,7 @@ import SwiftData
 
 @main
 struct SpendzApp: App {
+    @UIApplicationDelegateAdaptor private var appDelegate: AppDelegate
     private let container: ModelContainer
 
     init() {

@@ -44,6 +44,9 @@ struct AccountBalancesView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 6) { notes(balances) }
             }
+            if let profile = profiles.first, balances.total != nil {
+                BalanceNudgeSection(profile: profile)
+            }
         }
         .monospacedDigit()
         .headerProminence(.increased)

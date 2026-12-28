@@ -22,6 +22,7 @@ The figures in the screenshots are made up.
 - **Savings goals:** shows what each goal needs a month, whether you can afford it, and how much sooner cancelling something would get you there.
 - **Account balances:** estimates what's in each account today from the last balance you typed, your payments, income and everyday spending. Confirming or correcting one takes a tap.
 - **Before payday:** shows what's safe to spend, and warns when an account won't cover its own payments, with which other account could.
+- **Balance notifications:** ask for a quick balance check before a bill, on payday or after 10 days without an update, at most twice a week. They are off until you turn them on, and hide amounts unless you ask for them.
 - **Planning:** a year-ahead chart, a day-by-day balance until payday, and a calculator for trying out a price, a savings target or a pay change.
 
 Spendz only records payments and savings. It can't move money or cancel anything for you.
@@ -34,7 +35,7 @@ Swift and SwiftUI, with SwiftData for storage, Swift Charts, PDFKit, Vision and 
 Spendz/
   Models/         SwiftData models and enums
   Logic/          calculations, dates and statement reading
-  Notifications/  payment reminders
+  Notifications/  payment reminders and balance notifications
   Views/          SwiftUI screens and components
 SpendzTests/      unit tests (Swift Testing)
 SpendzUITests/    interface tests (XCUITest)

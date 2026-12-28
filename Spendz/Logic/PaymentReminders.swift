@@ -28,7 +28,7 @@ struct PaymentReminders: Equatable {
 
     let items: [Item]
 
-    init(payments: [Payment], from now: Date, calendar: Calendar = .current) {
+    init(payments: [Payment], limit: Int = Self.limit, from now: Date, calendar: Calendar = .current) {
         // Long enough to always reach a yearly payment's next reminder.
         guard let end = calendar.date(byAdding: .month, value: 13, to: now) else {
             items = []
@@ -62,7 +62,7 @@ struct PaymentReminders: Equatable {
                 }
             }
             .sorted { ($0.remindAt, $0.name, $0.id) < ($1.remindAt, $1.name, $1.id) }
-            .prefix(Self.limit)
+            .prefix(limit)
             .map { $0 }
     }
 }

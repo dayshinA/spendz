@@ -8,7 +8,7 @@ enum ScreenGuide: String, CaseIterable {
     case incomes, incomeForm, everydaySpending, ableToSave
     case savingsGoals, goalDetail, goalForm, logMoney, savingsOffer
     case insights, yearAhead, calculator, paydayForecast, statementCheck, statementNames, settings
-    case accountBalances, accountForm
+    case accountBalances, accountForm, whereYouStand
 
     struct Point: Identifiable {
         let systemImage: String
@@ -47,6 +47,7 @@ enum ScreenGuide: String, CaseIterable {
         case .settings: "Make Spendz yours"
         case .accountBalances: "What's in each account"
         case .accountForm: "Your account's details"
+        case .whereYouStand: "Until your next payday"
         }
     }
 
@@ -180,6 +181,7 @@ enum ScreenGuide: String, CaseIterable {
         case .settings: [
             .init(systemImage: "person.fill", title: "Your details", text: "Change your name, country and currency. Changing the currency doesn't convert your amounts."),
             .init(systemImage: "building.columns.fill", title: "Your accounts", text: "Add the accounts and cards you use. Tap one to change its name, type or balance. Deleting one keeps its payments."),
+            .init(systemImage: "bell.fill", title: "Balance notifications", text: "Get asked to check your balances before a bill, on payday and after 10 days without an update. Never more than two a week."),
             .init(systemImage: "questionmark", title: "Take the tour again", text: "Shows you around again, and explains each screen the next time you open it."),
             .init(systemImage: "trash.fill", title: "Delete my Spendz account", text: "Erases everything you've entered on this phone. You can't undo it."),
         ]
@@ -188,6 +190,10 @@ enum ScreenGuide: String, CaseIterable {
             .init(systemImage: "checkmark", title: "That's right", text: "Tap it if the estimate matches your bank's app."),
             .init(systemImage: "pencil", title: "Change", text: "If it doesn't match, type the real balance. The estimate starts again from there."),
             .init(systemImage: "exclamationmark.triangle.fill", title: "Short before payday", text: "Spendz warns you if an account won't cover its own payments, and which other one could. It never moves money, so do that in your bank's app."),
+        ]
+        case .whereYouStand: [
+            .init(systemImage: "checkmark.circle.fill", title: "Covered or short", text: "Whether each account can pay for what leaves it before your next payday, from the balances you just checked."),
+            .init(systemImage: "banknote.fill", title: "Safe to spend", text: "What your current accounts hold, minus the payments due before payday."),
         ]
         case .accountForm: [
             .init(systemImage: "building.columns.fill", title: "Type", text: "Choose current, savings or credit card. Only current accounts count when Spendz checks if you'll make it to payday."),
