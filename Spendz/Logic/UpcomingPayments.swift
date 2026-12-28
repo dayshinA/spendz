@@ -58,6 +58,15 @@ extension [Payment] {
     }
 }
 
+extension [Payment] {
+    /// Whether any payment that is still active leaves on the day given.
+    func hasAnyDue(on now: Date, calendar: Calendar = .current) -> Bool {
+        let today = calendar.startOfDay(for: now)
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else { return false }
+        return !active(on: now, calendar: calendar).due(from: today, to: tomorrow, calendar: calendar).isEmpty
+    }
+}
+
 extension [UpcomingPayments.Item] {
     /// What they cost the user together.
     var totalCost: Decimal { reduce(0) { $0 + $1.payment.ownCost } }

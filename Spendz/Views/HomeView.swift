@@ -166,6 +166,15 @@ struct HomeView: View {
                 }
                 Divider()
                 NavigationLink {
+                    AccountBalancesView(today: today)
+                } label: {
+                    ToolRow(
+                        title: "Account balances", subtitle: "What's in each account today",
+                        systemImage: "building.columns.fill"
+                    )
+                }
+                Divider()
+                NavigationLink {
                     CalculatorView(today: today)
                 } label: {
                     ToolRow(title: "Calculator", subtitle: "Can I afford this?", systemImage: "plus.forwardslash.minus")

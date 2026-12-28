@@ -7,6 +7,7 @@ struct EverydaySpendingFormView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [Profile]
     @State private var text: String
+    @State private var account: Account?
     @State private var saveFailed = false
 
     init(spending: Decimal?) {
@@ -21,7 +22,9 @@ struct EverydaySpendingFormView: View {
                 } footer: {
                     Text("Roughly what you spend in a month on food, travel and going out. Leave out anything already in your payments.")
                 }
+                AccountPicker(title: "Leaves from", selection: $account, kinds: [.current, .card])
             }
+            .onAppear { account = profiles.first?.everydaySpendingFrom }
             .screenBackground()
             .navigationTitle("Everyday spending")
             .navigationBarTitleDisplayMode(.inline)
@@ -42,6 +45,7 @@ struct EverydaySpendingFormView: View {
     private func save() {
         guard let profile = profiles.first else { return }
         profile.everydaySpending = AmountParser.parse(text)
+        profile.everydaySpendingFrom = account
         profile.updatedAt = .now
         do {
             try modelContext.saveOrRollback()

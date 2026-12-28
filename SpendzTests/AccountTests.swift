@@ -27,6 +27,32 @@ struct AccountTests {
         #expect(saved.paidFrom == nil)
     }
 
+    @Test func deletingAnAccountKeepsTheIncomeAndSpendingThatUsedIt() throws {
+        let account = Account(name: "Barclays")
+        account.setBalance(100, isAfterPayments: false)
+        let income = Income(name: "Job", amount: 2000)
+        let profile = Profile(name: "Sam", country: .unitedKingdom, currency: .pound)
+        for model in [account, income, profile] as [any PersistentModel] { context.insert(model) }
+        income.paidInto = account
+        profile.everydaySpendingFrom = account
+        try context.save()
+
+        try context.deleteAndSave([account])
+        let fresh = ModelContext(container)
+        let savedIncome = try #require(try fresh.fetch(FetchDescriptor<Income>()).first)
+        let savedProfile = try #require(try fresh.fetch(FetchDescriptor<Profile>()).first)
+        #expect(savedIncome.paidInto == nil)
+        #expect(savedProfile.everydaySpendingFrom == nil)
+    }
+
+    @Test func turningAnAccountIntoACardRemovesItsBalance() {
+        let account = Account(name: "Amex")
+        account.setBalance(100, isAfterPayments: true)
+        account.kind = .card
+        #expect(account.balance == nil)
+        #expect(account.balanceUpdatedOn == nil)
+    }
+
     @Test func deletingEverythingLeavesNothingBehind() throws {
         let account = Account(name: "GCB Bank")
         let payment = payment("Gym")

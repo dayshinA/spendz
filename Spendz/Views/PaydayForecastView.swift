@@ -1,33 +1,42 @@
 import SwiftData
 import SwiftUI
 
-/// Whether today's balance lasts until payday. The balance is typed each time and never saved, as an old one misleads.
+/// Whether today's balance lasts until payday. Starts from the saved balances, or from one typed here, which is never saved.
 struct PaydayForecastView: View {
     @Environment(\.currency) private var currency
     let today: Date
 
+    @Query(sort: \Account.name) private var accounts: [Account]
     @Query private var incomes: [Income]
     @Query private var payments: [Payment]
     @Query private var profiles: [Profile]
+    @State private var isTypingBalance = false
     @State private var balanceText = ""
     @State private var isOverdrawn = false
     @State private var todayHasLeft = false
 
     var body: some View {
         let mainPay = incomes.mainPay
+        let balances = AccountBalances(
+            accounts: accounts, incomes: incomes, payments: payments,
+            everydaySpending: profiles.first?.everydaySpending, spendingFrom: profiles.first?.everydaySpendingFrom,
+            on: today
+        )
 
         Form {
             if let mainPay, PayPeriod(income: mainPay, on: today) != nil {
-                Section {
-                    AmountField("Balance today", text: $balanceText)
-                    Toggle("I'm overdrawn", isOn: $isOverdrawn)
-                    if hasPaymentsToday {
-                        Toggle("Today's payments have left", isOn: $todayHasLeft)
+                if let total = balances.total, !isTypingBalance {
+                    savedBalances(balances, total: total)
+                    if let forecast = PaydayForecast(
+                        balances: balances, incomes: incomes, payments: payments,
+                        everydaySpending: profiles.first?.everydaySpending, from: today
+                    ) {
+                        results(forecast)
                     }
-                } footer: {
-                    Text("Add up all the accounts you pay from. It isn't saved, so type it again next time.")
+                } else {
+                    typedBalance(hasSaved: balances.total != nil)
                 }
-                if let balance = AmountParser.parse(balanceText, allowsZero: true), let forecast = PaydayForecast(
+                if isTypingBalance || balances.total == nil, let balance = AmountParser.parse(balanceText, allowsZero: true), let forecast = PaydayForecast(
                     balance: isOverdrawn ? -balance : balance, incomes: incomes, payments: payments,
                     everydaySpending: profiles.first?.everydaySpending, todayHasLeft: todayHasLeft, from: today
                 ) {
@@ -54,9 +63,46 @@ struct PaydayForecastView: View {
         .screenGuide(.paydayForecast)
     }
 
-    private var hasPaymentsToday: Bool {
-        payments.active(on: today).contains {
-            $0.schedule().nextDate(from: today).map { Calendar.current.isDate($0, inSameDayAs: today) } ?? false
+    private func savedBalances(_ balances: AccountBalances, total: Decimal) -> some View {
+        Section {
+            ForEach(balances.counted, id: \.account.id) { estimate in
+                LabeledContent(estimate.account.name, value: estimate.amount, format: .money(in: currency))
+            }
+            LabeledContent {
+                Text(total, format: .money(in: currency))
+                    .foregroundStyle(.primary)
+            } label: {
+                Text("Balance today")
+                BalanceStatus(daysSinceUpdate: balances.daysSinceUpdate)
+            }
+            .bold()
+            .accessibilityElement(children: .combine)
+            NavigationLink("Update balances") { AccountBalancesView(today: today) }
+            Button("Use another balance") { isTypingBalance = true }
+        } footer: {
+            let missing = balances.items.filter { $0.account.kind == .current && $0.estimate == nil }.map(\.account.name)
+            if !missing.isEmpty {
+                Text("Not counted, because they have no balance: \(missing.formatted(.list(type: .and))).")
+            }
+        }
+    }
+
+    private func typedBalance(hasSaved: Bool) -> some View {
+        Section {
+            AmountField("Balance today", text: $balanceText)
+            Toggle("I'm overdrawn", isOn: $isOverdrawn)
+            if payments.hasAnyDue(on: today) {
+                Toggle("Today's payments have left", isOn: $todayHasLeft)
+            }
+            if hasSaved {
+                Button("Use my saved balances") { isTypingBalance = false }
+            }
+        } footer: {
+            if hasSaved {
+                Text("Add up all the accounts you pay from. This one isn't saved.")
+            } else {
+                Text("Add up all the accounts you pay from. It isn't saved. To start from here next time, add your account balances on Home.")
+            }
         }
     }
 

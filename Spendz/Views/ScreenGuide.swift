@@ -8,6 +8,7 @@ enum ScreenGuide: String, CaseIterable {
     case incomes, incomeForm, everydaySpending, ableToSave
     case savingsGoals, goalDetail, goalForm, logMoney, savingsOffer
     case insights, yearAhead, calculator, paydayForecast, statementCheck, statementNames, settings
+    case accountBalances, accountForm
 
     struct Point: Identifiable {
         let systemImage: String
@@ -44,6 +45,8 @@ enum ScreenGuide: String, CaseIterable {
         case .statementCheck: "What your statement shows"
         case .statementNames: "Match a name"
         case .settings: "Make Spendz yours"
+        case .accountBalances: "What's in each account"
+        case .accountForm: "Your account's details"
         }
     }
 
@@ -104,11 +107,13 @@ enum ScreenGuide: String, CaseIterable {
             .init(systemImage: "arrow.triangle.2.circlepath", title: "Regular or one-off", text: "Choose regular for pay that repeats, and one-off for money you get once."),
             .init(systemImage: "banknote.fill", title: "Amount", text: "Enter what reaches your account each time, after tax. If it changes, turn on \"The amount varies\" and enter what you usually get."),
             .init(systemImage: "calendar", title: "Payday", text: "Add it to see what's left until you're next paid."),
+            .init(systemImage: "building.columns.fill", title: "Paid into", text: "If you've added accounts, choose the one this money arrives in. Spendz adds it to that account's estimated balance."),
             .init(systemImage: "tag.fill", title: "Tag", text: "Says where the money comes from. Insights groups your income by tag."),
         ]
         case .everydaySpending: [
             .init(systemImage: "cart.fill", title: "Make a rough guess", text: "Add up a normal month of food, travel and going out."),
             .init(systemImage: "minus.circle.fill", title: "Leave out your payments", text: "Anything already saved as a payment is counted, so don't add it again."),
+            .init(systemImage: "building.columns.fill", title: "Leaves from", text: "If you've added accounts, choose the one you mostly spend from. Spendz takes a bit off its estimated balance each day."),
         ]
         case .ableToSave: [
             .init(systemImage: "banknote.fill", title: "The big number", text: "What a normal month leaves after your payments and everyday spending."),
@@ -157,7 +162,7 @@ enum ScreenGuide: String, CaseIterable {
             .init(systemImage: "lock.fill", title: "It's safe to play with", text: "Nothing you type here changes your real numbers."),
         ]
         case .paydayForecast: [
-            .init(systemImage: "building.columns.fill", title: "Type your balance", text: "Add up what's in the accounts you pay from today. Spendz doesn't save it."),
+            .init(systemImage: "building.columns.fill", title: "Your balance today", text: "It starts from the balances you've saved for your current accounts. You can type another one instead, which isn't saved."),
             .init(systemImage: "arrow.down.to.line", title: "Lowest point", text: "The least you'll have before payday. If it's below zero, you'd run short."),
             .init(systemImage: "chart.line.downtrend.xyaxis", title: "Day by day", text: "The chart follows your balance, and the list shows each day a payment leaves or money comes in."),
         ]
@@ -174,9 +179,18 @@ enum ScreenGuide: String, CaseIterable {
         ]
         case .settings: [
             .init(systemImage: "person.fill", title: "Your details", text: "Change your name, country and currency. Changing the currency doesn't convert your amounts."),
-            .init(systemImage: "building.columns.fill", title: "Your accounts", text: "Add the accounts and cards your payments leave from. Deleting one keeps its payments."),
+            .init(systemImage: "building.columns.fill", title: "Your accounts", text: "Add the accounts and cards you use. Tap one to change its name, type or balance. Deleting one keeps its payments."),
             .init(systemImage: "questionmark", title: "Take the tour again", text: "Shows you around again, and explains each screen the next time you open it."),
             .init(systemImage: "trash.fill", title: "Delete my Spendz account", text: "Erases everything you've entered on this phone. You can't undo it."),
+        ]
+        case .accountBalances: [
+            .init(systemImage: "function", title: "These are estimates", text: "Spendz can't see your bank. It starts from the last balance you gave, then counts your payments, income and everyday spending since."),
+            .init(systemImage: "checkmark", title: "That's right", text: "Tap it if the estimate matches your bank's app."),
+            .init(systemImage: "pencil", title: "Change", text: "If it doesn't match, type the real balance. The estimate starts again from there."),
+        ]
+        case .accountForm: [
+            .init(systemImage: "building.columns.fill", title: "Type", text: "Choose current, savings or credit card. Only current accounts count when Spendz checks if you'll make it to payday."),
+            .init(systemImage: "banknote.fill", title: "Balance today", text: "Copy it from your bank's app. You can leave it empty, and the rest of Spendz still works."),
         ]
         }
     }

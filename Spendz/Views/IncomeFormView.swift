@@ -20,6 +20,7 @@ struct IncomeFormView: View {
     @State private var paydayOfMonth: Int?
     @State private var knownPayday: Date?
     @State private var isMainPay: Bool
+    @State private var paidInto: Account?
     @State private var saveFailed = false
     @State private var deleteFailed = false
 
@@ -35,6 +36,7 @@ struct IncomeFormView: View {
         _paydayOfMonth = State(initialValue: income?.paydayOfMonth)
         _knownPayday = State(initialValue: income?.knownPayday)
         _isMainPay = State(initialValue: income?.isMainPay ?? false)
+        _paidInto = State(initialValue: income?.paidInto)
     }
 
     private var amount: Decimal? {
@@ -76,6 +78,7 @@ struct IncomeFormView: View {
                         Text("One-off money shows as extra in the month it arrives. It isn't part of what's left each month.")
                     }
                 }
+                AccountPicker(title: "Paid into", selection: $paidInto, kinds: [.current, .savings])
                 if let income {
                     Section {
                         Button("Delete income", role: .destructive) { delete(income) }
@@ -191,6 +194,7 @@ struct IncomeFormView: View {
         saved.paydayOfMonth = isRegular && schedule == .monthly ? paydayOfMonth : nil
         saved.knownPayday = isRegular && schedule != .monthly ? knownPayday : nil
         saved.isMainPay = isRegular && (isMainPay || otherRegularIncomes.isEmpty)
+        saved.paidInto = paidInto
         saved.updatedAt = .now
         if saved.isMainPay {
             for other in otherRegularIncomes where other.isMainPay {

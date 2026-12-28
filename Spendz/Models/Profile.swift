@@ -13,6 +13,8 @@ final class Profile {
     var seenGuides: [String] = []
     /// A month's food, travel and going out. Nil until the user sets it.
     var everydaySpending: Decimal? = nil
+    /// The account it leaves from. Nil until the user picks one.
+    var everydaySpendingFrom: Account? = nil
 
     private(set) var countryRaw: String = Country.unitedKingdom.rawValue
     private(set) var currencyRaw: String = Currency.pound.rawValue

@@ -26,13 +26,15 @@ struct PaydayForecast {
     /// How much more the user needs to make it to payday. Zero when the money lasts.
     var shortfall: Decimal { max(-lowest.balance, 0) }
 
-    /// Nil until the main pay has a payday. Payments due today count unless `todayHasLeft`.
+    /// Nil until the main pay has a payday. Payments due today count unless `todayHasLeft`,
+    /// or unless they are in `leftToday`, by id.
     init?(
         balance: Decimal,
         incomes: [Income],
         payments: [Payment],
         everydaySpending: Decimal?,
         todayHasLeft: Bool = false,
+        leftToday: Set<UUID> = [],
         from now: Date,
         calendar: Calendar = .current
     ) {
@@ -50,7 +52,7 @@ struct PaydayForecast {
 
         let items = payments.active(on: now, calendar: calendar)
             .due(from: today, to: payday, calendar: calendar)
-            .filter { !todayHasLeft || $0.date > today }
+            .filter { $0.date > today || !(todayHasLeft || leftToday.contains($0.payment.id)) }
             .sorted { $0.payment.name < $1.payment.name }
         let due = Dictionary(grouping: items, by: \.date)
 
@@ -81,7 +83,7 @@ struct PaydayForecast {
     }
 }
 
-private extension Income {
+extension Income {
     /// The days it arrives between two days, without either. None for a regular income with no payday set.
     func arrivals(after start: Date, before end: Date, calendar: Calendar) -> [Date] {
         if let receivedOn {

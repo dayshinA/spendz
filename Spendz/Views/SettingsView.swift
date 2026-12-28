@@ -86,7 +86,7 @@ struct SettingsView: View {
                     Button("Cancel", role: .cancel) {}
                     Button("Delete everything", role: .destructive, action: deleteEverything)
                 } message: {
-                    Text("Your name, accounts, payments, price history, income and savings goals will be permanently deleted from this phone. You can't get them back.")
+                    Text("Your name, accounts, balances, payments, price history, income and savings goals will be permanently deleted from this phone. You can't get them back.")
                 }
         } footer: {
             Text("Deletes everything you've entered and starts again from the setup. It doesn't cancel any payments.")

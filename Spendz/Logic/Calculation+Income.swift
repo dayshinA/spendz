@@ -116,6 +116,34 @@ extension Calculation {
         )
     }
 
+    static func balance(_ estimate: BalanceEstimate, currency: Currency) -> Calculation {
+        let day = Date.FormatStyle.dateTime.day().month(.wide)
+        var lines = [Line("Your last balance", detail: "\(estimate.updatedOn, format: day)", .money(estimate.startBalance))]
+        lines += estimate.moneyIn.map { income, count in
+            Line(
+                "\(income.name)",
+                detail: count == 1 ? nil : "\(income.amount, format: .money(in: currency)) × \(count)",
+                .money(income.amount * Decimal(count))
+            )
+        }
+        lines += self.lines(for: estimate.payments, sign: -1, currency: currency)
+        if estimate.spending > 0 {
+            lines.append(Line(
+                "Everyday spending", detail: "^[\(estimate.daysSinceUpdate) day](inflect: true)", .money(-estimate.spending)
+            ))
+        }
+        return Calculation(
+            title: "Estimated balance",
+            summary: "Spendz can't see your bank. It starts with the last balance you gave, then adds the income and takes off the payments and everyday spending since then.",
+            lines: lines,
+            results: [Line("Estimate for today", .money(estimate.amount))],
+            notes: [
+                "Only payments, income and everyday spending that use this account are counted.",
+                "Money you move between accounts isn't counted. Update the balance after you move some.",
+            ] + shareNotes(for: estimate.payments.map(\.payment))
+        )
+    }
+
     private static func monthlyLine(_ income: Income, _ currency: Currency) -> Line {
         Line(
             "\(income.name)",

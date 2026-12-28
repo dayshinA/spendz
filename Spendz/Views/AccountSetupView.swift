@@ -13,11 +13,13 @@ struct AccountSetupView: View {
     var body: some View {
         Form {
             Section {
-                Text("Add the accounts and cards your payments come from. You can change them later.")
+                Text("Add the accounts and cards you use. You can also add what's in each one today, or leave that for later.")
                     .foregroundStyle(.secondary)
             }
             .listRowBackground(Color.clear)
             AccountsSection(country: country)
+                // There is no profile to take it from yet.
+                .environment(\.currency, currency)
         }
         .screenBackground()
         .navigationTitle("Your accounts")

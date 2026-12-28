@@ -119,6 +119,21 @@ struct CalculationTests {
         #expect(abs(spending + 200 * Decimal(days) / 31) < Decimal(string: "0.01")!)
     }
 
+    @Test func theEstimatedBalanceAddsUp() throws {
+        let account = Account(name: "Barclays")
+        account.setBalance(500, on: try calendar.day("2026-01-04"), isAfterPayments: false)
+        let estimate = try #require(BalanceEstimate(
+            account: account, payments: [try payment("Gym", 10, .weekly), try payment("Rent", 300, .monthly)],
+            incomes: [Income(name: "Side", amount: 20, schedule: .weekly, knownPayday: try calendar.day("2026-01-09"))],
+            monthlySpending: 200, on: try calendar.day("2026-01-20"), calendar: calendar
+        ))
+        let result = Calculation.balance(estimate, currency: .pound)
+        // The last balance, the income, two payments and everyday spending.
+        #expect(result.lines.count == 5)
+        #expect(addsUp(result))
+        #expect(result.results.first?.value == .money(estimate.amount))
+    }
+
     @Test func cancelledAndUpcomingCountEachDate() throws {
         let today = try calendar.day("2026-01-14")
         let gym = try payment("Gym", 10, .weekly)

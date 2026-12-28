@@ -12,6 +12,11 @@ enum AccountName {
     static func suggestions(for country: Country, existing: [String]) -> [String] {
         country.commonBanks.filter { clean($0, existing: existing) != nil }
     }
+
+    /// The kind a suggested name most likely is. The user can change it.
+    static func kind(ofSuggested name: String) -> AccountKind {
+        name == "American Express" ? .card : .current
+    }
 }
 
 private extension Country {

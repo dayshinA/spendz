@@ -22,6 +22,8 @@ final class Income {
     var paydayOfMonth: Int? = nil
     /// Any one payday of an income paid in weeks. The others are counted from it. Nil until the user sets it.
     var knownPayday: Date? = nil
+    /// The account it arrives in. Nil until the user picks one.
+    var paidInto: Account? = nil
     /// Everyday spending from when there was one income. `SpendzStore` moves it to the profile.
     @Attribute(originalName: "everydaySpending") var oldEverydaySpending: Decimal? = nil
 

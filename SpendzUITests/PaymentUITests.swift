@@ -31,7 +31,8 @@ final class PaymentUITests: XCTestCase {
         app.buttons["Revolut"].tap()
         app.buttons["Add account"].tap()
         nameAccount("Joint card")
-        XCTAssertTrue(app.buttons["Joint card"].appears())
+        // Finishing without a balance is fine.
+        XCTAssertTrue(app.buttons["Joint card, Add balance"].appears())
         app.buttons["Finish"].tap()
         XCTAssertTrue(app.buttons["Skip tour"].appears())
         app.buttons["Skip tour"].tap()
@@ -298,7 +299,7 @@ final class PaymentUITests: XCTestCase {
         app.terminate()
     }
 
-    func testTheBalanceIsFollowedUntilPaydayAndNotKept() throws {
+    func testTheBalanceIsFollowedUntilPaydayAndOnlyASavedOneIsKept() throws {
         launchPastSetup()
         tapWhenVisible("Will I make it to payday?, Check today's balance")
         XCTAssertTrue(app.staticTexts["When's payday?"].appears())
@@ -326,6 +327,23 @@ final class PaymentUITests: XCTestCase {
         tapWhenVisible("Will I make it to payday?, Check today's balance")
         XCTAssertTrue(app.textFields["Balance today"].appears())
         XCTAssertEqual(app.textFields["Balance today"].value as? String, "Balance today")
+
+        // A saved balance is kept, and the check starts from it.
+        goBack()
+        tapWhenVisible("Account balances, What's in each account today")
+        XCTAssertTrue(app.buttons["Add account"].appears())
+        app.buttons["Add account"].tap()
+        nameAccount("Barclays")
+        XCTAssertTrue(app.buttons["Add balance, Barclays"].appears())
+        app.buttons["Add balance, Barclays"].tap()
+        XCTAssertTrue(app.textFields["Balance today"].appears())
+        type("100", into: "Balance today")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Change, Barclays"].appears())
+        goBack()
+        tapWhenVisible("Will I make it to payday?, Check today's balance")
+        XCTAssertTrue(savingRow("Lowest point", "£87.50").appears())
+        XCTAssertFalse(app.textFields["Balance today"].exists)
         app.terminate()
     }
 
